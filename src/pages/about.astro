@@ -1,25 +1,29 @@
 ---
 import { getEntry, render } from 'astro:content'
+import TOC from '@/components/Widgets/TOC.astro'
 import Layout from '@/layouts/Layout.astro'
 import { formatDateISO } from '@/utils/content'
+import { formatTitleHtml, stripTitleMarkup } from '@/utils/title'
 
 const entry = await getEntry('pages', 'about')
 if (!entry) {
   throw new Error('Missing src/content/pages/about.md')
 }
 
-const { Content } = await render(entry)
+const { Content, headings } = await render(entry)
+const titlePlain = stripTitleMarkup(entry.data.title)
+const titleHtml = formatTitleHtml(entry.data.title)
 const pageSubtitle = entry.data.subtitle || entry.data.description
 ---
 
-<Layout title={entry.data.title} description={entry.data.description}>
+<Layout title={titlePlain} description={entry.data.description} showProgress={true} activeNav="/about/">
   <article class="page-shell" data-pagefind-body>
-    <span hidden data-pagefind-meta="title">{entry.data.title}</span>
+    <span hidden data-pagefind-meta="title">{titlePlain}</span>
 
     <div class="prose-container">
       <header class="page-header">
         <div class="page-kicker">About · 关于</div>
-        <h1 class="page-title">{entry.data.title}</h1>
+        <h1 class="page-title" set:html={titleHtml} />
         {pageSubtitle && (
           <p class="page-subtitle">{pageSubtitle}</p>
         )}
@@ -29,8 +33,12 @@ const pageSubtitle = entry.data.subtitle || entry.data.description
       </header>
     </div>
 
-    <div class="editorial-prose">
-      <Content />
+    <div class="article-body-stage">
+      <TOC headings={headings} />
+
+      <div class="editorial-prose">
+        <Content />
+      </div>
     </div>
   </article>
 </Layout>
