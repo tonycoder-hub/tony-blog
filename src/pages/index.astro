@@ -1,0 +1,320 @@
+---
+import { siteConfig } from '@/config'
+import Layout from '@/layouts/Layout.astro'
+import {
+  getAllTags,
+  getPublishedPosts,
+  getSeriesStats,
+  groupPostsByYearAndMonth,
+} from '@/utils/content'
+
+const posts = await getPublishedPosts()
+const yearGroups = groupPostsByYearAndMonth(posts)
+const seriesStats = getSeriesStats(posts)
+const allTags = getAllTags(posts)
+---
+
+<Layout description={siteConfig.description}>
+  <div class="shell-container">
+    <!-- Hero Manifesto -->
+    <section class="hero-section" aria-label="简介">
+      <div class="hero-eyebrow">
+        <span class="hero-eyebrow-dot" aria-hidden="true"></span>
+        <span>{siteConfig.tagline}</span>
+      </div>
+
+      <p class="hero-lead">{siteConfig.heroLead}</p>
+
+      <blockquote class="hero-epigraph">
+        <p>
+          {siteConfig.epigraph.lines[0]}<br />
+          {siteConfig.epigraph.lines[1]}
+        </p>
+        <cite>— {siteConfig.epigraph.attribution}</cite>
+      </blockquote>
+
+      <div class="hero-links">
+        <a href="/about/" class="hero-link">
+          <span>关于我</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+        <a href="/principles/" class="hero-link">
+          <span>工程与 AI 信条</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+        <a href="/now/" class="hero-link">
+          <span>此刻 &amp; 开放问题</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Featured Series Band -->
+    <section class="series-section" aria-label="精选专题">
+      <div class="section-header-row">
+        <span class="section-kicker">Featured Series · 精选专题</span>
+        <span class="section-hint">点击专题可原地筛选下方文章</span>
+      </div>
+
+      <div class="series-grid">
+        {seriesStats.map(series => (
+          <button
+            type="button"
+            class="series-card"
+            data-series-card={series.id}
+            aria-pressed="false"
+          >
+            <div class="series-card-top">
+              <span class="series-numeral">{series.index}</span>
+              <span class="series-count">{series.count} 篇</span>
+            </div>
+            <div>
+              <h2 class="series-title">{series.title}</h2>
+              <p class="series-subtitle">{series.subtitle}</p>
+            </div>
+          </button>
+        ))}
+      </div>
+    </section>
+
+    <!-- Chronological Writing Index -->
+    <section id="writing-index" class="index-section" aria-label="文章索引">
+      <div class="section-header-row">
+        <span class="section-kicker">Writing Index · 编年长文索引</span>
+        <span id="filter-status" class="filter-status">共 {posts.length} 篇</span>
+      </div>
+
+      <div class="filter-bar">
+        <div class="filter-pills" role="group" aria-label="按专题筛选">
+          <button type="button" class="filter-pill is-active" data-filter-reset>
+            全部
+          </button>
+          {seriesStats.map(series => (
+            <button type="button" class="filter-pill" data-series-pill={series.id}>
+              {series.title}
+            </button>
+          ))}
+          <button type="button" class="filter-pill" data-series-pill="随笔与思考">
+            随笔与思考
+          </button>
+        </div>
+
+        <details class="tag-drawer">
+          <summary class="tag-drawer-toggle">
+            <span>按标签筛选</span>
+            <span class="tag-drawer-count">{allTags.length}</span>
+          </summary>
+          <div class="tag-drawer-panel" role="group" aria-label="全部标签">
+            {allTags.map(({ tag }) => (
+              <button type="button" class="filter-pill filter-pill-sm" data-tag-pill={tag}>
+                #{tag}
+              </button>
+            ))}
+          </div>
+        </details>
+      </div>
+
+      <div id="year-ledger" class="year-ledger">
+        {yearGroups.map(yearGroup => (
+          <div class="year-group" data-year-group={yearGroup.year}>
+            <div class="year-rail">
+              <h2 class="year-anchor">{yearGroup.year}</h2>
+            </div>
+
+            <div class="month-groups">
+              {yearGroup.months.map(monthGroup => (
+                <div class="month-block" data-month-block={`${yearGroup.year}-${monthGroup.month}`}>
+                  <div class="month-divider">
+                    <span class="month-label">{monthGroup.monthLabel}</span>
+                    <span class="month-rule" aria-hidden="true"></span>
+                  </div>
+
+                  <ul class="post-index-list">
+                    {monthGroup.posts.map(post => (
+                      <li
+                        class="post-row"
+                        data-post-row
+                        data-series={post.series ?? ''}
+                        data-tags={post.tags.join('|')}
+                      >
+                        <a href={post.url} class="post-row-link">
+                          <div class="post-row-main">
+                            <h3 class="post-row-title" set:html={post.titleHtml} />
+                            {post.description && (
+                              <p class="post-row-desc">{post.description}</p>
+                            )}
+                          </div>
+
+                          <div class="post-row-meta">
+                            {post.diagramBadge && (
+                              <span class="diagram-badge" title={`本文包含 ${post.diagramCount} 张矢量图解`}>
+                                <span class="diagram-badge-dot" aria-hidden="true"></span>
+                                <span>{post.diagramBadge}</span>
+                              </span>
+                            )}
+                            <time class="post-row-date" datetime={post.dateISO}>
+                              {post.dateISO}
+                            </time>
+                          </div>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div id="index-empty" class="index-empty" hidden>
+        <p style="margin: 0;">当前筛选条件下暂未收录公开文章。</p>
+        <button type="button" data-filter-reset>查看全部文章</button>
+      </div>
+    </section>
+  </div>
+
+  <script is:inline>
+    (function () {
+      function initHomepageFilters() {
+        const ledger = document.getElementById('year-ledger')
+        if (!ledger) return
+
+        const seriesCards = [...document.querySelectorAll('[data-series-card]')]
+        const seriesPills = [...document.querySelectorAll('[data-series-pill]')]
+        const tagPills = [...document.querySelectorAll('[data-tag-pill]')]
+        const resetButtons = [...document.querySelectorAll('[data-filter-reset]')]
+        const rows = [...ledger.querySelectorAll('[data-post-row]')]
+        const monthBlocks = [...ledger.querySelectorAll('[data-month-block]')]
+        const yearGroups = [...ledger.querySelectorAll('[data-year-group]')]
+        const statusEl = document.getElementById('filter-status')
+        const emptyEl = document.getElementById('index-empty')
+        const tagDrawer = document.querySelector('.tag-drawer')
+
+        let activeSeries = ''
+        let activeTag = ''
+
+        function applyFilters(syncUrl) {
+          let visibleCount = 0
+
+          rows.forEach((row) => {
+            const rowSeries = row.getAttribute('data-series') || ''
+            const rowTags = (row.getAttribute('data-tags') || '').split('|').filter(Boolean)
+            const matchSeries = !activeSeries || rowSeries === activeSeries
+            const matchTag = !activeTag || rowTags.includes(activeTag)
+            const visible = matchSeries && matchTag
+            row.hidden = !visible
+            if (visible) visibleCount += 1
+          })
+
+          monthBlocks.forEach((block) => {
+            const hasVisible = Boolean(block.querySelector('[data-post-row]:not([hidden])'))
+            block.hidden = !hasVisible
+          })
+
+          yearGroups.forEach((group) => {
+            const hasVisible = Boolean(group.querySelector('[data-post-row]:not([hidden])'))
+            group.hidden = !hasVisible
+          })
+
+          seriesCards.forEach((card) => {
+            const isMatch = Boolean(activeSeries && card.getAttribute('data-series-card') === activeSeries)
+            card.classList.toggle('is-active', isMatch)
+            card.setAttribute('aria-pressed', isMatch ? 'true' : 'false')
+          })
+
+          seriesPills.forEach((pill) => {
+            const isMatch = Boolean(activeSeries && pill.getAttribute('data-series-pill') === activeSeries)
+            pill.classList.toggle('is-active', isMatch)
+          })
+
+          tagPills.forEach((pill) => {
+            const isMatch = Boolean(activeTag && pill.getAttribute('data-tag-pill') === activeTag)
+            pill.classList.toggle('is-active', isMatch)
+          })
+
+          if (activeTag && tagDrawer) {
+            tagDrawer.open = true
+          }
+
+          const isAll = !activeSeries && !activeTag
+          resetButtons.forEach((btn) => {
+            if (btn.classList.contains('filter-pill')) {
+              btn.classList.toggle('is-active', isAll)
+            }
+          })
+
+          if (statusEl) {
+            if (activeSeries) statusEl.textContent = `${activeSeries} · ${visibleCount} 篇`
+            else if (activeTag) statusEl.textContent = `#${activeTag} · ${visibleCount} 篇`
+            else statusEl.textContent = `共 ${visibleCount} 篇`
+          }
+
+          if (emptyEl) emptyEl.hidden = visibleCount > 0
+
+          if (syncUrl) {
+            const url = new URL(window.location.href)
+            if (activeSeries) url.searchParams.set('series', activeSeries)
+            else url.searchParams.delete('series')
+            if (activeTag) url.searchParams.set('tag', activeTag)
+            else url.searchParams.delete('tag')
+            window.history.replaceState({}, '', url.pathname + url.search)
+          }
+        }
+
+        // Hydrate initial filter state from query string
+        const params = new URLSearchParams(window.location.search)
+        activeSeries = params.get('series') || ''
+        activeTag = params.get('tag') || ''
+        applyFilters(false)
+
+        seriesCards.forEach((card) => {
+          card.onclick = () => {
+            const id = card.getAttribute('data-series-card') || ''
+            activeSeries = activeSeries === id ? '' : id
+            activeTag = ''
+            applyFilters(true)
+            if (activeSeries) {
+              const target = document.getElementById('writing-index')
+              if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            }
+          }
+        })
+
+        seriesPills.forEach((pill) => {
+          pill.onclick = () => {
+            const id = pill.getAttribute('data-series-pill') || ''
+            activeSeries = activeSeries === id ? '' : id
+            activeTag = ''
+            applyFilters(true)
+          }
+        })
+
+        tagPills.forEach((pill) => {
+          pill.onclick = () => {
+            const tag = pill.getAttribute('data-tag-pill') || ''
+            activeTag = activeTag === tag ? '' : tag
+            activeSeries = ''
+            applyFilters(true)
+          }
+        })
+
+        resetButtons.forEach((btn) => {
+          btn.onclick = () => {
+            activeSeries = ''
+            activeTag = ''
+            applyFilters(true)
+          }
+        })
+      }
+
+      if (!window.__tonyHomeFilterBound) {
+        window.__tonyHomeFilterBound = true
+        document.addEventListener('astro:page-load', initHomepageFilters)
+        document.addEventListener('astro:after-swap', initHomepageFilters)
+      }
+
+      initHomepageFilters()
+    })()
+  </script>
+</Layout>

@@ -1,0 +1,127 @@
+---
+import { getEntry, render } from 'astro:content'
+import MarkdownIt from 'markdown-it'
+import Layout from '@/layouts/Layout.astro'
+import { formatDateISO } from '@/utils/content'
+
+const entry = await getEntry('pages', 'principles')
+if (!entry) {
+  throw new Error('Missing src/content/pages/principles.md')
+}
+
+const md = new MarkdownIt({ html: false, linkify: true, typographer: true })
+const rawBody = (entry.body || '').trim()
+
+// Parse `## Heading` sections into a clean 2-column architectural card grid
+const sectionRegex = /^##\s+(.+)$/gm
+const matches = [...rawBody.matchAll(sectionRegex)]
+
+interface PrincipleCard {
+  num: string
+  title: string
+  bodyHtml: string
+}
+
+interface PrincipleGroup {
+  heading: string
+  cards: PrincipleCard[]
+}
+
+let introHtml = ''
+const groups: PrincipleGroup[] = []
+
+if (matches.length > 0) {
+  const introText = rawBody.slice(0, matches[0].index).trim()
+  if (introText) {
+    introHtml = md.render(introText)
+  }
+
+  let runningIndex = 0
+  matches.forEach((match, idx) => {
+    const start = (match.index ?? 0) + match[0].length
+    const end = idx + 1 < matches.length ? matches[idx + 1].index : rawBody.length
+    const rawHeading = match[1].trim()
+    const sectionMarkdown = rawBody.slice(start, end).trim()
+    const subMatches = [...sectionMarkdown.matchAll(/^###\s+(.+)$/gm)]
+
+    if (subMatches.length > 0) {
+      const subCards: PrincipleCard[] = []
+      subMatches.forEach((sub, sIdx) => {
+        runningIndex += 1
+        const subStart = (sub.index ?? 0) + sub[0].length
+        const subEnd = sIdx + 1 < subMatches.length ? subMatches[sIdx + 1].index : sectionMarkdown.length
+        const subHeading = sub[1].trim()
+        const numMatch = subHeading.match(/^(\d{1,2})\s*[·.:：、-]\s*(.+)$/)
+        const num = numMatch ? numMatch[1].padStart(2, '0') : String(runningIndex).padStart(2, '0')
+        const title = numMatch ? numMatch[2].trim() : subHeading
+        const bodyMarkdown = sectionMarkdown.slice(subStart, subEnd).trim()
+        subCards.push({ num, title, bodyHtml: md.render(bodyMarkdown) })
+      })
+      groups.push({ heading: rawHeading, cards: subCards })
+    } else {
+      runningIndex += 1
+      const numMatch = rawHeading.match(/^(\d{1,2})\s*[·.:：、-]\s*(.+)$/)
+      const num = numMatch ? numMatch[1].padStart(2, '0') : String(runningIndex).padStart(2, '0')
+      const title = numMatch ? numMatch[2].trim() : rawHeading
+      if (groups.length === 0 || groups[groups.length - 1].heading !== '') {
+        groups.push({ heading: '', cards: [] })
+      }
+      groups[groups.length - 1].cards.push({ num, title, bodyHtml: md.render(sectionMarkdown) })
+    }
+  })
+}
+
+const hasCards = groups.some(g => g.cards.length > 0)
+const fallback = !hasCards ? await render(entry) : null
+const pageSubtitle = entry.data.subtitle || entry.data.description
+---
+
+<Layout title={entry.data.title} description={entry.data.description}>
+  <article class="page-shell" data-pagefind-body>
+    <span hidden data-pagefind-meta="title">{entry.data.title}</span>
+
+    <div class="shell-container">
+      <header class="page-header">
+        <div class="page-kicker">Principles · 工程与 AI 信条</div>
+        <h1 class="page-title">{entry.data.title}</h1>
+        {pageSubtitle && (
+          <p class="page-subtitle">{pageSubtitle}</p>
+        )}
+        {entry.data.updated && (
+          <div class="page-updated">修订于 {formatDateISO(entry.data.updated)}</div>
+        )}
+      </header>
+
+      {introHtml && (
+        <div class="principles-intro" set:html={introHtml} />
+      )}
+
+      {hasCards ? (
+        <div class="principles-groups">
+          {groups.map(group => (
+            <section class="principles-group" aria-label={group.heading || '工程与 AI 原则卡片'}>
+              {group.heading && (
+                <h2 class="principles-group-heading">{group.heading}</h2>
+              )}
+              <div class="principles-grid">
+                {group.cards.map(card => (
+                  <div class="principle-card">
+                    <span class="principle-num">{card.num}</span>
+                    <h3 class="principle-title">{card.title}</h3>
+                    <div class="principle-body" set:html={card.bodyHtml} />
+                  </div>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      ) : (
+        fallback && (
+          <div class="editorial-prose" style="padding: 0; margin: 0;">
+            <fallback.Content />
+          </div>
+        )
+      )}
+    </div>
+  </article>
+</Layout>

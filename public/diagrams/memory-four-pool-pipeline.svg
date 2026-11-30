@@ -1,0 +1,267 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="650" viewBox="0 0 1220 650" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">4-Pool 毫秒级并发召回流水线与三层会话胶囊闭环</title>
+  <desc id="desc">上半幅展示 0ms 到 450ms 的四池并发召回泳道：Pool 0 硬约束置顶保底、Pool 1 与 Pool 2 经本地 GPU Cross-Encoder 精排、Pool 3 的 27 万冷切片在 350ms 处软超时熔断，右侧经配额保底合并器输出零 LLM Token 史官法预演简报；下半幅展示三层会话胶囊下钻链路与 KB 防劣化护栏。</desc>
+
+  <defs>
+    <pattern id="bg-dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#CBD5E1" fill-opacity="0.45"/>
+    </pattern>
+
+    <filter id="card-shadow" x="-3%" y="-3%" width="106%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3.5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <filter id="soft-shadow" x="-3%" y="-4%" width="106%" height="112%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.05"/>
+    </filter>
+
+    <marker id="arr-teal" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1.5 1.5L8.5 5L1.5 8.5" fill="none" stroke="#0F766E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-blue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1.5 1.5L8.5 5L1.5 8.5" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-amber" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1.5 1.5L8.5 5L1.5 8.5" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-slate" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1.5 1.5L8.5 5L1.5 8.5" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Inter", sans-serif; fill: #1E293B; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .h1 { font-size: 21px; font-weight: 800; fill: #0F172A; letter-spacing: -0.3px; }
+      .sub { font-size: 13.5px; font-weight: 500; fill: #475569; }
+      .sec-pill { font-size: 13px; font-weight: 700; fill: #FFFFFF; }
+      .axis-t { font-size: 12.5px; font-weight: 700; fill: #475569; }
+      .card-h { font-size: 14px; font-weight: 700; fill: #0F172A; }
+      .body { font-size: 13px; font-weight: 500; fill: #1E293B; }
+      .muted { font-size: 12.5px; font-weight: 500; fill: #475569; }
+      .tag { font-size: 12.5px; font-weight: 700; }
+    </style>
+  </defs>
+
+  <!-- Paper Canvas -->
+  <rect width="1220" height="650" rx="16" fill="#FCFBF8"/>
+  <rect width="1220" height="650" rx="16" fill="url(#bg-dots)"/>
+  <rect x="0.75" y="0.75" width="1218.5" height="648.5" rx="16" fill="none" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text class="h1" x="28" y="38">4-Pool 毫秒级并发召回流水线与三层会话胶囊闭环</text>
+  <text class="sub" x="28" y="62">物理隔离高价值小池与 27 万切片冷归档：配额保底 + 350ms 软超时熔断 + 零 LLM Token 史官法预演简报</text>
+
+  <!-- ==================== TOP PANEL: 4-POOL PIPELINE (y=80..436) ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="24" y="80" width="1172" height="356" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+  </g>
+  <rect x="40" y="92" width="326" height="28" rx="14" fill="#0F172A"/>
+  <text class="sec-pill" x="203" y="111" text-anchor="middle">一、4-Pool &lt;450ms 并发召回与配额保底合并</text>
+
+  <!-- Red Circuit Breaker Header Callout -->
+  <rect x="576" y="92" width="234" height="28" rx="14" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.2"/>
+  <text class="tag" x="693" y="111" text-anchor="middle" style="fill:#B91C1C">350ms 软超时熔断红线（护主链路）</text>
+
+  <!-- Timeline Scale (x=232..832 => 600px maps 0..450ms; 133.3px per 100ms) -->
+  <!-- 0ms=232, 100ms=365, 250ms=565, 350ms=699, 450ms=832 -->
+  <line x1="232" y1="146" x2="832" y2="146" stroke="#CBD5E1" stroke-width="1.5"/>
+
+  <!-- Vertical Guide Lines -->
+  <g stroke="#E2E8F0" stroke-width="1.1" stroke-dasharray="3 3">
+    <line x1="232" y1="146" x2="232" y2="418"/>
+    <line x1="365" y1="146" x2="365" y2="418"/>
+    <line x1="565" y1="146" x2="565" y2="418"/>
+  </g>
+  <!-- 350ms Red Circuit Breaker Vertical Line (cleanly starts below 350ms label) -->
+  <line x1="699" y1="120" x2="699" y2="126" stroke="#DC2626" stroke-width="2"/>
+  <line x1="699" y1="146" x2="699" y2="424" stroke="#DC2626" stroke-width="2" stroke-dasharray="6 4"/>
+  <!-- 450ms SLA Emerald Vertical Line -->
+  <line x1="832" y1="146" x2="832" y2="418" stroke="#0F766E" stroke-width="1.8" stroke-dasharray="4 3"/>
+
+  <!-- Axis Ticks & Labels -->
+  <text class="axis-t" x="40" y="141">分池泳道</text>
+  <text class="axis-t mono" x="232" y="140" text-anchor="middle">0ms</text>
+  <text class="axis-t mono" x="365" y="140" text-anchor="middle">100ms</text>
+  <text class="axis-t mono" x="565" y="140" text-anchor="middle">250ms</text>
+  <text class="axis-t mono" x="699" y="140" text-anchor="middle" style="fill:#B91C1C">350ms</text>
+  <text class="axis-t mono" x="832" y="140" text-anchor="middle" style="fill:#0F766E">450ms</text>
+
+  <!-- ===== LANE 0: Pool 0 (y=158..214, h=56) ===== -->
+  <rect x="40" y="158" width="180" height="56" rx="9" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+  <rect x="40" y="158" width="6" height="56" rx="3" fill="#0F766E"/>
+  <text class="card-h" x="56" y="181" style="fill:#065F46">Pool 0 · 硬约束/精选</text>
+  <text class="muted mono" x="56" y="201" style="fill:#047857">&lt;5ms · 100% 置顶保底</text>
+
+  <!-- Lane 0 Track Background -->
+  <rect x="232" y="158" width="600" height="56" rx="8" fill="#F0FDF9" fill-opacity="0.65" stroke="#A7F3D0" stroke-width="1"/>
+  <!-- Execution bar (<5ms) -->
+  <rect x="236" y="170" width="58" height="32" rx="6" fill="#0F766E"/>
+  <text class="tag mono" x="265" y="191" text-anchor="middle" style="fill:#FFFFFF">&lt;5ms</text>
+  <!-- Guarantee pill -->
+  <rect x="306" y="170" width="374" height="32" rx="7" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.2"/>
+  <text class="body" x="493" y="191" text-anchor="middle" style="fill:#065F46">确定性直出置顶 · 绝不受大池稀释，零重排开销</text>
+  <!-- Flow arrow to Merger -->
+  <path d="M 680,186 H 854" fill="none" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+
+  <!-- ===== LANE 1: Pool 1 (y=224..280, h=56) ===== -->
+  <rect x="40" y="224" width="180" height="56" rx="9" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5"/>
+  <rect x="40" y="224" width="6" height="56" rx="3" fill="#2563EB"/>
+  <text class="card-h" x="56" y="247" style="fill:#1E3A8A">Pool 1 · 热知识库</text>
+  <text class="muted" x="56" y="267" style="fill:#1D4ED8">高频规则与近期沉淀</text>
+
+  <rect x="232" y="224" width="600" height="56" rx="8" fill="#EFF6FF" fill-opacity="0.45" stroke="#BFDBFE" stroke-width="1"/>
+  <rect x="236" y="236" width="174" height="32" rx="6" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.3"/>
+  <text class="body" x="323" y="257" text-anchor="middle" style="fill:#1E40AF">混合检索粗召 (~35ms)</text>
+  <path d="M 410,252 H 434" fill="none" stroke="#2563EB" stroke-width="2" marker-end="url(#arr-blue)"/>
+
+  <!-- ===== LANE 2: Pool 2 (y=290..346, h=56) ===== -->
+  <rect x="40" y="290" width="180" height="56" rx="9" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5"/>
+  <rect x="40" y="290" width="6" height="56" rx="3" fill="#2563EB"/>
+  <text class="card-h" x="56" y="313" style="fill:#1E3A8A">Pool 2 · 活跃会话</text>
+  <text class="muted" x="56" y="333" style="fill:#1D4ED8">多运行时在途上下文</text>
+
+  <rect x="232" y="290" width="600" height="56" rx="8" fill="#EFF6FF" fill-opacity="0.45" stroke="#BFDBFE" stroke-width="1"/>
+  <rect x="236" y="302" width="174" height="32" rx="6" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.3"/>
+  <text class="body" x="323" y="323" text-anchor="middle" style="fill:#1E40AF">实时态增量扫描 (~40ms)</text>
+  <path d="M 410,318 H 434" fill="none" stroke="#2563EB" stroke-width="2" marker-end="url(#arr-blue)"/>
+
+  <!-- Shared Local GPU Cross-Encoder Block spanning Lane 1 & Lane 2 (x=438..668, y=230..340) -->
+  <g filter="url(#soft-shadow)">
+    <rect x="438" y="230" width="230" height="110" rx="10" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+  </g>
+  <rect x="452" y="241" width="202" height="24" rx="12" fill="#1D4ED8"/>
+  <text class="tag" x="553" y="258" text-anchor="middle" style="fill:#FFFFFF">本地 GPU Cross-Encoder 精排</text>
+  <text class="card-h mono" x="553" y="291" text-anchor="middle" style="fill:#1E3A8A">53–107 ms 并发推理</text>
+  <text class="muted" x="553" y="313" text-anchor="middle" style="fill:#1E40AF">Pool 1 + Pool 2 独立精排</text>
+  <text class="muted" x="553" y="331" text-anchor="middle" style="fill:#1E40AF">不与冷归档争夺 Top-K</text>
+
+  <!-- Arrow from Cross-Encoder cleanly routed UP into Quota Merger -->
+  <path d="M 668,285 H 839 V 199 H 854" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#arr-blue)"/>
+
+  <!-- ===== LANE 3: Pool 3 (y=356..414, h=58) ===== -->
+  <rect x="40" y="356" width="180" height="58" rx="9" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5"/>
+  <rect x="40" y="356" width="6" height="58" rx="3" fill="#B45309"/>
+  <text class="card-h" x="56" y="380" style="fill:#78350F">Pool 3 · 历史冷归档</text>
+  <text class="muted" x="56" y="400" style="fill:#B45309">27 万切片 · 异步并发</text>
+
+  <rect x="232" y="356" width="600" height="58" rx="8" fill="#FFFBEB" fill-opacity="0.55" stroke="#FDE68A" stroke-width="1"/>
+  <!-- Async Recall Bar up to 350ms line -->
+  <rect x="236" y="368" width="448" height="34" rx="7" fill="#FEF3C7" stroke="#D97706" stroke-width="1.4"/>
+  <text class="body" x="460" y="390" text-anchor="middle" style="fill:#78350F">27 万切片异步并发检索（超时即弃 · 永不拖垮主链路）</text>
+
+  <!-- Hard Cutoff Marker on 350ms line -->
+  <circle cx="699" cy="385" r="10" fill="#DC2626"/>
+  <path d="M 695,381 L 703,389 M 703,381 L 695,389" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- Post-350ms Shedding Pill -->
+  <rect x="716" y="368" width="108" height="34" rx="7" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text class="tag" x="770" y="390" text-anchor="middle" style="fill:#B91C1C">超时熔断丢弃</text>
+
+  <!-- Dashed amber return from before 350ms curving cleanly into Quota Merger (distinct track x=848) -->
+  <path d="M 684,373 H 712 V 351 H 848 V 214 H 854" fill="none" stroke="#B45309" stroke-width="1.8" stroke-dasharray="5 3" stroke-linejoin="round" marker-end="url(#arr-amber)"/>
+
+  <!-- ===== RIGHT COLUMN: QUOTA MERGER -> HISTORIAN BRIEF (x=860..1180, y=100..418) ===== -->
+  <!-- Top Box: Quota-Guaranteed Merger (y=100..226, h=126) -->
+  <g filter="url(#soft-shadow)">
+    <rect x="860" y="100" width="320" height="126" rx="11" fill="#F8FAFC" stroke="#0F766E" stroke-width="1.7"/>
+    <path d="M 860,111 Q 860,100 871,100 H 1169 Q 1180,100 1180,111 V 134 H 860 Z" fill="#0F766E"/>
+  </g>
+  <text class="card-h" x="1020" y="122" text-anchor="middle" style="fill:#FFFFFF">配额保底合并器（Quota Merger）</text>
+
+  <!-- 3 Quota Slots -->
+  <rect x="874" y="144" width="90" height="68" rx="7" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/>
+  <text class="tag" x="919" y="167" text-anchor="middle" style="fill:#065F46">Pool 0</text>
+  <text class="muted" x="919" y="187" text-anchor="middle" style="fill:#047857">100% 置顶</text>
+  <text class="muted" x="919" y="204" text-anchor="middle" style="fill:#047857">零稀释</text>
+
+  <rect x="975" y="144" width="90" height="68" rx="7" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+  <text class="tag" x="1020" y="167" text-anchor="middle" style="fill:#1E3A8A">Pool 1+2</text>
+  <text class="muted" x="1020" y="187" text-anchor="middle" style="fill:#1D4ED8">精排配额</text>
+  <text class="muted" x="1020" y="204" text-anchor="middle" style="fill:#1D4ED8">优先保量</text>
+
+  <rect x="1076" y="144" width="90" height="68" rx="7" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.2"/>
+  <text class="tag" x="1121" y="167" text-anchor="middle" style="fill:#78350F">Pool 3</text>
+  <text class="muted" x="1121" y="187" text-anchor="middle" style="fill:#B45309">封顶补充</text>
+  <text class="muted" x="1121" y="204" text-anchor="middle" style="fill:#B45309">≤350ms</text>
+
+  <!-- Down Arrow Merger -> Brief -->
+  <path d="M 1020,226 V 256" fill="none" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+  <rect x="1032" y="230" width="136" height="22" rx="11" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+  <text class="tag" x="1100" y="246" text-anchor="middle" style="fill:#065F46">0 LLM Token 组装</text>
+
+  <!-- Bottom Box: Historian Brief (y=260..418, h=158) -->
+  <g filter="url(#soft-shadow)">
+    <rect x="860" y="260" width="320" height="158" rx="11" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.7"/>
+    <path d="M 860,271 Q 860,260 871,260 H 1169 Q 1180,260 1180,271 V 294 H 860 Z" fill="#1E293B"/>
+  </g>
+  <text class="card-h" x="1020" y="282" text-anchor="middle" style="fill:#FFFFFF">零 LLM Token 史官法预演简报</text>
+
+  <!-- Formula Pill -->
+  <rect x="876" y="305" width="288" height="30" rx="7" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+  <text class="tag" x="1020" y="325" text-anchor="middle" style="fill:#1E3A8A">现状 = 基线 + 增量 → 推论 → 3–5 核验问题</text>
+
+  <text class="body" x="878" y="358">• 四段式防幻觉结构，逐条挂接原始时间戳</text>
+  <text class="body" x="878" y="381">• 末段生成 3–5 个非引导式当事人核验问题</text>
+
+  <rect x="876" y="391" width="288" height="20" rx="6" fill="#ECFDF5"/>
+  <text class="tag mono" x="1020" y="405" text-anchor="middle" style="fill:#0F766E">端到端 SLA &lt; 450ms · 零生成推理耗时</text>
+
+  <!-- ==================== BOTTOM LEFT: 3-TIER SESSION CAPSULE (x=24..772, y=450..630) ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="24" y="450" width="748" height="180" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+  </g>
+  <rect x="40" y="462" width="284" height="26" rx="13" fill="#2563EB"/>
+  <text class="sec-pill" x="182" y="480" text-anchor="middle">二、三层会话胶囊（压缩注入 · 按需下钻）</text>
+
+  <!-- Tier 1 (x=40..256, w=216) -->
+  <rect x="40" y="500" width="216" height="114" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+  <text class="card-h" x="54" y="523" style="fill:#065F46">Tier 1 · 摘要胶囊</text>
+  <rect x="54" y="532" width="188" height="24" rx="6" fill="#0F766E"/>
+  <text class="tag mono" x="148" y="549" text-anchor="middle" style="fill:#FFFFFF">95%–99.9% 极致压缩</text>
+  <text class="muted" x="54" y="578" style="fill:#065F46">• 默认注入热上下文</text>
+  <text class="muted" x="54" y="599" style="fill:#065F46">• 仅留结论、决策与锚点</text>
+
+  <path d="M 256,557 H 284" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+
+  <!-- Tier 2 (x=288..504, w=216) -->
+  <rect x="288" y="500" width="216" height="114" rx="10" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5"/>
+  <text class="card-h" x="302" y="523" style="fill:#1E3A8A">Tier 2 · 结构索引</text>
+  <rect x="302" y="532" width="188" height="24" rx="6" fill="#2563EB"/>
+  <text class="tag" x="396" y="549" text-anchor="middle" style="fill:#FFFFFF">主题段落 · 实体目录</text>
+  <text class="muted" x="302" y="578" style="fill:#1E40AF">• 按问题快速定位轮次</text>
+  <text class="muted" x="302" y="599" style="fill:#1E40AF">• 避免整本盲读挤爆窗口</text>
+
+  <path d="M 504,557 H 532" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+
+  <!-- Tier 3 (x=536..756, w=220) -->
+  <rect x="536" y="500" width="220" height="114" rx="10" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5"/>
+  <text class="card-h" x="550" y="523" style="fill:#78350F">Tier 3 · 原文流式点查</text>
+  <rect x="550" y="532" width="192" height="24" rx="6" fill="#B45309"/>
+  <text class="tag mono" x="646" y="549" text-anchor="middle" style="fill:#FFFFFF">0x0A Byte 偏移 · &lt;5ms</text>
+  <text class="muted" x="550" y="578" style="fill:#78350F">• 按换行偏移直接 seek</text>
+  <text class="muted" x="550" y="599" style="fill:#78350F">• 精准还原原文代码与报错</text>
+
+  <!-- ==================== BOTTOM RIGHT: KB ANTI-DEGRADATION GUARDRAILS (x=788..1196, y=450..630) ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="788" y="450" width="408" height="180" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+  </g>
+  <rect x="804" y="462" width="246" height="26" rx="13" fill="#B91C1C"/>
+  <text class="sec-pill" x="927" y="480" text-anchor="middle">三、KB 防劣化护栏（长期保信噪比）</text>
+
+  <!-- Row 1 -->
+  <rect x="804" y="498" width="376" height="34" rx="8" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.2"/>
+  <rect x="812" y="504" width="118" height="22" rx="6" fill="#B91C1C"/>
+  <text class="tag mono" x="871" y="520" text-anchor="middle" style="fill:#FFFFFF">探针降权 0.45x</text>
+  <text class="body" x="940" y="520" style="fill:#7F1D1D">压低周期探测日志，防噪音霸榜</text>
+
+  <!-- Row 2 -->
+  <rect x="804" y="540" width="376" height="34" rx="8" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.2"/>
+  <rect x="812" y="546" width="118" height="22" rx="6" fill="#B45309"/>
+  <text class="tag mono" x="871" y="562" text-anchor="middle" style="fill:#FFFFFF">20k 截断预警</text>
+  <text class="body" x="940" y="562" style="fill:#78350F">超长条目告警拆分，防静默截断</text>
+
+  <!-- Row 3 -->
+  <rect x="804" y="582" width="376" height="34" rx="8" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/>
+  <rect x="812" y="588" width="118" height="22" rx="6" fill="#0F766E"/>
+  <text class="tag" x="871" y="604" text-anchor="middle" style="fill:#FFFFFF">定期清理自愈</text>
+  <text class="body" x="940" y="604" style="fill:#065F46">合并重复切片、淘汰过期事实</text>
+</svg>

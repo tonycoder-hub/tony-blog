@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="500" viewBox="0 0 1100 500" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">认知带宽、工具复利与微调位置</title>
+  <desc id="desc">左侧展示大用量牵引能力建设、用 Token 构建原子化工具产生复利、释放人的有限认知带宽的三节点增长飞轮；右侧对比 Skill 与确定性工具的差异；底部点出微调不只在模型权重里，也在工具链、工作流和人机交互界面上。</desc>
+
+  <defs>
+    <pattern id="bg-dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#CBD5E1" fill-opacity="0.45"/>
+    </pattern>
+
+    <filter id="card-shadow" x="-3%" y="-3%" width="106%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <filter id="soft-shadow" x="-3%" y="-3%" width="106%" height="110%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.05"/>
+    </filter>
+
+    <marker id="arr-blue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1.5 1.5L8.5 5L1.5 8.5" fill="none" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-teal" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1.5 1.5L8.5 5L1.5 8.5" fill="none" stroke="#0F766E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-amber" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1.5 1.5L8.5 5L1.5 8.5" fill="none" stroke="#B45309" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+
+    <style>
+      text { font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #0F172A; }
+      .h1 { font-size: 21px; font-weight: 800; letter-spacing: -0.3px; }
+      .sub { font-size: 14px; font-weight: 500; fill: #475569; }
+      .panel-h { font-size: 15.5px; font-weight: 800; }
+      .node-h { font-size: 14.5px; font-weight: 800; }
+      .node-p { font-size: 13.5px; fill: #334155; }
+      .body { font-size: 14px; fill: #1E293B; }
+      .tag { font-size: 12.5px; font-weight: 700; }
+      .quote { font-size: 15.5px; font-weight: 700; fill: #FFFFFF; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1100" height="500" rx="16" fill="#FAFBFD"/>
+  <rect width="1100" height="500" rx="16" fill="url(#bg-dots)"/>
+  <rect x="0.75" y="0.75" width="1098.5" height="498.5" rx="16" fill="none" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text class="h1" x="32" y="40">认知带宽、工具复利与真正的微调位置</text>
+  <text class="sub" x="32" y="64">高用量本身不是终点；把 Token 沉淀为确定性原子工具，才能真正释放人的有限认知带宽</text>
+
+  <!-- ==================== LEFT PANEL: 3-NODE GROWTH FLYWHEEL (x=32..546, y=86..412) ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="32" y="86" width="514" height="326" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+  </g>
+  <text class="panel-h" x="52" y="116">三节点增长飞轮：大用量 → 原子工具 → 认知带宽</text>
+
+  <!-- Subtle circular guide track behind nodes -->
+  <circle cx="289" cy="264" r="92" fill="none" stroke="#E2E8F0" stroke-width="1.5" stroke-dasharray="5 5"/>
+
+  <!-- Center Flywheel Hub -->
+  <circle cx="289" cy="260" r="36" fill="#F0FDFA" stroke="#5EEAD4" stroke-width="1.8"/>
+  <text class="tag" x="289" y="256" text-anchor="middle" style="fill:#065F46;font-size:13.5px">正向飞轮</text>
+  <text class="tag" x="289" y="274" text-anchor="middle" style="fill:#0F766E">持续复利</text>
+
+  <!-- Node 1 (Top): High Token Usage Drives Capability Building -->
+  <g filter="url(#soft-shadow)">
+    <rect x="167" y="132" width="244" height="66" rx="11" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.6"/>
+  </g>
+  <text class="node-h" x="289" y="158" text-anchor="middle" style="fill:#1E3A8A">① 大用量牵引能力建设</text>
+  <text class="node-p" x="289" y="182" text-anchor="middle">高频实战暴露真实瓶颈与能力缺口</text>
+
+  <!-- Node 2 (Bottom-Right): Spend Tokens on Atomic Tools -->
+  <g filter="url(#soft-shadow)">
+    <rect x="314" y="314" width="214" height="82" rx="11" fill="#ECFDF5" stroke="#0F766E" stroke-width="1.7"/>
+  </g>
+  <text class="node-h" x="421" y="340" text-anchor="middle" style="fill:#065F46">② 构建原子化工具</text>
+  <text class="node-p" x="421" y="363" text-anchor="middle" style="fill:#134E4A">把 Token 花在沉淀原子工具，</text>
+  <text class="node-p" x="421" y="383" text-anchor="middle" style="fill:#134E4A">跨任务持续产生复利</text>
+
+  <!-- Node 3 (Bottom-Left): Free Human Cognitive Bandwidth -->
+  <g filter="url(#soft-shadow)">
+    <rect x="50" y="314" width="214" height="82" rx="11" fill="#FFFBEB" stroke="#D97706" stroke-width="1.6"/>
+  </g>
+  <text class="node-h" x="157" y="340" text-anchor="middle" style="fill:#78350F">③ 释放有限认知带宽</text>
+  <text class="node-p" x="157" y="363" text-anchor="middle" style="fill:#78350F">从重复琐碎执行中抽身，</text>
+  <text class="node-p" x="157" y="383" text-anchor="middle" style="fill:#78350F">聚焦关键方向与高价值判断</text>
+
+  <!-- Clockwise Curved Arrows between Nodes -->
+  <!-- 1 -> 2 (Right arc) -->
+  <path d="M 411,168 C 464,190 468,258 434,310" fill="none" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#arr-blue)"/>
+  <!-- 2 -> 3 (Bottom straight arrow) -->
+  <path d="M 314,355 H 269" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#arr-teal)"/>
+  <!-- 3 -> 1 (Left arc) -->
+  <path d="M 144,314 C 110,258 114,190 163,168" fill="none" stroke="#B45309" stroke-width="2.5" marker-end="url(#arr-amber)"/>
+
+  <!-- ==================== RIGHT PANEL: SKILL VS TOOL COMPARISON (x=566..1068, y=86..412) ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="566" y="86" width="502" height="326" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+  </g>
+  <text class="panel-h" x="586" y="116">沉淀形态对比：Skill vs 确定性工具</text>
+
+  <!-- Sub-card Left: Skill -->
+  <rect x="582" y="134" width="218" height="262" rx="12" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.5"/>
+  <path d="M 582,146 Q 582,134 594,134 H 788 Q 800,134 800,146 V 176 H 582 Z" fill="#EDE9FE"/>
+  <text class="node-h" x="691" y="161" text-anchor="middle" style="fill:#5B21B6">Skill（提示与流程经验）</text>
+
+  <rect x="606" y="188" width="170" height="24" rx="12" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="1"/>
+  <text class="tag" x="691" y="204" text-anchor="middle" style="fill:#6D28D9">含随机性与个人偏好</text>
+
+  <text class="body" x="598" y="242">• 依赖模型临场发挥，</text>
+  <text class="body" x="610" y="263">天然带有概率随机性</text>
+
+  <text class="body" x="598" y="298">• 隐含个人表达习惯</text>
+  <text class="body" x="610" y="319">与特定场景偏好</text>
+
+  <text class="body" x="598" y="354">• 换人或切换模型后，</text>
+  <text class="body" x="610" y="375">复用效果容易衰减</text>
+
+  <!-- Sub-card Right: Deterministic Tool -->
+  <rect x="834" y="134" width="218" height="262" rx="12" fill="#ECFDF5" stroke="#0F766E" stroke-width="1.8"/>
+  <path d="M 834,146 Q 834,134 846,134 H 1040 Q 1052,134 1052,146 V 176 H 834 Z" fill="#0F766E"/>
+  <text class="node-h" x="943" y="161" text-anchor="middle" style="fill:#FFFFFF">工具（软件工程成果）</text>
+
+  <rect x="858" y="188" width="170" height="24" rx="12" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1"/>
+  <text class="tag" x="943" y="204" text-anchor="middle" style="fill:#0F766E">确定性 · 可测可复用</text>
+
+  <text class="body" x="850" y="242" style="fill:#064E3B">• 清晰输入输出与边界，</text>
+  <text class="body" x="862" y="263" style="fill:#064E3B">执行结果稳定确定</text>
+
+  <text class="body" x="850" y="298" style="fill:#064E3B">• 可编写自动化测试、</text>
+  <text class="body" x="862" y="319" style="fill:#064E3B">沉淀为长期工程资产</text>
+
+  <text class="body" x="850" y="354" style="fill:#064E3B">• 跨人、跨团队复用，</text>
+  <text class="body" x="862" y="375" style="fill:#065F46;font-weight:700">跨模型持续放大复利</text>
+
+  <!-- Floating VS Badge -->
+  <circle cx="817" cy="265" r="16" fill="#0F172A"/>
+  <text class="tag" x="817" y="270" text-anchor="middle" style="fill:#FFFFFF">VS</text>
+
+  <!-- ==================== BOTTOM PUNCHLINE BANNER (x=32..1068, y=428..480) ==================== -->
+  <g filter="url(#soft-shadow)">
+    <rect x="32" y="428" width="1036" height="52" rx="12" fill="#0F172A"/>
+    <rect x="32" y="428" width="8" height="52" rx="4" fill="#14B8A6"/>
+  </g>
+  <rect x="56" y="440" width="98" height="28" rx="14" fill="#0F766E"/>
+  <text class="tag" x="105" y="459" text-anchor="middle" style="fill:#FFFFFF">微调的位置</text>
+  <text class="quote" x="172" y="460">微调不只在模型权重里，也在工具链、工作流和人机交互界面上。</text>
+</svg>

@@ -1,0 +1,488 @@
+/* ==========================================================================
+   Editorial Prose Typography & Three-Track Wide Diagram Exhibition
+   Measure: ~700px | Body: 16.5px desktop | Line-height: 1.82
+   ========================================================================== */
+
+.editorial-prose {
+  width: 100%;
+  max-width: calc(var(--measure-prose) + 3rem);
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  box-sizing: border-box;
+  font-size: 16.5px;
+  line-height: 1.82;
+  color: var(--ink-primary);
+  text-autospace: ideograph-alpha ideograph-numeric;
+  line-break: strict;
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 640px) {
+  .editorial-prose {
+    font-size: 15.75px;
+    line-height: 1.8;
+    padding: 0 1.15rem;
+  }
+}
+
+/* Headings ---------------------------------------------------------------- */
+.editorial-prose :where(h1, h2, h3, h4) {
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+  font-weight: 550;
+  color: var(--ink-primary);
+  scroll-margin-top: calc(var(--topbar-h) + 1.5rem);
+  text-wrap: balance;
+}
+
+.editorial-prose h2 {
+  font-size: clamp(1.34rem, 2.2vw, 1.56rem);
+  line-height: 1.36;
+  margin: 2.6rem 0 0.95rem;
+  padding-bottom: 0.42rem;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.editorial-prose h3 {
+  font-size: 1.18rem;
+  line-height: 1.42;
+  margin: 2rem 0 0.72rem;
+}
+
+.editorial-prose h4 {
+  font-size: 1.04rem;
+  line-height: 1.46;
+  margin: 1.65rem 0 0.55rem;
+}
+
+.editorial-prose > :first-child {
+  margin-top: 0;
+}
+
+/* Heading Anchor Links */
+.heading-anchor-link {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.35em;
+  color: var(--ink-muted);
+  opacity: 0;
+  vertical-align: middle;
+  transition: opacity 180ms ease, color 180ms ease;
+}
+
+.heading-anchor-link svg {
+  width: 0.78em;
+  height: 0.78em;
+}
+
+.editorial-prose :where(h2, h3, h4):hover .heading-anchor-link,
+.heading-anchor-link:focus-visible {
+  opacity: 0.72;
+}
+
+.heading-anchor-link:hover {
+  opacity: 1 !important;
+  color: var(--accent);
+}
+
+/* Paragraphs & Inline ----------------------------------------------------- */
+.editorial-prose p {
+  margin: 0 0 1.35rem;
+  text-wrap: pretty;
+}
+
+.editorial-prose strong,
+.editorial-prose b {
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.editorial-prose em {
+  font-style: italic;
+}
+
+.editorial-prose del {
+  opacity: 0.55;
+  text-decoration: line-through;
+  text-decoration-color: var(--accent);
+}
+
+.editorial-prose a:not(.heading-anchor-link) {
+  color: var(--ink-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-border);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: color 160ms ease, text-decoration-color 160ms ease;
+}
+
+.editorial-prose a:not(.heading-anchor-link):hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+
+/* Lists ------------------------------------------------------------------- */
+.editorial-prose ul,
+.editorial-prose ol {
+  margin: 0 0 1.45rem;
+  padding-left: 1.55rem;
+}
+
+.editorial-prose ul {
+  list-style: disc;
+}
+
+.editorial-prose ol {
+  list-style: decimal;
+}
+
+.editorial-prose li {
+  margin-bottom: 0.45rem;
+}
+
+.editorial-prose li::marker {
+  color: var(--ink-muted);
+}
+
+.editorial-prose li > ul,
+.editorial-prose li > ol {
+  margin-top: 0.4rem;
+  margin-bottom: 0.35rem;
+}
+
+/* Blockquotes & Admonitions ----------------------------------------------- */
+.editorial-prose blockquote {
+  margin: 1.75rem 0;
+  padding: 0.95rem 1.3rem;
+  border-left: 2.5px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  background: var(--quote-bg);
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+  color: var(--ink-secondary);
+}
+
+.editorial-prose blockquote > :first-child {
+  margin-top: 0;
+}
+
+.editorial-prose blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.editorial-prose blockquote[class*='admonition-'] {
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  color: var(--ink-primary);
+}
+
+.editorial-prose .admonition-title {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* Horizontal Rules (* * *) ------------------------------------------------ */
+.editorial-prose hr {
+  margin: 2.8rem auto;
+  border: none;
+  text-align: center;
+  height: auto;
+}
+
+.editorial-prose hr::before {
+  content: '*   *   *';
+  white-space: pre;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  color: var(--ink-muted);
+  opacity: 0.65;
+}
+
+/* Inline Code & Shiki Code Blocks ----------------------------------------- */
+.editorial-prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  padding: 0.14em 0.38em;
+  border-radius: 5px;
+  border: 1px solid var(--border-hairline);
+  background: var(--code-bg);
+  color: var(--ink-primary);
+}
+
+.editorial-prose .code-block-wrapper {
+  margin: 1.8rem 0;
+  border-radius: 11px;
+  border: 1px solid var(--border-hairline);
+  background: var(--code-bg);
+  overflow: hidden;
+}
+
+.editorial-prose .code-block-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.45rem 0.85rem;
+  border-bottom: 1px solid var(--border-hairline);
+  background: var(--code-bar-bg);
+}
+
+.editorial-prose .code-lang-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.editorial-prose .code-copy-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.2rem 0.52rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-elevated);
+  color: var(--ink-secondary);
+  font-size: 0.74rem;
+  cursor: pointer;
+  transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+}
+
+.editorial-prose .code-copy-button:hover {
+  border-color: var(--border-strong);
+  color: var(--ink-primary);
+}
+
+.editorial-prose .code-copy-button .icon-check {
+  display: none;
+}
+
+.editorial-prose .code-copy-button.copied {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.editorial-prose .code-copy-button.copied .icon-copy {
+  display: none;
+}
+
+.editorial-prose .code-copy-button.copied .icon-check {
+  display: inline-block;
+}
+
+.editorial-prose pre.astro-code {
+  margin: 0;
+  padding: 1.05rem 1.15rem;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.845rem;
+  line-height: 1.68;
+  background: transparent !important;
+  scrollbar-width: thin;
+}
+
+.editorial-prose pre.astro-code code {
+  font-family: inherit;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light);
+  background-color: transparent !important;
+}
+
+html.dark .astro-code,
+html.dark .astro-code span {
+  color: var(--shiki-dark);
+}
+
+/* Tables ------------------------------------------------------------------ */
+.editorial-prose table {
+  width: 100%;
+  margin: 1.85rem 0;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  display: block;
+  overflow-x: auto;
+}
+
+.editorial-prose thead {
+  border-bottom: 1.5px solid var(--border-strong);
+}
+
+.editorial-prose th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--ink-primary);
+  padding: 0.62rem 0.85rem;
+  white-space: nowrap;
+}
+
+.editorial-prose td {
+  padding: 0.62rem 0.85rem;
+  border-bottom: 1px solid var(--border-hairline);
+  color: var(--ink-secondary);
+}
+
+.editorial-prose tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Three-Track Wide Breakout SVG Exhibition (.diagram-figure) -------------- */
+.editorial-prose .diagram-figure {
+  position: relative;
+  z-index: 25;
+  width: min(var(--measure-wide), calc(100vw - 2.5rem));
+  margin: 2.4rem 0 2.6rem 50%;
+  transform: translateX(-50%);
+}
+
+.editorial-prose .diagram-stage {
+  position: relative;
+  border-radius: 14px;
+  border: 1px solid var(--diagram-border);
+  background: var(--diagram-mat);
+  padding: clamp(0.7rem, 1.8vw, 1.35rem);
+  box-shadow: var(--diagram-shadow);
+  cursor: zoom-in;
+  overflow: hidden;
+  transition:
+    border-color 220ms var(--ease-editorial),
+    box-shadow 220ms var(--ease-editorial),
+    transform 220ms var(--ease-editorial);
+}
+
+.editorial-prose .diagram-stage:hover {
+  border-color: var(--accent-border);
+  transform: translateY(-1px);
+}
+
+.editorial-prose .diagram-stage img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 8px;
+}
+
+/* Dark Mode: soft warm museum paper mat — NEVER invert(1)! */
+html.dark .editorial-prose .diagram-stage {
+  background: #EAE5DC;
+  border-color: rgba(232, 228, 220, 0.16);
+}
+
+html.dark .editorial-prose .diagram-stage img {
+  filter: brightness(0.93) contrast(1.02);
+}
+
+.editorial-prose .diagram-caption-bar {
+  margin-top: 0.78rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  flex-wrap: wrap;
+  padding: 0 0.2rem;
+}
+
+.editorial-prose .diagram-caption-text {
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--ink-muted);
+}
+
+.editorial-prose .diagram-zoom-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
+  margin-left: auto;
+  padding: 0.24rem 0.62rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  font-size: 0.74rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease;
+}
+
+.editorial-prose .diagram-zoom-btn:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.editorial-prose .diagram-caption,
+.editorial-prose .prose-caption {
+  margin-top: 0.78rem;
+  text-align: center;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--ink-muted);
+}
+
+/* Standard Non-SVG Figures */
+.editorial-prose .prose-figure {
+  margin: 2rem 0;
+}
+
+.editorial-prose .prose-image-stage {
+  border-radius: 11px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-elevated);
+  padding: 0.5rem;
+  cursor: zoom-in;
+  overflow: hidden;
+}
+
+.editorial-prose .prose-image-stage img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 7px;
+}
+
+/* Collapsible Details & KaTeX --------------------------------------------- */
+.editorial-prose details {
+  margin: 1.5rem 0;
+  padding: 0.85rem 1.1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+}
+
+.editorial-prose details summary {
+  font-weight: 550;
+  cursor: pointer;
+  color: var(--ink-primary);
+}
+
+.editorial-prose .katex-display {
+  overflow-x: auto;
+  padding: 0.5rem 0;
+}
+
+@media (max-width: 640px) {
+  .editorial-prose .diagram-figure {
+    width: calc(100vw - 1.5rem);
+    margin-top: 1.9rem;
+    margin-bottom: 2.1rem;
+  }
+
+  .editorial-prose .diagram-caption-bar {
+    gap: 0.45rem 0.75rem;
+  }
+}

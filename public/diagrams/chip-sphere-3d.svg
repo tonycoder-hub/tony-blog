@@ -1,0 +1,239 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="540" viewBox="0 0 1160 540" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">从 2D 平铺到球形芯片直觉：3D 堆叠演进示意图</title>
+  <desc id="desc">三步演进图展示芯片访存从 2D 平铺遇到带宽墙，到面对面混合键合逻辑折叠迈向第三维，再到计算在球心、3D 堆叠显存在球壳、外接正方体残余边角承担支撑散热与冗余旁路的球形芯片直觉。</desc>
+
+  <defs>
+    <pattern id="bg-dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#CBD5E1" fill-opacity="0.45"/>
+    </pattern>
+
+    <filter id="card-shadow" x="-3%" y="-3%" width="106%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+
+    <radialGradient id="shell-grad" cx="42%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#CCFBF1"/>
+      <stop offset="62%" stop-color="#5EEAD4"/>
+      <stop offset="100%" stop-color="#0F766E"/>
+    </radialGradient>
+
+    <radialGradient id="core-grad" cx="38%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#93C5FD"/>
+      <stop offset="55%" stop-color="#1D4ED8"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </radialGradient>
+
+    <marker id="arr-step" markerWidth="11" markerHeight="11" refX="8.5" refY="5.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1.5 1.5L9 5.5L1.5 9.5" fill="none" stroke="#475569" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+
+    <style>
+      text { font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #0F172A; }
+      .h1 { font-size: 21px; font-weight: 800; letter-spacing: -0.3px; }
+      .sub { font-size: 14px; font-weight: 500; fill: #475569; }
+      .step-h { font-size: 15.5px; font-weight: 800; }
+      .body { font-size: 14px; fill: #1E293B; }
+      .tag { font-size: 12.5px; font-weight: 700; }
+      .mini { font-size: 12.5px; font-weight: 600; fill: #334155; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1160" height="540" rx="16" fill="#FAFBFD"/>
+  <rect width="1160" height="540" rx="16" fill="url(#bg-dots)"/>
+  <rect x="0.75" y="0.75" width="1158.5" height="538.5" rx="16" fill="none" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text class="h1" x="34" y="42">从 2D 平铺到球形芯片直觉：3D 堆叠突破内存带宽墙</text>
+  <text class="sub" x="34" y="67">数据搬运的功耗与延迟由物理距离决定；向第三维演进的核心，是让显存以最短等距包裹计算核</text>
+
+  <!-- ==================== STEP 1: 2D PLANAR BANDWIDTH WALL (x=34..364, y=92..516) ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="34" y="92" width="330" height="424" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+    <path d="M 34,106 Q 34,92 48,92 H 350 Q 364,92 364,106 V 138 H 34 Z" fill="#FFFBEB"/>
+  </g>
+  <text class="step-h" x="52" y="121" style="fill:#78350F">01 · 2D 平铺的带宽墙</text>
+
+  <!-- Step 1 Stage (x=48..350, y=150..366) -->
+  <rect x="48" y="150" width="302" height="216" rx="10" fill="#FAFBFD" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text class="mini" x="199" y="172" text-anchor="middle" style="fill:#64748B">平面铺开：外挂 HBM 距计算核有远有近</text>
+
+  <!-- Flat Interposer Substrate -->
+  <rect x="64" y="188" width="270" height="128" rx="9" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.4"/>
+
+  <!-- Compute Die (Left-Center) -->
+  <rect x="78" y="210" width="84" height="84" rx="7" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.8"/>
+  <text class="tag" x="120" y="248" text-anchor="middle" style="fill:#1E3A8A">计算核</text>
+  <text class="mini" x="120" y="268" text-anchor="middle" style="fill:#1D4ED8">Compute</text>
+
+  <!-- Near HBM Stack -->
+  <rect x="196" y="200" width="48" height="40" rx="5" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.4"/>
+  <text class="tag" x="220" y="224" text-anchor="middle" style="fill:#065F46">HBM</text>
+  <rect x="196" y="264" width="48" height="40" rx="5" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.4"/>
+  <text class="tag" x="220" y="288" text-anchor="middle" style="fill:#065F46">HBM</text>
+
+  <!-- Far HBM Stacks -->
+  <rect x="274" y="200" width="48" height="40" rx="5" fill="#FEF3C7" stroke="#D97706" stroke-width="1.4"/>
+  <text class="tag" x="298" y="224" text-anchor="middle" style="fill:#92400E">HBM</text>
+  <rect x="274" y="264" width="48" height="40" rx="5" fill="#FEF3C7" stroke="#D97706" stroke-width="1.4"/>
+  <text class="tag" x="298" y="288" text-anchor="middle" style="fill:#92400E">HBM</text>
+
+  <!-- Short traces (Near) -->
+  <line x1="162" y1="224" x2="196" y2="224" stroke="#0F766E" stroke-width="2"/>
+  <line x1="162" y1="280" x2="196" y2="280" stroke="#0F766E" stroke-width="2"/>
+  <text class="tag" x="179" y="218" text-anchor="middle" style="fill:#0F766E">近</text>
+
+  <!-- Long meandering traces (Far) -->
+  <path d="M 162,246 H 258 V 220 H 274" fill="none" stroke="#D97706" stroke-width="2" stroke-dasharray="4 2"/>
+  <path d="M 162,258 H 258 V 284 H 274" fill="none" stroke="#D97706" stroke-width="2" stroke-dasharray="4 2"/>
+  <rect x="247" y="242" width="22" height="20" rx="5" fill="#FEF3C7"/>
+  <text class="tag" x="258" y="256" text-anchor="middle" style="fill:#B45309">远</text>
+
+  <!-- Step 1 Stage Footer Pill -->
+  <rect x="78" y="330" width="242" height="26" rx="13" fill="#FEF3C7" stroke="#FCD34D" stroke-width="1"/>
+  <text class="tag" x="199" y="347" text-anchor="middle" style="fill:#B45309">走线长且距核不均 · 功耗与延迟飙升</text>
+
+  <!-- Step 1 Bullets -->
+  <text class="body" x="52" y="398">• 算力与显存在二维平面铺开</text>
+  <text class="body" x="52" y="428">• 外挂 HBM 栈距计算核有远有近</text>
+  <text class="body" x="52" y="458">• 长走线触碰平面互联与带宽天花板</text>
+  <text class="tag" x="52" y="494" style="fill:#B45309">瓶颈：平面面积与边长增长不成比例</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <path d="M 368,304 H 394" fill="none" stroke="#475569" stroke-width="2.4" marker-end="url(#arr-step)"/>
+
+  <!-- ==================== STEP 2: 3D LOGIC FOLDING / HYBRID BONDING (x=400..730, y=92..516) ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="400" y="92" width="330" height="424" rx="14" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.6"/>
+    <path d="M 400,106 Q 400,92 414,92 H 716 Q 730,92 730,106 V 138 H 400 Z" fill="#EFF6FF"/>
+  </g>
+  <text class="step-h" x="418" y="121" style="fill:#1E3A8A">02 · 迈向第三维（逻辑折叠）</text>
+
+  <!-- Step 2 Stage (x=414..716, y=150..366) -->
+  <rect x="414" y="150" width="302" height="216" rx="10" fill="#FAFBFD" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text class="mini" x="565" y="172" text-anchor="middle" style="fill:#64748B">两层 Die 面对面混合键合（垂直短距）</text>
+
+  <!-- 2.5D Isometric Top Slab: Logic Die -->
+  <polygon points="452,188 576,188 594,208 434,208" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.5" stroke-linejoin="round"/>
+  <rect x="434" y="208" width="160" height="20" fill="#93C5FD" stroke="#1D4ED8" stroke-width="1.5"/>
+  <text class="tag" x="514" y="222" text-anchor="middle" style="fill:#1E3A8A">逻辑计算层（Logic）</text>
+
+  <!-- Dense Vertical Hybrid Bonding Pillars -->
+  <g stroke="#D97706" stroke-width="2.2" stroke-linecap="round">
+    <line x1="450" y1="230" x2="450" y2="262"/>
+    <line x1="466" y1="230" x2="466" y2="262"/>
+    <line x1="482" y1="230" x2="482" y2="262"/>
+    <line x1="498" y1="230" x2="498" y2="262"/>
+    <line x1="514" y1="230" x2="514" y2="262"/>
+    <line x1="530" y1="230" x2="530" y2="262"/>
+    <line x1="546" y1="230" x2="546" y2="262"/>
+    <line x1="562" y1="230" x2="562" y2="262"/>
+    <line x1="578" y1="230" x2="578" y2="262"/>
+  </g>
+  <!-- Micro-bond center dots -->
+  <g fill="#F59E0B">
+    <circle cx="450" cy="246" r="2.6"/><circle cx="466" cy="246" r="2.6"/><circle cx="482" cy="246" r="2.6"/>
+    <circle cx="498" cy="246" r="2.6"/><circle cx="514" cy="246" r="2.6"/><circle cx="530" cy="246" r="2.6"/>
+    <circle cx="546" cy="246" r="2.6"/><circle cx="562" cy="246" r="2.6"/><circle cx="578" cy="246" r="2.6"/>
+  </g>
+
+  <!-- 2.5D Isometric Bottom Slab: SRAM / Cache / IO -->
+  <polygon points="452,262 576,262 594,282 434,282" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.5" stroke-linejoin="round"/>
+  <rect x="434" y="282" width="160" height="26" fill="#5EEAD4" stroke="#0F766E" stroke-width="1.5"/>
+  <text class="tag" x="514" y="299" text-anchor="middle" style="fill:#065F46">SRAM / 缓存 / I/O 基座</text>
+
+  <!-- Right-side clean tier annotations inside Step 2 stage -->
+  <line x1="598" y1="212" x2="612" y2="212" stroke="#1D4ED8" stroke-width="1.3"/>
+  <text class="tag" x="616" y="216" style="fill:#1D4ED8">逻辑在上</text>
+
+  <line x1="588" y1="246" x2="612" y2="246" stroke="#B45309" stroke-width="1.3"/>
+  <text class="tag" x="616" y="250" style="fill:#B45309">面对面键合</text>
+
+  <line x1="598" y1="288" x2="612" y2="288" stroke="#0F766E" stroke-width="1.3"/>
+  <text class="tag" x="616" y="292" style="fill:#0F766E">缓存 / I/O 在下</text>
+
+  <!-- Step 2 Stage Footer Pill -->
+  <rect x="444" y="330" width="242" height="26" rx="13" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1"/>
+  <text class="tag" x="565" y="347" text-anchor="middle" style="fill:#1E40AF">平面长绕线 → 垂直短距高密度直连</text>
+
+  <!-- Step 2 Bullets -->
+  <text class="body" x="418" y="398">• 上下两层 Die 面对面混合键合</text>
+  <text class="body" x="418" y="428">• 计算逻辑在上，SRAM 与 I/O 在下</text>
+  <text class="body" x="418" y="458">• 互连路径从毫米级大幅缩短至微米级</text>
+  <text class="tag" x="418" y="494" style="fill:#1D4ED8">跃迁：打开纵向互联密度与带宽红利</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <path d="M 734,304 H 760" fill="none" stroke="#475569" stroke-width="2.4" marker-end="url(#arr-step)"/>
+
+  <!-- ==================== STEP 3: SPHERICAL CHIP INTUITION (x=766..1126, y=92..516) ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="766" y="92" width="360" height="424" rx="14" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.1"/>
+    <path d="M 766,106 Q 766,92 780,92 H 1112 Q 1126,92 1126,106 V 138 H 766 Z" fill="#0F766E"/>
+  </g>
+  <text class="step-h" x="784" y="121" style="fill:#FFFFFF">03 · 球形芯片直觉（球心算力 + 球壳显存）</text>
+
+  <!-- Step 3 Stage (x=780..1112, y=150..366) -->
+  <rect x="780" y="150" width="332" height="216" rx="10" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1.2"/>
+
+  <!-- Circumscribed Cube Cross-Section (Amber corners = support/cooling/bypass) -->
+  <rect x="802" y="176" width="156" height="156" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <!-- Corner micro-marks indicating heat pipes / structural struts -->
+  <circle cx="816" cy="190" r="4" fill="#D97706" fill-opacity="0.55"/>
+  <circle cx="944" cy="190" r="4" fill="#D97706" fill-opacity="0.55"/>
+  <circle cx="816" cy="318" r="4" fill="#D97706" fill-opacity="0.55"/>
+  <circle cx="944" cy="318" r="4" fill="#D97706" fill-opacity="0.55"/>
+
+  <!-- Concentric Outer Sphere Shell: 3D Stacked Memory Shell (cx=880, cy=254, r=75) -->
+  <circle cx="880" cy="254" r="75" fill="url(#shell-grad)" stroke="#0F766E" stroke-width="2"/>
+  <!-- Subtle concentric memory stack ring & radial segments -->
+  <circle cx="880" cy="254" r="54" fill="none" stroke="#FFFFFF" stroke-width="1.1" stroke-opacity="0.65" stroke-dasharray="4 3"/>
+  <g stroke="#FFFFFF" stroke-width="1.1" stroke-opacity="0.55">
+    <line x1="880" y1="179" x2="880" y2="222"/>
+    <line x1="880" y1="286" x2="880" y2="329"/>
+    <line x1="805" y1="254" x2="848" y2="254"/>
+    <line x1="912" y1="254" x2="955" y2="254"/>
+  </g>
+
+  <!-- Equal-length radius vectors (r) -->
+  <g stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round">
+    <line x1="902" y1="232" x2="930" y2="204"/>
+    <line x1="858" y1="232" x2="830" y2="204"/>
+    <line x1="858" y1="276" x2="830" y2="304"/>
+    <line x1="902" y1="276" x2="930" y2="304"/>
+  </g>
+  <text class="tag" x="909" y="213" style="fill:#FFFFFF;font-size:12.5px">r</text>
+  <text class="tag" x="845" y="213" style="fill:#FFFFFF;font-size:12.5px">r</text>
+  <text class="tag" x="845" y="305" style="fill:#FFFFFF;font-size:12.5px">r</text>
+  <text class="tag" x="909" y="305" style="fill:#FFFFFF;font-size:12.5px">r</text>
+
+  <!-- Inner Core Sphere: Compute Core (cx=880, cy=254, r=31) -->
+  <circle cx="880" cy="254" r="31" fill="url(#core-grad)" stroke="#FFFFFF" stroke-width="2"/>
+  <text class="tag" x="880" y="259" text-anchor="middle" style="fill:#FFFFFF">计算核</text>
+
+  <!-- Clean Right-side Leader Callouts (x=974..1106) -->
+  <!-- 1. Corner Spandrels -->
+  <line x1="948" y1="190" x2="972" y2="190" stroke="#B45309" stroke-width="1.4"/>
+  <circle cx="948" cy="190" r="3" fill="#B45309"/>
+  <text class="tag" x="978" y="187" style="fill:#B45309">外接正方体边角</text>
+  <text class="mini" x="978" y="205" style="fill:#78350F">支撑 · 散热 · 旁路</text>
+
+  <!-- 2. Memory Shell -->
+  <line x1="944" y1="254" x2="972" y2="254" stroke="#0F766E" stroke-width="1.4"/>
+  <circle cx="944" cy="254" r="3" fill="#0F766E"/>
+  <text class="tag" x="978" y="251" style="fill:#065F46">球壳：3D 显存</text>
+  <text class="mini" x="978" y="269" style="fill:#0F766E">全方位紧贴堆叠</text>
+
+  <!-- 3. Compute Core -->
+  <line x1="905" y1="274" x2="972" y2="312" stroke="#1D4ED8" stroke-width="1.4"/>
+  <circle cx="905" cy="274" r="3" fill="#1D4ED8"/>
+  <text class="tag" x="978" y="310" style="fill:#1E3A8A">球心：计算核</text>
+  <text class="mini" x="978" y="328" style="fill:#1D4ED8">半径 r 处处相等</text>
+
+  <text class="tag" x="946" y="355" text-anchor="middle" style="fill:#065F46">三维几何极值：访存距离最短且处处均匀</text>
+
+  <!-- Step 3 Bullets -->
+  <text class="body" x="784" y="398" style="fill:#064E3B">• 计算在球心、3D 显存在球壳，半径等距</text>
+  <text class="body" x="784" y="428" style="fill:#064E3B">• 外接正方体残余边角并非空间浪费</text>
+  <text class="body" x="784" y="458" style="fill:#064E3B">• 刚好承接结构支撑、散热通道与冗余旁路</text>
+  <text class="tag" x="784" y="494" style="fill:#0F766E">终局直觉：芯片架构最终向三维物理极限靠拢</text>
+</svg>

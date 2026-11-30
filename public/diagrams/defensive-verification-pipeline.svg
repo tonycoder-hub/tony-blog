@@ -1,0 +1,208 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="630" viewBox="0 0 1220 630" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">五段式防御性验收管道与 226k 上下文预算断崖</title>
+  <desc id="desc">上半幅展示按审阅吞吐拆包、机器硬判定前置、意见钉死内容哈希指纹、独立只读多源法定人数 Fail-Closed 与四态强类型出口五段式防御性验收管道；下半幅左侧对比静态 Diff PASS 静默掉 18 技能与真实运行态验证，右侧以阶梯柱状图展示 904k 到 452k 再到 226k 仅剩 2 字的上下文预算断崖。</desc>
+
+  <defs>
+    <pattern id="bg-dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#CBD5E1" fill-opacity="0.45"/>
+    </pattern>
+
+    <filter id="card-shadow" x="-3%" y="-3%" width="106%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3.5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <filter id="soft-shadow" x="-3%" y="-4%" width="106%" height="112%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.05"/>
+    </filter>
+
+    <marker id="arr-slate" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1.5 1.5L8.5 5L1.5 8.5" fill="none" stroke="#475569" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-red" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1.5 1.5L8.5 5L1.5 8.5" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Inter", sans-serif; fill: #1E293B; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .h1 { font-size: 21px; font-weight: 800; fill: #0F172A; letter-spacing: -0.3px; }
+      .sub { font-size: 13.5px; font-weight: 500; fill: #475569; }
+      .sec-pill { font-size: 13px; font-weight: 700; fill: #FFFFFF; }
+      .card-h { font-size: 14px; font-weight: 700; fill: #0F172A; }
+      .body { font-size: 13px; font-weight: 500; fill: #1E293B; }
+      .muted { font-size: 12.5px; font-weight: 500; fill: #475569; }
+      .tag { font-size: 12.5px; font-weight: 700; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1220" height="630" rx="16" fill="#FCFBF8"/>
+  <rect width="1220" height="630" rx="16" fill="url(#bg-dots)"/>
+  <rect x="0.75" y="0.75" width="1218.5" height="628.5" rx="16" fill="none" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text class="h1" x="28" y="38">五段式防御性验收管道与 226k 上下文预算断崖</text>
+  <text class="sub" x="28" y="62">把验收做成默认关闭的确定性闸门：不信单模型自评，不信静态纸面 Diff，一切窗口上限必须靠运行态实测</text>
+
+  <!-- ==================== TOP PANEL: 5-STAGE DEFENSIVE PIPELINE (x=24..1196, y=82..374) ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="24" y="82" width="1172" height="292" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  </g>
+  <rect x="40" y="94" width="330" height="28" rx="14" fill="#0F172A"/>
+  <text class="sec-pill" x="205" y="113" text-anchor="middle">一、五段式防御性验收管道（Fail-Closed）</text>
+  <text class="muted" x="386" y="113">每一关仅认客观证据与指纹校验，任一环节缺失默认阻断而非放行</text>
+
+  <!-- 5 Gates across x=40..1180: width=204 each, 4 gaps of 30px (5*204+4*30=1140) -->
+  <!-- Gate 1 (x=40..244, y=138..356, h=218) -->
+  <rect x="40" y="138" width="204" height="218" rx="11" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5"/>
+  <rect x="52" y="150" width="84" height="24" rx="6" fill="#2563EB"/>
+  <text class="tag mono" x="94" y="167" text-anchor="middle" style="fill:#FFFFFF">GATE 01</text>
+  <text class="card-h" x="52" y="198" style="fill:#1E3A8A">1. 按审阅吞吐拆包</text>
+  <line x1="52" y1="210" x2="232" y2="210" stroke="#BFDBFE" stroke-width="1.2"/>
+  <text class="body" x="52" y="236" style="fill:#1E40AF">• 单包聚焦单一职责</text>
+  <text class="body" x="52" y="261" style="fill:#1E40AF">• 严控 Diff 体积上限</text>
+  <text class="body" x="52" y="286" style="fill:#1E40AF">• 适配人类与模型带宽</text>
+  <rect x="52" y="314" width="180" height="28" rx="7" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.2"/>
+  <text class="tag" x="142" y="333" text-anchor="middle" style="fill:#1D4ED8">拒收万行巨石 PR</text>
+
+  <path d="M 244,247 H 270" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+
+  <!-- Gate 2 (x=274..478, y=138..356) -->
+  <rect x="274" y="138" width="204" height="218" rx="11" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+  <rect x="286" y="150" width="84" height="24" rx="6" fill="#1D4ED8"/>
+  <text class="tag mono" x="328" y="167" text-anchor="middle" style="fill:#FFFFFF">GATE 02</text>
+  <text class="card-h" x="286" y="198" style="fill:#1E3A8A">2. 机器硬判定前置</text>
+  <line x1="286" y1="210" x2="466" y2="210" stroke="#BFDBFE" stroke-width="1.2"/>
+  <text class="body" x="286" y="236" style="fill:#1E40AF">• 类型、静态检查先行</text>
+  <text class="body" x="286" y="261" style="fill:#1E40AF">• 单测与集成用例实跑</text>
+  <text class="body" x="286" y="286" style="fill:#1E40AF">• 凭退出码硬拦截缺陷</text>
+  <rect x="286" y="314" width="180" height="28" rx="7" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.2"/>
+  <text class="tag" x="376" y="333" text-anchor="middle" style="fill:#1D4ED8">确定性脚本先过筛</text>
+
+  <path d="M 478,247 H 504" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+
+  <!-- Gate 3 (x=508..712, y=138..356) -->
+  <rect x="508" y="138" width="204" height="218" rx="11" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.6"/>
+  <rect x="520" y="150" width="84" height="24" rx="6" fill="#B45309"/>
+  <text class="tag mono" x="562" y="167" text-anchor="middle" style="fill:#FFFFFF">GATE 03</text>
+  <text class="card-h" x="520" y="198" style="fill:#78350F">3. 意见钉死内容哈希</text>
+  <line x1="520" y1="210" x2="700" y2="210" stroke="#FDE68A" stroke-width="1.2"/>
+  <text class="body" x="520" y="236" style="fill:#78350F">• 审阅结论绑定指纹</text>
+  <text class="body mono" x="520" y="261" style="fill:#92400E">sha256(diff + spec)</text>
+  <text class="body" x="520" y="286" style="fill:#78350F">• 改一字原签字即作废</text>
+  <rect x="520" y="314" width="180" height="28" rx="7" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.2"/>
+  <text class="tag" x="610" y="333" text-anchor="middle" style="fill:#92400E">彻底封死「审完偷改」</text>
+
+  <path d="M 712,247 H 738" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+
+  <!-- Gate 4 (x=742..946, y=138..356) -->
+  <rect x="742" y="138" width="204" height="218" rx="11" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.6"/>
+  <rect x="754" y="150" width="84" height="24" rx="6" fill="#B91C1C"/>
+  <text class="tag mono" x="796" y="167" text-anchor="middle" style="fill:#FFFFFF">GATE 04</text>
+  <text class="card-h" x="754" y="198" style="fill:#991B1B">4. 独立只读多源仲裁</text>
+  <line x1="754" y1="210" x2="934" y2="210" stroke="#FECACA" stroke-width="1.2"/>
+  <text class="body" x="754" y="236" style="fill:#7F1D1D">• 审阅器零写权限隔离</text>
+  <text class="body" x="754" y="261" style="fill:#7F1D1D">• 多源视角独立互审</text>
+  <text class="body" x="754" y="286" style="fill:#7F1D1D">• 缺席/超时按不通过算</text>
+  <rect x="754" y="314" width="180" height="28" rx="7" fill="#FEE2E2" stroke="#F87171" stroke-width="1.2"/>
+  <text class="tag mono" x="844" y="333" text-anchor="middle" style="fill:#991B1B">Quorum · Fail-Closed</text>
+
+  <path d="M 946,247 H 972" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+
+  <!-- Gate 5 (x=976..1180, y=138..356) -->
+  <g filter="url(#soft-shadow)">
+    <rect x="976" y="138" width="204" height="218" rx="11" fill="#ECFDF5" stroke="#0F766E" stroke-width="1.9"/>
+  </g>
+  <rect x="988" y="150" width="84" height="24" rx="6" fill="#0F766E"/>
+  <text class="tag mono" x="1030" y="167" text-anchor="middle" style="fill:#FFFFFF">GATE 05</text>
+  <text class="card-h" x="988" y="198" style="fill:#065F46">5. 四态强类型出口</text>
+
+  <!-- 4 Typed State Pills -->
+  <rect x="988" y="210" width="180" height="30" rx="6" fill="#0F766E"/>
+  <text class="tag" x="1078" y="230" text-anchor="middle" style="fill:#FFFFFF"><tspan class="mono">PASS</tspan> · 证据齐备放行</text>
+
+  <rect x="988" y="246" width="180" height="30" rx="6" fill="#B91C1C"/>
+  <text class="tag" x="1078" y="266" text-anchor="middle" style="fill:#FFFFFF"><tspan class="mono">FAIL</tspan> · 明确缺陷打回</text>
+
+  <rect x="988" y="282" width="180" height="30" rx="6" fill="#B45309"/>
+  <text class="tag" x="1078" y="302" text-anchor="middle" style="fill:#FFFFFF"><tspan class="mono">BLOCKED</tspan> · 前置缺口</text>
+
+  <rect x="988" y="318" width="180" height="30" rx="6" fill="#2563EB"/>
+  <text class="tag" x="1078" y="338" text-anchor="middle" style="fill:#FFFFFF"><tspan class="mono">NEEDS_HUMAN</tspan> 合法弃权</text>
+
+  <!-- ==================== BOTTOM LEFT: STATIC DIFF VS RUNTIME (x=24..596, y=392..610) ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="24" y="392" width="572" height="218" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  </g>
+  <rect x="40" y="404" width="302" height="26" rx="13" fill="#B91C1C"/>
+  <text class="sec-pill" x="191" y="422" text-anchor="middle">二、静态 Diff 假绿 vs 真实运行态验证</text>
+
+  <!-- Left Sub-card: Static Diff PASS (x=40..294) -->
+  <rect x="40" y="442" width="254" height="152" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text class="card-h" x="56" y="466" style="fill:#991B1B">✕ 静态 Diff 审阅 PASS</text>
+  <rect x="56" y="476" width="222" height="26" rx="6" fill="#B91C1C"/>
+  <text class="tag" x="167" y="494" text-anchor="middle" style="fill:#FFFFFF">6 分钟内静默掉 18 个技能</text>
+  <text class="body" x="56" y="526" style="fill:#7F1D1D">• 语法、格式与局部逻辑全绿</text>
+  <text class="body" x="56" y="550" style="fill:#7F1D1D">• 纸面 Diff 看不见运行时截断</text>
+  <text class="muted" x="56" y="576" style="fill:#991B1B">假绿陷阱：代码越看越顺，上线已残废</text>
+
+  <!-- VS Pill -->
+  <circle cx="310" cy="518" r="14" fill="#1E293B"/>
+  <text class="tag mono" x="310" y="523" text-anchor="middle" style="fill:#FFFFFF">VS</text>
+
+  <!-- Right Sub-card: Live Runtime Verification (x=326..580) -->
+  <rect x="326" y="442" width="254" height="152" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+  <text class="card-h" x="342" y="466" style="fill:#065F46">✓ 真实运行态实测验证</text>
+  <rect x="342" y="476" width="222" height="26" rx="6" fill="#0F766E"/>
+  <text class="tag" x="453" y="494" text-anchor="middle" style="fill:#FFFFFF">实跑拉起 · 核验最终注册表</text>
+  <text class="body" x="342" y="526" style="fill:#065F46">• 启动真实宿主加载全部技能</text>
+  <text class="body" x="342" y="550" style="fill:#065F46">• 校验可见数与输出截断断言</text>
+  <text class="muted" x="342" y="576" style="fill:#047857">铁律：只认运行态回执，不认纸面推理</text>
+
+  <!-- ==================== BOTTOM RIGHT: 226k CONTEXT CLIFF CHART (x=612..1196, y=392..610) ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="612" y="392" width="584" height="218" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  </g>
+  <rect x="628" y="404" width="330" height="26" rx="13" fill="#B45309"/>
+  <text class="sec-pill" x="793" y="422" text-anchor="middle">三、上下文窗口预算断崖（为什么必须实测）</text>
+
+  <!-- Chart Area (x=666..1016, y=444..574) -->
+  <!-- Y-Axis Gridlines: baseline y=566 (0), 50字 at y=511, 100字 at y=456 => 1.1px per char -->
+  <line x1="668" y1="456" x2="1010" y2="456" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="668" y1="511" x2="1010" y2="511" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="668" y1="566" x2="1010" y2="566" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="668" y1="448" x2="668" y2="566" stroke="#64748B" stroke-width="1.6"/>
+
+  <text class="muted mono" x="660" y="460" text-anchor="end">100</text>
+  <text class="muted mono" x="660" y="515" text-anchor="end">50</text>
+  <text class="muted mono" x="660" y="570" text-anchor="end">0</text>
+
+  <!-- Bar 1: 904k -> 91字 (height=100px, y=466) -->
+  <rect x="698" y="466" width="76" height="100" rx="6" fill="#2563EB"/>
+  <text class="tag mono" x="736" y="458" text-anchor="middle" style="fill:#1E3A8A">91 字</text>
+  <text class="tag mono" x="736" y="586" text-anchor="middle" style="fill:#1E293B">904k 窗口</text>
+
+  <!-- Bar 2: 452k -> 52字 (height=57px, y=509) -->
+  <rect x="808" y="509" width="76" height="57" rx="6" fill="#D97706"/>
+  <text class="tag mono" x="846" y="501" text-anchor="middle" style="fill:#92400E">52 字</text>
+  <text class="tag mono" x="846" y="586" text-anchor="middle" style="fill:#1E293B">452k 窗口</text>
+
+  <!-- Bar 3: 226k -> 2字断崖截断 (height=6px, y=560) -->
+  <rect x="918" y="560" width="76" height="6" rx="2" fill="#DC2626"/>
+  <line x1="956" y1="544" x2="956" y2="558" stroke="#DC2626" stroke-width="1.5"/>
+  <rect x="904" y="512" width="110" height="32" rx="7" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.5"/>
+  <text class="tag" x="959" y="533" text-anchor="middle" style="fill:#B91C1C"><tspan class="mono">2 字</tspan> 断崖截断</text>
+  <text class="tag mono" x="956" y="586" text-anchor="middle" style="fill:#B91C1C">226k 窗口</text>
+
+  <!-- Stepped Cliff Red Dashed Line cleanly dropping at x=896 outside callout box -->
+  <path d="M 774,466 H 791 V 509 H 808 M 884,509 H 896 V 562 H 916" fill="none" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4 3"/>
+
+  <!-- Right Insight Box (x=1024..1180, y=444..592) -->
+  <rect x="1024" y="444" width="156" height="148" rx="10" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.4"/>
+  <text class="card-h" x="1038" y="470" style="fill:#78350F">实测结论</text>
+  <line x1="1038" y1="482" x2="1166" y2="482" stroke="#FDE68A" stroke-width="1.2"/>
+  <text class="muted" x="1038" y="505" style="fill:#78350F">窗口减半并非</text>
+  <text class="muted" x="1038" y="525" style="fill:#78350F">线性等比缩水，</text>
+  <text class="muted" x="1038" y="545" style="fill:#991B1B">触及阈值即雪崩。</text>
+  <rect x="1036" y="558" width="132" height="24" rx="6" fill="#B45309"/>
+  <text class="tag" x="1102" y="575" text-anchor="middle" style="fill:#FFFFFF">实测代替脑补</text>
+</svg>

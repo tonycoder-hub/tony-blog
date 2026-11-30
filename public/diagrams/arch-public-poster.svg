@@ -1,0 +1,476 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1480" viewBox="0 0 1920 1480" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">个人 Agent 系统全景架构图：企业级三平面与底层基础设施</title>
+  <desc id="desc">自上而下的个人 Agent 系统全景架构图：上层由控制面三层结构、调度面四步流水线与数据面执行真相底座组成，底层由纯抽象分层网络信任拓扑、模型与 Harness 原则及插件能力沙箱护栏托举，最底部呈现三步演进节奏。</desc>
+
+  <defs>
+    <pattern id="topo-dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#CBD5E1" fill-opacity="0.55"/>
+    </pattern>
+
+    <filter id="card-shadow" x="-2%" y="-3%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <filter id="soft-shadow" x="-3%" y="-4%" width="106%" height="110%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.05"/>
+    </filter>
+
+    <!-- Single-semantic arrow markers -->
+    <marker id="arr-green" markerWidth="10" markerHeight="10" refX="8.5" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1.2L8.8 5L1 8.8" fill="none" stroke="#0F766E" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-blue" markerWidth="10" markerHeight="10" refX="8.5" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1.2L8.8 5L1 8.8" fill="none" stroke="#1D4ED8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-orange" markerWidth="10" markerHeight="10" refX="8.5" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1.2L8.8 5L1 8.8" fill="none" stroke="#D97706" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-cyan" markerWidth="10" markerHeight="10" refX="8.5" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1.2L8.8 5L1 8.8" fill="none" stroke="#0284C7" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-purple" markerWidth="10" markerHeight="10" refX="8.5" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1.2L8.8 5L1 8.8" fill="none" stroke="#7C3AED" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-gray" markerWidth="10" markerHeight="10" refX="8.5" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1.2L8.8 5L1 8.8" fill="none" stroke="#64748B" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-slate" markerWidth="10" markerHeight="10" refX="8.5" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1.2L8.8 5L1 8.8" fill="none" stroke="#475569" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+
+    <style>
+      text { font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #0F172A; }
+      .h1 { font-size: 27px; font-weight: 800; letter-spacing: -0.4px; }
+      .sub { font-size: 14px; font-weight: 500; fill: #475569; }
+      .sec-pill { font-size: 13.5px; font-weight: 700; fill: #FFFFFF; }
+      .sec-hint { font-size: 13.5px; font-weight: 600; fill: #475569; }
+      .plane-title { font-size: 19px; font-weight: 800; }
+      .plane-tag { font-size: 12.5px; font-weight: 700; }
+      .tier-tag { font-size: 13.5px; font-weight: 700; fill: #FFFFFF; }
+      .card-h { font-size: 14.5px; font-weight: 700; }
+      .card-p { font-size: 13.8px; fill: #1E293B; }
+      .card-p2 { font-size: 13.5px; fill: #334155; }
+      .stage-h { font-size: 14.2px; font-weight: 700; fill: #1E3A8A; }
+      .stage-p { font-size: 12.5px; fill: #334155; }
+      .rail-h { font-size: 13.5px; font-weight: 700; }
+      .rail-p { font-size: 12.5px; font-weight: 500; }
+      .arrow-lbl { font-size: 12.5px; font-weight: 700; }
+      .legend-t { font-size: 12.5px; font-weight: 600; fill: #1E293B; }
+      .badge-num { font-size: 13.5px; font-weight: 800; fill: #FFFFFF; }
+      .evo-h { font-size: 14.8px; font-weight: 800; }
+      .evo-p { font-size: 13.6px; font-weight: 500; }
+    </style>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1920" height="1480" fill="#F8FAFC"/>
+
+  <!-- ==================== TOP HEADER & LEGEND (y=0..84) ==================== -->
+  <text class="h1" x="24" y="38">个人 Agent 系统全景架构：企业级三平面与底层基础设施</text>
+  <text class="sub" x="24" y="65">人在最上面：控制 / 调度 / 数据三平面划清权责边界，底层由分层网络、模型原则与安全护栏共同托住</text>
+
+  <!-- Minimal 1-to-1 Semantic Legend (x=1016..1896, y=10..76) -->
+  <g filter="url(#soft-shadow)">
+    <rect x="1016" y="10" width="880" height="66" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3"/>
+  </g>
+  <!-- Legend Row 1 -->
+  <line x1="1034" y1="30" x2="1072" y2="30" stroke="#0F766E" stroke-width="2.6" marker-end="url(#arr-green)"/>
+  <text class="legend-t" x="1082" y="35" style="fill:#065F46">控制 / SSOT 回流与写租约直达</text>
+
+  <line x1="1332" y1="30" x2="1370" y2="30" stroke="#1D4ED8" stroke-width="2.6" marker-end="url(#arr-blue)"/>
+  <text class="legend-t" x="1380" y="35" style="fill:#1E40AF">任务下发 / 主动出站 WSS</text>
+
+  <line x1="1624" y1="30" x2="1662" y2="30" stroke="#D97706" stroke-width="2.6" marker-end="url(#arr-orange)"/>
+  <text class="legend-t" x="1672" y="35" style="fill:#B45309">核心模型高质量通道</text>
+
+  <!-- Legend Row 2 -->
+  <line x1="1034" y1="57" x2="1072" y2="57" stroke="#0284C7" stroke-width="2.6" marker-end="url(#arr-cyan)"/>
+  <text class="legend-t" x="1082" y="62" style="fill:#0369A1">常规大带宽通道</text>
+
+  <line x1="1332" y1="57" x2="1370" y2="57" stroke="#7C3AED" stroke-width="2.4" stroke-dasharray="6 4" marker-end="url(#arr-purple)"/>
+  <text class="legend-t" x="1380" y="62" style="fill:#6D28D9">原生客户端旁路直连</text>
+
+  <line x1="1624" y1="57" x2="1662" y2="57" stroke="#64748B" stroke-width="2.3" stroke-dasharray="5 4" marker-end="url(#arr-gray)"/>
+  <text class="legend-t" x="1672" y="62" style="fill:#475569">远期边缘算力扩展回连</text>
+
+  <!-- ==================== MAIN CORE: THREE PLANES ARCHITECTURE (y=88..948) ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="24" y="88" width="1872" height="860" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  </g>
+  <rect x="40" y="99" width="388" height="28" rx="14" fill="#0F172A"/>
+  <text class="sec-pill" x="234" y="118" text-anchor="middle">一、核心三平面架构：控制面 · 调度面 · 数据面</text>
+  <text class="sec-hint" x="444" y="118">左栏：分层结构与确定性机制   ｜   右栏：本层独立价值与演进方向</text>
+
+  <!-- ==================== PLANE 1: CONTROL PLANE (x=162..1700, y=138..440, h=302) ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="162" y="138" width="1538" height="302" rx="12" fill="#ECFDF5" stroke="#10B981" stroke-width="1.9"/>
+    <rect x="162" y="138" width="8" height="302" rx="4" fill="#0F766E"/>
+  </g>
+  <text class="plane-title" x="184" y="167" style="fill:#065F46">Plane 1｜控制面 Control Plane（企业级三层结构：L1 → L2 → L3）</text>
+  <rect x="784" y="147" width="376" height="26" rx="13" fill="#D1FAE5" stroke="#6EE7B7" stroke-width="1.2"/>
+  <text class="plane-tag" x="972" y="164" text-anchor="middle" style="fill:#065F46">类 K8s：Ingress / Client → HA apiserver → etcd</text>
+
+  <!-- Plane 1 Left Column: L1, L2, L3 (x=184..1178, w=994) -->
+  <!-- L1 Touchpoint Layer (y=182..238, h=56) -->
+  <rect x="184" y="182" width="994" height="56" rx="8" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.4"/>
+  <rect x="192" y="191" width="132" height="38" rx="6" fill="#0F766E"/>
+  <text class="tier-tag" x="258" y="215" text-anchor="middle">L1 触达接入层</text>
+  <text class="card-p" x="338" y="206"><tspan font-weight="700" fill="#065F46">多端平等接入</tspan>：IM · 手机 · 桌面 · Web · 个人工作台 · 轻接入检索源</text>
+  <text class="card-p2" x="338" y="227" style="fill:#047857">类 IM 多端同步已读，防丢交互留在端侧；永不把写入权限锁死在单一设备</text>
+
+  <!-- Down arrows L1 -> L2 -->
+  <path d="M 520,238 V 249" fill="none" stroke="#0F766E" stroke-width="1.8" marker-end="url(#arr-green)"/>
+  <path d="M 880,238 V 249" fill="none" stroke="#0F766E" stroke-width="1.8" marker-end="url(#arr-green)"/>
+
+  <!-- L2 HA Gateway Layer (y=251..335, h=84) -->
+  <rect x="184" y="251" width="994" height="84" rx="8" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.4"/>
+  <rect x="192" y="261" width="132" height="64" rx="6" fill="#047857"/>
+  <text class="tier-tag" x="258" y="289" text-anchor="middle">L2 高可用</text>
+  <text class="tier-tag" x="258" y="309" text-anchor="middle">网关层</text>
+
+  <!-- 3 Gateway Instances -->
+  <rect x="336" y="259" width="268" height="34" rx="6" fill="#F0FDF9" stroke="#5EEAD4" stroke-width="1.2"/>
+  <text class="card-p2" x="470" y="281" text-anchor="middle"><tspan font-weight="700" fill="#065F46">主接入网关</tspan>：鉴权 · 路由 · 推送</text>
+
+  <rect x="614" y="259" width="286" height="34" rx="6" fill="#F0FDF9" stroke="#5EEAD4" stroke-width="1.2" stroke-dasharray="5 3"/>
+  <text class="card-p2" x="757" y="281" text-anchor="middle"><tspan font-weight="700" fill="#065F46">多活网关实例</tspan>：容灾切换 · 零业务逻辑</text>
+
+  <rect x="910" y="259" width="256" height="34" rx="6" fill="#F0FDF9" stroke="#5EEAD4" stroke-width="1.2"/>
+  <text class="card-p2" x="1038" y="281" text-anchor="middle"><tspan font-weight="700" fill="#065F46">渠道网关</tspan>：IM 长连 · 确认交互</text>
+
+  <!-- Explicit Stateful Routing Bus inside L2 -->
+  <rect x="336" y="299" width="830" height="28" rx="6" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.3"/>
+  <text class="card-p2" x="350" y="318" style="fill:#0369A1"><tspan font-weight="800">连接注册表 + 跨网关转发总线</tspan>：节点主动出站 WSS 与 IM 均是有状态长连，跨实例请求必须经总线路由</text>
+
+  <!-- Down arrows L2 -> L3 -->
+  <path d="M 520,335 V 346" fill="none" stroke="#0F766E" stroke-width="1.8" marker-end="url(#arr-green)"/>
+  <path d="M 880,335 V 346" fill="none" stroke="#0F766E" stroke-width="1.8" marker-end="url(#arr-green)"/>
+
+  <!-- L3 Control Plane Unified Consistent Store (y=348..430, h=82) -->
+  <rect x="184" y="348" width="994" height="82" rx="8" fill="#D1FAE5" stroke="#059669" stroke-width="1.8"/>
+  <rect x="192" y="359" width="132" height="60" rx="6" fill="#065F46"/>
+  <text class="tier-tag" x="258" y="385" text-anchor="middle">L3 控制面</text>
+  <text class="tier-tag" x="258" y="405" text-anchor="middle">统一一致存储</text>
+  <text class="card-p" x="338" y="372" style="fill:#064E3B;font-weight:700">多网关共享同一份一致存储（高可用演进目标，不把多活建在单点主机上）</text>
+  <text class="card-p2" x="338" y="396" style="fill:#065F46">① 意图与事项 · 跨端已读游标   ② 中心单写仲裁（写租约 + 递增编号防旧写，配合原宿主序校验）</text>
+  <text class="card-p2" x="338" y="418" style="fill:#065F46">③ 安全确认台账与变更回滚记录（所有高危变更可审计、可追溯）</text>
+
+  <!-- Plane 1 Right Value Card (x=1196..1684, y=182..392, h=210) — LEAVES y=396..436 OPEN FOR L3 RETURN ARROW -->
+  <rect x="1196" y="182" width="488" height="210" rx="9" fill="#FFFFFF" stroke="#34D399" stroke-width="1.5"/>
+  <path d="M 1196,191 Q 1196,182 1205,182 H 1675 Q 1684,182 1684,191 V 214 H 1196 Z" fill="#D1FAE5"/>
+  <text class="card-h" x="1212" y="203" style="fill:#065F46">独立价值 &amp; 演进方向（确定性治理底座）</text>
+  <text class="card-p" x="1212" y="236"><tspan font-weight="700" fill="#0F766E">独立价值</tspan>：在多端与异构底层之上提供确定性总入口，</text>
+  <text class="card-p" x="1212" y="258">统一守住控制面一致真相（意图、已读与单写顺序）。</text>
+  <line x1="1212" y1="274" x2="1668" y2="274" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text class="card-p" x="1212" y="297"><tspan font-weight="700" fill="#047857">演进方向</tspan>：平滑演进为企业级多活网关集群 + 共享存储；</text>
+  <text class="card-p" x="1212" y="320">构建<tspan font-weight="700" fill="#065F46">插件能力沙箱安全底座</tspan>——控制面内核与用户态</text>
+  <text class="card-p" x="1212" y="342">插件硬隔离，插件永不可触碰鉴权、密钥与确认逻辑。</text>
+  <rect x="1212" y="356" width="456" height="26" rx="6" fill="#ECFDF5"/>
+  <text class="arrow-lbl" x="1224" y="374" style="fill:#0F766E">三层中最稳定的一层：专注确定性治理，不被模型更迭频繁推翻</text>
+
+  <!-- Inter-Plane 1 -> 2 Dispatch Arrow -->
+  <path d="M 480,440 V 470" fill="none" stroke="#1D4ED8" stroke-width="2.6" marker-end="url(#arr-blue)"/>
+  <text class="arrow-lbl" x="496" y="460" style="fill:#1E40AF">新任务 / 跨机多跳请求（把全局匹配与排队交棒给调度面）</text>
+
+  <!-- ==================== PLANE 2: SCHEDULING PLANE (x=162..1700, y=472..684, h=212) ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="162" y="472" width="1538" height="212" rx="12" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.9"/>
+    <rect x="162" y="472" width="8" height="212" rx="4" fill="#1D4ED8"/>
+  </g>
+  <text class="plane-title" x="184" y="501" style="fill:#1E3A8A">Plane 2｜调度面 Scheduling Plane（当下全局求解层 → 长期向上 / 向下融合）</text>
+  <rect x="894" y="481" width="286" height="26" rx="13" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1.2"/>
+  <text class="plane-tag" x="1037" y="498" text-anchor="middle" style="fill:#1E40AF">类 K8s：kube-scheduler（独立演化层）</text>
+
+  <!-- Plane 2 Left Column: 4-Stage Pipeline + Resource Intuition (x=184..1178, y=514..672, h=158) -->
+  <rect x="184" y="514" width="994" height="158" rx="9" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.4"/>
+  <text class="card-h" x="200" y="537" style="fill:#1E3A8A">4 步全局求解流水线（解决跨机、跨模型与跨配额的动态约束）</text>
+
+  <!-- 4 Pipeline Stages (4 x 220px + 3 x 27px = 961px across x=200..1161) -->
+  <rect x="200" y="548" width="220" height="64" rx="8" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.3"/>
+  <text class="stage-h" x="310" y="570" text-anchor="middle">1. 放行与排队</text>
+  <text class="stage-p" x="310" y="588" text-anchor="middle">目标机离线或配额冷却时</text>
+  <text class="stage-p" x="310" y="605" text-anchor="middle">有序等待，不误判失败</text>
+  <path d="M 420,580 H 445" fill="none" stroke="#1D4ED8" stroke-width="2.0" marker-end="url(#arr-blue)"/>
+
+  <rect x="447" y="548" width="220" height="64" rx="8" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.3"/>
+  <text class="stage-h" x="557" y="570" text-anchor="middle">2. 过滤</text>
+  <text class="stage-p" x="557" y="588" text-anchor="middle">按网络连通、信任域边界</text>
+  <text class="stage-p" x="557" y="605" text-anchor="middle">与节点健康状态硬过滤</text>
+  <path d="M 667,580 H 692" fill="none" stroke="#1D4ED8" stroke-width="2.0" marker-end="url(#arr-blue)"/>
+
+  <rect x="694" y="548" width="220" height="64" rx="8" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.3"/>
+  <text class="stage-h" x="804" y="570" text-anchor="middle">3. 匹配打分</text>
+  <text class="stage-p" x="804" y="588" text-anchor="middle">综合模型配额、成本档位</text>
+  <text class="stage-p" x="804" y="605" text-anchor="middle">与可用并发槽位择优</text>
+  <path d="M 914,580 H 939" fill="none" stroke="#1D4ED8" stroke-width="2.0" marker-end="url(#arr-blue)"/>
+
+  <rect x="941" y="548" width="221" height="64" rx="8" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.3"/>
+  <text class="stage-h" x="1051" y="570" text-anchor="middle">4. 占槽绑定留记录</text>
+  <text class="stage-p" x="1051" y="588" text-anchor="middle">锁定槽位与工作目录独占</text>
+  <text class="stage-p" x="1051" y="605" text-anchor="middle">下发执行并留决策记录</text>
+
+  <!-- Resource Intuition Banner -->
+  <rect x="200" y="620" width="962" height="44" rx="7" fill="#DBEAFE" fill-opacity="0.72"/>
+  <text class="card-p2" x="212" y="638" style="fill:#1E3A8A"><tspan font-weight="800">资源直觉（类 epoll/poll）</tspan>：等待阶段主约束在并发槽位 · 模型配额 · 目录独占 · 人的验收带宽；</text>
+  <text class="card-p2" x="212" y="657" style="fill:#1E3A8A">编码编译与测试存在突发内存 / CPU 尖峰，控制面与重执行面须资源硬隔离，防 OOM 拖垮入口。</text>
+
+  <!-- Plane 2 Right Value & Fusion Card (x=1196..1684, y=514..672, h=158) -->
+  <rect x="1196" y="514" width="488" height="158" rx="9" fill="#FFFFFF" stroke="#818CF8" stroke-width="1.6" stroke-dasharray="6 3"/>
+  <path d="M 1196,523 Q 1196,514 1205,514 H 1675 Q 1684,514 1684,523 V 544 H 1196 Z" fill="#E0E7FF"/>
+  <text class="card-h" x="1212" y="534" style="fill:#3730A3">独立价值 &amp; 演进方向（双向融合）</text>
+  <text class="card-p" x="1212" y="564"><tspan font-weight="700" fill="#1D4ED8">当下不可省</tspan>：把概率性优化从确定性控制面剥离，</text>
+  <text class="card-p" x="1212" y="584">解决单机看不全的跨机全局约束与无损排队。</text>
+  <line x1="1212" y1="595" x2="1668" y2="595" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text class="card-p" x="1212" y="616"><tspan font-weight="700" fill="#0F766E">↑ 向上融入控制面</tspan>：偏好 / 信任规则说一次不再说</text>
+  <text class="card-p" x="1212" y="637"><tspan font-weight="700" fill="#B45309">↓ 向下融入 SOTA Harness</tspan>：细粒度路由与多跳随</text>
+  <text class="card-p" x="1212" y="657">  模型与 RL 变强被原生吸收（硬约束留平台层）</text>
+
+  <!-- Inter-Plane 2 -> 3 Dispatch Arrow -->
+  <path d="M 420,684 V 716" fill="none" stroke="#1D4ED8" stroke-width="2.6" marker-end="url(#arr-blue)"/>
+  <text class="arrow-lbl" x="436" y="705" style="fill:#1E40AF">只下发已绑定的单次执行（目标节点 · 宿主 · 模型档位）</text>
+
+  <!-- ==================== PLANE 3: DATA PLANE (x=162..1700, y=718..936, h=218) ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="162" y="718" width="1538" height="218" rx="12" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.9"/>
+    <rect x="162" y="718" width="8" height="218" rx="4" fill="#B45309"/>
+  </g>
+  <text class="plane-title" x="184" y="747" style="fill:#78350F">Plane 3｜数据面 Data Plane（纯执行层 · 执行侧唯一 SSOT）</text>
+  <rect x="740" y="727" width="272" height="26" rx="13" fill="#FEF3C7" stroke="#FCD34D" stroke-width="1.2"/>
+  <text class="plane-tag" x="876" y="744" text-anchor="middle" style="fill:#92400E">类 K8s：kubelet + CRI + Runtime</text>
+
+  <!-- Plane 3 Left Column: Node Agent + Heterogeneous Hosts + Execution SSOT Base (x=184..1178) -->
+  <!-- Card 1: Node Agent (x=184..526, y=760..868, w=342, h=108) -->
+  <rect x="184" y="760" width="342" height="108" rx="8" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.4"/>
+  <text class="card-h" x="198" y="784" style="fill:#78350F">每机一节点组件（Node Agent）</text>
+  <text class="card-p2" x="198" y="809">• 主动出站长连接 WSS 连回网关</text>
+  <text class="card-p2" x="198" y="832">• 校验递增编号，拒收过期旧写</text>
+  <text class="card-p2" x="198" y="855">• 屏蔽跨网环境与节点宿主机差异</text>
+
+  <!-- Card 2: Heterogeneous Execution Hosts (x=542..1178, y=760..868, w=636, h=108) -->
+  <rect x="542" y="760" width="636" height="108" rx="8" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.4"/>
+  <text class="card-h" x="556" y="784" style="fill:#78350F">异构执行宿主（顺应模型 RL · 长期协议兼容）</text>
+  <text class="card-p2" x="556" y="809">• SOTA 原生 Harness：顺应模型原生 RL 习惯，不强套违背习惯的自研外壳</text>
+  <text class="card-p2" x="556" y="832">• 终端托管与原生协议接入：保留现场、支持多宿主并行热插拔</text>
+  <text class="card-p2" x="556" y="855">• 长期协议兼容层与受托域内编排：兼容 Claude Code / Codex 双生态，不抢主权</text>
+
+  <!-- Execution SSOT Base (x=184..1178, y=878..928, h=50) -->
+  <rect x="184" y="878" width="994" height="50" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.7"/>
+  <text class="card-p" x="198" y="899" style="fill:#78350F"><tspan font-weight="800">执行侧唯一真相 SSOT 底座</tspan>：原生会话轮次 · 代码工作树 · 真实副作用回执</text>
+  <text class="card-p2" x="198" y="920" style="fill:#92400E">多路由热备 ≠ 多份真相；遇断线丢包先查原宿主回执，绝不盲目重发</text>
+
+  <!-- Plane 3 Right Value Card (x=1196..1684, y=760..886, h=126) — LEAVES y=890..930 OPEN FOR SSOT EXIT ARROW -->
+  <rect x="1196" y="760" width="488" height="126" rx="9" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.5"/>
+  <path d="M 1196,769 Q 1196,760 1205,760 H 1675 Q 1684,760 1684,769 V 789 H 1196 Z" fill="#FEF3C7"/>
+  <text class="card-h" x="1212" y="780" style="fill:#78350F">独立价值 &amp; 演进方向（执行真相底座）</text>
+  <text class="card-p" x="1212" y="810"><tspan font-weight="700" fill="#B45309">独立价值</tspan>：守住执行侧唯一真相，屏蔽跨网与宿主异构</text>
+  <text class="card-p" x="1212" y="833"><tspan font-weight="700" fill="#92400E">演进方向</tspan>：原生协议与事件流替代读屏轮询，按需</text>
+  <text class="card-p" x="1212" y="854">  横向吸纳多区域边缘算力，新模型 / 宿主无痛热插拔</text>
+  <text class="arrow-lbl" x="1212" y="876" style="fill:#B45309">定位：只管忠实执行与真实回执，不抢上层控制权</text>
+
+  <!-- ===== LEFT OUTER RAIL: EXISTING SESSION WRITE-LEASE BYPASS (Rendered ON TOP of planes so arrowheads are crisp!) ===== -->
+  <path d="M 184,389 H 92 V 814 H 182" fill="none" stroke="#0F766E" stroke-width="2.6" marker-end="url(#arr-green)"/>
+  <g filter="url(#soft-shadow)">
+    <rect x="38" y="528" width="108" height="148" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+  </g>
+  <text class="rail-h" x="92" y="553" text-anchor="middle" style="fill:#065F46">已有会话</text>
+  <text class="rail-h" x="92" y="572" text-anchor="middle" style="fill:#065F46">续写直达</text>
+  <line x1="52" y1="584" x2="132" y2="584" stroke="#A7F3D0" stroke-width="1.2"/>
+  <text class="rail-p" x="92" y="604" text-anchor="middle" style="fill:#047857">不经调度面</text>
+  <text class="rail-p" x="92" y="624" text-anchor="middle" style="fill:#047857">L3 发写租约</text>
+  <text class="rail-p" x="92" y="644" text-anchor="middle" style="fill:#047857">递增编号防旧</text>
+  <text class="rail-p" x="92" y="664" text-anchor="middle" style="fill:#047857">不锁单一设备</text>
+
+  <!-- ===== RIGHT DUAL RAILS: GREEN SSOT RETURN (TO L3!) + PURPLE NATIVE BYPASS (TO HOSTS!) ===== -->
+  <!-- 1. GREEN SOLID: SSOT Return directly from Data Plane SSOT Base -> Under P3 Value -> Up Rail 1 -> Under P1 Value -> Directly into L3 Unified Store! -->
+  <path d="M 1178,908 H 1754 V 414 H 1180" fill="none" stroke="#0F766E" stroke-width="2.6" marker-end="url(#arr-green)"/>
+
+  <!-- Clean pill on bottom exit segment (below Plane 3 Value Card, y=895..921) -->
+  <rect x="1280" y="895" width="320" height="26" rx="13" fill="#ECFDF5" stroke="#10B981" stroke-width="1.2"/>
+  <text class="arrow-lbl" x="1440" y="913" text-anchor="middle" style="fill:#065F46">原宿主回流真实事实 · 进度 · 回执证据</text>
+
+  <!-- Clean pill on top entry segment pointing straight into L3 Unified Store (below Plane 1 Value Card, y=401..427) -->
+  <rect x="1270" y="401" width="340" height="26" rx="13" fill="#ECFDF5" stroke="#10B981" stroke-width="1.3"/>
+  <text class="arrow-lbl" x="1440" y="419" text-anchor="middle" style="fill:#065F46">← 回写 L3 统一一致存储（同步状态投影）</text>
+
+  <!-- Rail 1 vertical card for SSOT Return (x=1712..1796, y=522..648) -->
+  <g filter="url(#soft-shadow)">
+    <rect x="1712" y="522" width="84" height="126" rx="9" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+  </g>
+  <text class="rail-h" x="1754" y="546" text-anchor="middle" style="fill:#065F46">SSOT</text>
+  <text class="rail-h" x="1754" y="565" text-anchor="middle" style="fill:#065F46">状态回流</text>
+  <line x1="1724" y1="576" x2="1784" y2="576" stroke="#A7F3D0" stroke-width="1.2"/>
+  <text class="rail-p" x="1754" y="596" text-anchor="middle" style="fill:#047857">在线能力</text>
+  <text class="rail-p" x="1754" y="616" text-anchor="middle" style="fill:#047857">真实进度</text>
+  <text class="rail-p" x="1754" y="636" text-anchor="middle" style="fill:#047857">回执证据</text>
+
+  <!-- 2. PURPLE DASHED: Native Client Direct Bypass -> Down Rail 2 -> Clean White-Halo Bridge over Green at (1754,702) -> Left in Inter-Plane Gap -> Directly into Heterogeneous Hosts! -->
+  <g filter="url(#soft-shadow)">
+    <rect x="1802" y="138" width="84" height="70" rx="9" fill="#F5F3FF" stroke="#8B5CF6" stroke-width="1.5"/>
+  </g>
+  <text class="rail-h" x="1844" y="162" text-anchor="middle" style="fill:#4C1D95">原生桌面</text>
+  <text class="rail-h" x="1844" y="181" text-anchor="middle" style="fill:#4C1D95">旁路直连</text>
+  <text class="rail-p" x="1844" y="199" text-anchor="middle" style="fill:#6D28D9">桌面客户端</text>
+
+  <!-- White halo bridge at orthogonal crossing (1754, 702) -->
+  <line x1="1740" y1="702" x2="1768" y2="702" stroke="#FFFFFF" stroke-width="7"/>
+  <path d="M 1844,208 V 702 H 1048 V 758" fill="none" stroke="#7C3AED" stroke-width="2.4" stroke-dasharray="6 4" marker-end="url(#arr-purple)"/>
+
+  <!-- Label beside drop into Data Plane Hosts -->
+  <rect x="1062" y="727" width="122" height="24" rx="12" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.1"/>
+  <text class="arrow-lbl" x="1123" y="743" text-anchor="middle" style="fill:#6D28D9">直达原执行宿主</text>
+
+  <!-- Rail 2 vertical card for Native Bypass (x=1802..1886, y=496..654) -->
+  <g filter="url(#soft-shadow)">
+    <rect x="1802" y="496" width="84" height="158" rx="9" fill="#F5F3FF" stroke="#A78BFA" stroke-width="1.5"/>
+  </g>
+  <text class="rail-h" x="1844" y="520" text-anchor="middle" style="fill:#5B21B6">旁路直连</text>
+  <line x1="1814" y1="532" x2="1874" y2="532" stroke="#DDD6FE" stroke-width="1.2"/>
+  <text class="rail-p" x="1844" y="553" text-anchor="middle" style="fill:#6D28D9">由原宿主</text>
+  <text class="rail-p" x="1844" y="574" text-anchor="middle" style="fill:#6D28D9">统一排序</text>
+  <text class="rail-p" x="1844" y="595" text-anchor="middle" style="fill:#6D28D9">并回报</text>
+  <text class="rail-p" x="1844" y="616" text-anchor="middle" style="fill:#6D28D9">直写变更</text>
+  <text class="rail-p" x="1844" y="638" text-anchor="middle" style="fill:#6D28D9">至控制面</text>
+
+  <!-- ==================== BOTTOM DUAL FOUNDATIONS (y=962..1362, h=400) ==================== -->
+
+  <!-- LEFT FOUNDATION: PURE ABSTRACT NETWORK & TRUST TOPOLOGY (x=24..1068, y=962..1362, w=1044, h=400) -->
+  <g filter="url(#card-shadow)">
+    <rect x="24" y="962" width="1044" height="400" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  </g>
+  <rect x="40" y="973" width="298" height="28" rx="14" fill="#0F766E"/>
+  <text class="sec-pill" x="189" y="992" text-anchor="middle">二、底层托举 · 分层网络与信任拓扑</text>
+  <text class="sec-hint" x="354" y="992">纯逻辑域划分：按边缘延迟、信任边界与 SLA 分级收敛远端流量</text>
+
+  <!-- Abstract Canvas Background -->
+  <rect x="40" y="1010" width="1012" height="338" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2"/>
+  <rect x="40" y="1010" width="1012" height="338" rx="10" fill="url(#topo-dots)"/>
+
+  <!-- Domain 1: Low-Latency Edge & Primary Control Domain (x=52..464, y=1022..1168, w=412, h=146) -->
+  <g filter="url(#soft-shadow)">
+    <rect x="52" y="1022" width="412" height="146" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.8"/>
+  </g>
+  <rect x="64" y="1032" width="212" height="26" rx="6" fill="#0F766E"/>
+  <text class="tier-tag" x="170" y="1050" text-anchor="middle">域 1｜低延迟边缘与主控域</text>
+  <text class="card-p2" x="66" y="1081" style="fill:#064E3B">• 就近接入终端、IM 与主力算力节点，保交互低延迟</text>
+  <text class="card-p2" x="66" y="1106" style="fill:#064E3B">• 就近直连与跨区兜底中继存在显著量级差距</text>
+  <text class="card-p2" x="66" y="1131" style="fill:#064E3B">• 远端流量统一收敛出口，终端免复杂网络配置</text>
+  <text class="arrow-lbl" x="66" y="1156" style="fill:#047857">控制流与日常交互始终落在最近边缘</text>
+
+  <!-- Domain 2: Restricted Private Network / Isolated Trust Domain (x=52..464, y=1200..1336, w=412, h=136) -->
+  <g filter="url(#soft-shadow)">
+    <rect x="52" y="1200" width="412" height="136" rx="10" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8"/>
+  </g>
+  <rect x="64" y="1210" width="256" height="26" rx="6" fill="#1D4ED8"/>
+  <text class="tier-tag" x="192" y="1228" text-anchor="middle">域 2｜受限私有网络 / 独立信任域</text>
+  <text class="card-p2" x="66" y="1261" style="fill:#1E3A8A">• 节点以主动出站长连接 WSS 替代易断连的入站 SSH</text>
+  <text class="card-p2" x="66" y="1286" style="fill:#1E3A8A">• 敏感数据与合规 / 本地推理端点同守信任边界</text>
+  <text class="card-p2" x="66" y="1311" style="fill:#1E3A8A">• 节点侧确定性脱敏拦截，绝不混用不可信外部通道</text>
+
+  <!-- Blue Solid Arrow: Domain 2 -> Domain 1 (Outbound WSS) -->
+  <path d="M 116,1200 V 1170" fill="none" stroke="#1D4ED8" stroke-width="2.6" marker-end="url(#arr-blue)"/>
+  <text class="arrow-lbl" x="128" y="1189" style="fill:#1D4ED8">主动出站长连接 WSS（替代入站 SSH）</text>
+
+  <!-- Domain 3: Dual-Track Remote Traffic Convergence (x=576..1040, y=1022..1214, w=464, h=192) -->
+  <g filter="url(#soft-shadow)">
+    <rect x="576" y="1022" width="464" height="192" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+  </g>
+  <text class="card-h" x="590" y="1046" style="fill:#0F172A">域 3｜双轨远端流量收敛（按 SLA 分级）</text>
+
+  <!-- Track A: Orange High-Quality Channel (x=590..1026, w=436, y=1056..1128, h=72) -->
+  <rect x="590" y="1056" width="436" height="72" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.6"/>
+  <text class="card-h" x="604" y="1079" style="fill:#B45309">高质量直连通道（低抖动 · 低丢包）</text>
+  <text class="card-p2" x="604" y="1104" style="fill:#78350F">专供核心服务与大模型 API（OpenAI / Anthropic），保上下文稳定</text>
+
+  <!-- Track B: Cyan High-Bandwidth Channel (x=590..1026, w=436, y=1136..1204, h=68) -->
+  <rect x="590" y="1136" width="436" height="68" rx="8" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.5"/>
+  <text class="card-h" x="604" y="1159" style="fill:#0369A1">常规大带宽通道（低成本 · 大供给）</text>
+  <text class="card-p2" x="604" y="1184" style="fill:#0C4A6E">承接依赖下载、常规检索与跨区兜底中继，与核心推理彻底分流</text>
+
+  <!-- Orange & Cyan Arrows from Domain 1 -> Domain 3 (Clean parallel tracks across x=464..588) -->
+  <path d="M 464,1084 H 586" fill="none" stroke="#D97706" stroke-width="2.6" marker-end="url(#arr-orange)"/>
+  <text class="arrow-lbl" x="520" y="1075" text-anchor="middle" style="fill:#B45309">核心模型通道</text>
+
+  <path d="M 464,1152 H 532 V 1170 H 586" fill="none" stroke="#0284C7" stroke-width="2.6" marker-end="url(#arr-cyan)"/>
+  <text class="arrow-lbl" x="520" y="1142" text-anchor="middle" style="fill:#0369A1">常规大带宽</text>
+
+  <!-- Domain 4: Future Cloud Edge Compute (x=576..1040, y=1228..1336, w=464, h=108) -->
+  <rect x="576" y="1228" width="464" height="108" rx="10" fill="#F8FAFC" stroke="#64748B" stroke-width="1.7" stroke-dasharray="6 4"/>
+  <text class="card-h" x="590" y="1253" style="fill:#334155">域 4｜远期云端边缘算力（虚线扩展）</text>
+  <text class="card-p2" x="590" y="1279" style="fill:#475569">• 离上游模型服务更近，纯数据面节点主动出站回连控制面</text>
+  <text class="card-p2" x="590" y="1303" style="fill:#475569">• 只横向扩展执行算力，不搬动控制面网关与一致存储</text>
+  <text class="arrow-lbl" x="590" y="1325" style="fill:#64748B">底层网络拓扑演化时，上层三平面边界保持稳定</text>
+
+  <!-- Gray Dashed Arrow: Domain 4 -> Domain 1 (Generous clearance from Blue WSS label!) -->
+  <path d="M 576,1282 H 508 V 1188 H 434 V 1170" fill="none" stroke="#64748B" stroke-width="2.3" stroke-dasharray="5 4" marker-end="url(#arr-gray)"/>
+  <text class="arrow-lbl" x="518" y="1244" style="fill:#475569">远期出站</text>
+  <text class="arrow-lbl" x="518" y="1261" style="fill:#475569">算力回连</text>
+
+  <!-- RIGHT FOUNDATION: MODEL & HARNESS PRINCIPLES + SECURITY GUARDRAIL (x=1086..1896, y=962..1362, w=810, h=400) -->
+  <g filter="url(#card-shadow)">
+    <rect x="1086" y="962" width="810" height="400" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  </g>
+  <rect x="1102" y="973" width="372" height="28" rx="14" fill="#B45309"/>
+  <text class="sec-pill" x="1288" y="992" text-anchor="middle">三、底层托举 · 模型与 Harness 原则及安全护栏</text>
+  <text class="sec-hint" x="1488" y="992">顺应模型原生 RL · 不绑死单一厂商</text>
+
+  <!-- Principle 1 (y=1012..1072, h=60) -->
+  <rect x="1102" y="1012" width="778" height="60" rx="9" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.4"/>
+  <rect x="1112" y="1024" width="44" height="36" rx="7" fill="#B45309"/>
+  <text class="badge-num" x="1134" y="1047" text-anchor="middle">01</text>
+  <text class="card-h" x="1168" y="1036" style="fill:#78350F">强模型做总派发入口</text>
+  <text class="card-p" x="1168" y="1060">负责拆解复杂意图、统筹规划与质量把关，保总入口判断不跑偏</text>
+
+  <!-- Principle 2 (y=1081..1141, h=60) -->
+  <rect x="1102" y="1081" width="778" height="60" rx="9" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.4"/>
+  <rect x="1112" y="1093" width="44" height="36" rx="7" fill="#1D4ED8"/>
+  <text class="badge-num" x="1134" y="1116" text-anchor="middle">02</text>
+  <text class="card-h" x="1168" y="1105" style="fill:#1E3A8A">池化次强 / 低成本模型做主力 Worker</text>
+  <text class="card-p" x="1168" y="1129">承接高并发执行与后台处理；多模型与多供应商网关统一管理配额与自动降级</text>
+
+  <!-- Principle 3 (y=1150..1210, h=60) -->
+  <rect x="1102" y="1150" width="778" height="60" rx="9" fill="#F0FDFA" stroke="#5EEAD4" stroke-width="1.4"/>
+  <rect x="1112" y="1162" width="44" height="36" rx="7" fill="#0F766E"/>
+  <text class="badge-num" x="1134" y="1185" text-anchor="middle">03</text>
+  <text class="card-h" x="1168" y="1174" style="fill:#065F46">优先用 SOTA Harness 适配模型原生 RL</text>
+  <text class="card-p" x="1168" y="1198">顺应模型在后训练阶段形成的代码工具习惯，不硬套违背习惯的自研外壳</text>
+
+  <!-- Principle 4 (y=1219..1279, h=60) -->
+  <rect x="1102" y="1219" width="778" height="60" rx="9" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+  <rect x="1112" y="1231" width="44" height="36" rx="7" fill="#334155"/>
+  <text class="badge-num" x="1134" y="1254" text-anchor="middle">04</text>
+  <text class="card-h" x="1168" y="1243" style="fill:#0F172A">协议兼容层长期存在</text>
+  <text class="card-p" x="1168" y="1267">Claude Code 与 Codex 双生态格局短期不收敛，以协议兼容层向上平滑统一</text>
+
+  <!-- Security Guardrail 5 (y=1288..1348, h=60) -->
+  <rect x="1102" y="1288" width="778" height="60" rx="9" fill="#FFF1F2" stroke="#FDA4AF" stroke-width="1.6"/>
+  <rect x="1112" y="1300" width="44" height="36" rx="7" fill="#BE123C"/>
+  <text class="badge-num" x="1134" y="1323" text-anchor="middle">护栏</text>
+  <text class="card-h" x="1168" y="1312" style="fill:#881337">插件自进化的能力沙箱护栏</text>
+  <text class="card-p" x="1168" y="1336">内核与用户态插件隔离，插件永不可碰鉴权、密钥与确认逻辑（不只靠确认与回滚）</text>
+
+  <!-- ==================== BOTTOM EVOLUTION RHYTHM STRIP (y=1376..1458, h=82) ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="24" y="1376" width="1872" height="82" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  </g>
+  <path d="M 36,1376 H 164 V 1458 H 36 Q 24,1458 24,1446 V 1388 Q 24,1376 36,1376 Z" fill="#0F172A"/>
+  <text class="evo-h" x="94" y="1412" text-anchor="middle" style="fill:#FFFFFF">演进节奏</text>
+  <text class="arrow-lbl" x="94" y="1435" text-anchor="middle" style="fill:#94A3B8">三步渐进落地</text>
+
+  <!-- Step 1 (x=182..714, w=532) -->
+  <rect x="182" y="1386" width="532" height="62" rx="8" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.4"/>
+  <text class="evo-h" x="200" y="1410" style="fill:#065F46">1. 先顺工作流</text>
+  <text class="evo-p" x="200" y="1435" style="fill:#047857">上下文轻量化 · 检索工具轻接入 · 稳住基础网络</text>
+
+  <path d="M 722,1417 H 756" fill="none" stroke="#475569" stroke-width="2.4" marker-end="url(#arr-slate)"/>
+
+  <!-- Step 2 (x=766..1298, w=532) -->
+  <rect x="766" y="1386" width="532" height="62" rx="8" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.4"/>
+  <text class="evo-h" x="784" y="1410" style="fill:#1E3A8A">2. 简单 RL 与持久上下文</text>
+  <text class="evo-p" x="784" y="1435" style="fill:#1E40AF">保模型效果 · 说一次不再说 · 调度渐进向上/向下融合</text>
+
+  <path d="M 1306,1417 H 1340" fill="none" stroke="#475569" stroke-width="2.4" marker-end="url(#arr-slate)"/>
+
+  <!-- Step 3 (x=1350..1882, w=532) -->
+  <rect x="1350" y="1386" width="532" height="62" rx="8" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.4"/>
+  <text class="evo-h" x="1368" y="1410" style="fill:#78350F">3. 沙箱护栏下的插件自进化</text>
+  <text class="evo-p" x="1368" y="1435" style="fill:#92400E">Harness 沉淀复用能力 · 远期再看注意力编排</text>
+</svg>

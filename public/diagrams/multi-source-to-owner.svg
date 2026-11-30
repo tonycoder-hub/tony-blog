@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="500" viewBox="0 0 1100 500" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">多源有偏采样进入最强模型 Owner 甄别收敛</title>
+  <desc id="desc">三个不同偏向的外部模型采样源不经过粗暴平均或全量堆砌，而是作为独立审查意见与补充信息送入最强模型 Owner，由 Owner 推进主线并甄别采纳或过滤，产出更高命中率的收敛结果。</desc>
+
+  <defs>
+    <pattern id="bg-dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#CBD5E1" fill-opacity="0.45"/>
+    </pattern>
+
+    <filter id="card-shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <filter id="soft-shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.05"/>
+    </filter>
+
+    <marker id="arr-blue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1.5 1.5L8.5 5L1.5 8.5" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-purple" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1.5 1.5L8.5 5L1.5 8.5" fill="none" stroke="#6D28D9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-amber" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1.5 1.5L8.5 5L1.5 8.5" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-teal" markerWidth="11" markerHeight="11" refX="8.5" refY="5.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1.5 1.5L9 5.5L1.5 9.5" fill="none" stroke="#0F766E" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+
+    <style>
+      text { font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #0F172A; }
+      .h1 { font-size: 21px; font-weight: 800; letter-spacing: -0.3px; }
+      .sub { font-size: 14px; font-weight: 500; fill: #475569; }
+      .sec-lbl { font-size: 13.5px; font-weight: 700; fill: #475569; }
+      .card-h { font-size: 15px; font-weight: 700; }
+      .hero-h { font-size: 16px; font-weight: 800; }
+      .body { font-size: 14px; fill: #1E293B; }
+      .body-sm { font-size: 13.5px; fill: #334155; }
+      .tag { font-size: 12.5px; font-weight: 700; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1100" height="500" rx="16" fill="#FAFBFD"/>
+  <rect width="1100" height="500" rx="16" fill="url(#bg-dots)"/>
+  <rect x="0.75" y="0.75" width="1098.5" height="498.5" rx="16" fill="none" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text class="h1" x="32" y="42">多源有偏采样 → 最强模型 Owner 甄别收敛</text>
+  <text class="sub" x="32" y="67">不做粗暴平均，也不全堆进总结；把异构模型当成独立审查源，由最强 Owner 统筹裁决</text>
+
+  <!-- ==================== LEFT COL: 3 BIASED SAMPLING SOURCES (x=32..292) ==================== -->
+  <text class="sec-lbl" x="34" y="106">外部异构采样源（各带不同偏移）</text>
+
+  <!-- Source A: Engineering / Architecture Bias -->
+  <g filter="url(#soft-shadow)">
+    <rect x="32" y="118" width="260" height="104" rx="12" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.5"/>
+    <rect x="32" y="118" width="6" height="104" rx="3" fill="#1D4ED8"/>
+  </g>
+  <rect x="48" y="130" width="52" height="24" rx="6" fill="#DBEAFE"/>
+  <text class="tag" x="74" y="146" text-anchor="middle" style="fill:#1D4ED8">源 A</text>
+  <text class="card-h" x="110" y="147" style="fill:#1E3A8A">偏工程与架构落地</text>
+  <text class="body" x="48" y="179">• 擅长代码实现与系统边界</text>
+  <text class="body-sm" x="48" y="203" style="fill:#475569">偏移：容易低估产品体验取舍</text>
+
+  <!-- Source B: Critical / Risk Bias -->
+  <g filter="url(#soft-shadow)">
+    <rect x="32" y="238" width="260" height="104" rx="12" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.5"/>
+    <rect x="32" y="238" width="6" height="104" rx="3" fill="#6D28D9"/>
+  </g>
+  <rect x="48" y="250" width="52" height="24" rx="6" fill="#EDE9FE"/>
+  <text class="tag" x="74" y="266" text-anchor="middle" style="fill:#6D28D9">源 B</text>
+  <text class="card-h" x="110" y="267" style="fill:#4C1D95">偏批判与风险审查</text>
+  <text class="body" x="48" y="299">• 敏锐捕捉隐患与逻辑漏洞</text>
+  <text class="body-sm" x="48" y="323" style="fill:#475569">偏移：建议偏保守或过度防御</text>
+
+  <!-- Source C: Divergent / Alternative Bias -->
+  <g filter="url(#soft-shadow)">
+    <rect x="32" y="358" width="260" height="104" rx="12" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.5"/>
+    <rect x="32" y="358" width="6" height="104" rx="3" fill="#B45309"/>
+  </g>
+  <rect x="48" y="370" width="52" height="24" rx="6" fill="#FEF3C7"/>
+  <text class="tag" x="74" y="386" text-anchor="middle" style="fill:#B45309">源 C</text>
+  <text class="card-h" x="110" y="387" style="fill:#78350F">偏发散与替代方案</text>
+  <text class="body" x="48" y="419">• 提供非共识切入与新解法</text>
+  <text class="body-sm" x="48" y="443" style="fill:#475569">偏移：对现实约束把控偏松</text>
+
+  <!-- ==================== MIDDLE TRANSFER ZONE (x=292..446) ==================== -->
+  <!-- Top positive label pill -->
+  <rect x="302" y="106" width="134" height="44" rx="10" fill="#F0FDFA" stroke="#5EEAD4" stroke-width="1.3"/>
+  <text class="tag" x="369" y="125" text-anchor="middle" style="fill:#065F46">作为补充信息</text>
+  <text class="tag" x="369" y="143" text-anchor="middle" style="fill:#0F766E">&amp; 独立审查意见</text>
+
+  <!-- 3 Smooth Converging Curves into Owner's Review Gate -->
+  <path d="M 292,170 C 356,170 368,266 442,266" fill="none" stroke="#1D4ED8" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+  <path d="M 292,290 H 442" fill="none" stroke="#6D28D9" stroke-width="2.2" marker-end="url(#arr-purple)"/>
+  <path d="M 292,410 C 356,410 368,314 442,314" fill="none" stroke="#B45309" stroke-width="2.2" marker-end="url(#arr-amber)"/>
+
+  <!-- Bottom negative rejection pill -->
+  <rect x="302" y="418" width="134" height="48" rx="10" fill="#FFF1F2" stroke="#FDA4AF" stroke-width="1.3"/>
+  <text class="tag" x="369" y="438" text-anchor="middle" style="fill:#BE123C">✕ 不做粗暴平均</text>
+  <text class="tag" x="369" y="457" text-anchor="middle" style="fill:#BE123C">✕ 不全堆进总结</text>
+
+  <!-- ==================== CENTER HERO: STRONGEST MODEL OWNER (x=446..816) ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="446" y="104" width="370" height="364" rx="14" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.2"/>
+    <path d="M 446,118 Q 446,104 460,104 H 802 Q 816,104 816,118 V 156 H 446 Z" fill="#0F766E"/>
+  </g>
+  <text class="hero-h" x="631" y="137" text-anchor="middle" style="fill:#FFFFFF">最强模型 Owner（唯一决策主线）</text>
+
+  <!-- Block 1 inside Owner: Main Spine -->
+  <rect x="466" y="172" width="330" height="76" rx="10" fill="#F0FDFA" stroke="#5EEAD4" stroke-width="1.4"/>
+  <text class="card-h" x="482" y="198" style="fill:#065F46">01 · 主线推进与全局上下文把控</text>
+  <text class="body" x="482" y="224" style="fill:#134E4A">独立持有完整问题主干，不被外部观点带偏</text>
+
+  <!-- Block 2 inside Owner: Screening & Arbitration Task -->
+  <rect x="466" y="262" width="330" height="188" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+  <text class="card-h" x="482" y="288" style="fill:#0F172A">02 · 执行新任务：甄别筛选外部输入</text>
+
+  <!-- Accept row -->
+  <rect x="480" y="302" width="302" height="48" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.3"/>
+  <rect x="490" y="314" width="56" height="24" rx="6" fill="#0F766E"/>
+  <text class="tag" x="518" y="330" text-anchor="middle" style="fill:#FFFFFF">✓ 采纳</text>
+  <text class="body" x="556" y="331" style="fill:#065F46">补齐盲区的有效证据与反例</text>
+
+  <!-- Reject row -->
+  <rect x="480" y="360" width="302" height="48" rx="8" fill="#FFF1F2" stroke="#FDA4AF" stroke-width="1.3"/>
+  <rect x="490" y="372" width="56" height="24" rx="6" fill="#BE123C"/>
+  <text class="tag" x="518" y="388" text-anchor="middle" style="fill:#FFFFFF">✕ 拒收</text>
+  <text class="body" x="556" y="389" style="fill:#881337">剔除偏移噪声、幻觉与冗余</text>
+
+  <text class="tag" x="631" y="435" text-anchor="middle" style="fill:#475569">按事实与约束重新裁决，而非机械拼凑多数票</text>
+
+  <!-- ==================== ARROW OWNER -> OUTCOME (x=816..864) ==================== -->
+  <path d="M 816,286 H 860" fill="none" stroke="#0F766E" stroke-width="2.8" marker-end="url(#arr-teal)"/>
+
+  <!-- ==================== RIGHT COL: CONVERGED RESULT (x=864..1068) ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="864" y="156" width="204" height="260" rx="14" fill="#ECFDF5" stroke="#0F766E" stroke-width="2"/>
+  </g>
+  <!-- Crisp converging check icon -->
+  <circle cx="966" cy="204" r="24" fill="#0F766E"/>
+  <path d="M 955,204 L 963,212 L 978,195" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <text class="hero-h" x="966" y="254" text-anchor="middle" style="fill:#065F46">更高命中率</text>
+  <text class="card-h" x="966" y="278" text-anchor="middle" style="fill:#0F766E">的收敛结果</text>
+
+  <line x1="888" y1="296" x2="1044" y2="296" stroke="#A7F3D0" stroke-width="1.4"/>
+
+  <text class="body" x="888" y="324" style="fill:#064E3B">• 保持单一连贯主线</text>
+  <text class="body" x="888" y="352" style="fill:#064E3B">• 吸收异构视角红利</text>
+  <text class="body" x="888" y="380" style="fill:#064E3B">• 大幅降低单源跑偏</text>
+</svg>

@@ -1,0 +1,39 @@
+<script is:inline>
+  (function () {
+    if (window.__tonyCodeCopyBound) return
+    window.__tonyCodeCopyBound = true
+
+    async function writeClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text)
+      }
+    }
+
+    document.addEventListener('click', async (ev) => {
+      const target = ev.target
+      if (!(target instanceof Element)) return
+
+      const button = target.closest('.code-copy-button')
+      if (!button) return
+
+      const wrapper = button.closest('.code-block-wrapper')
+      const code = wrapper ? wrapper.querySelector('pre code') : null
+      if (!code) return
+
+      try {
+        await writeClipboard(code.textContent || '')
+        button.classList.add('copied')
+        const label = button.querySelector('.copy-label')
+        if (label) label.textContent = '已复制 ✓'
+
+        clearTimeout(button.__copyTimer)
+        button.__copyTimer = setTimeout(() => {
+          button.classList.remove('copied')
+          if (label) label.textContent = '复制'
+        }, 1800)
+      } catch (err) {
+        console.warn('Copy failed:', err)
+      }
+    })
+  })()
+</script>

@@ -1,0 +1,112 @@
+---
+import { ClientRouter } from 'astro:transitions'
+import katexCSS from 'katex/dist/katex.min.css?url'
+import { siteConfig } from '@/config'
+import { stripTitleMarkup } from '@/utils/title'
+
+interface Props {
+  title?: string
+  description?: string
+  type?: 'website' | 'article'
+  publishedTime?: Date
+  updatedTime?: Date
+}
+
+const {
+  title,
+  description,
+  type = 'website',
+  publishedTime,
+  updatedTime,
+} = Astro.props
+
+const cleanTitle = title ? stripTitleMarkup(title) : ''
+const pageTitle = cleanTitle
+  ? `${cleanTitle} · ${siteConfig.title}`
+  : `${siteConfig.title} — ${siteConfig.tagline}`
+const pageDescription = description?.trim() || siteConfig.description
+const canonicalUrl = new URL(Astro.url.pathname, siteConfig.url).toString()
+---
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <link rel="icon" type="image/svg+xml" href={siteConfig.favicon} />
+
+  <title>{pageTitle}</title>
+  <meta name="description" content={pageDescription} />
+  <meta name="author" content={siteConfig.author} />
+  <meta name="generator" content={Astro.generator} />
+  <meta name="theme-color" content="#FAF8F5" />
+
+  <link rel="canonical" href={canonicalUrl} />
+  <link rel="sitemap" href="/sitemap-index.xml" />
+  <link rel="alternate" type="application/rss+xml" title={`${siteConfig.title} RSS`} href="/rss.xml" />
+  <link rel="alternate" type="application/rss+xml" title={`${siteConfig.title} Feed`} href="/feed.xml" />
+  <link rel="alternate" type="application/atom+xml" title={`${siteConfig.title} Atom`} href="/atom.xml" />
+
+  <link rel="preload" href="/fonts/EarlySummer-VF-Split/EarlySummer-VF-Subset.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href={katexCSS} media="print" onload={`this.media='all'`} />
+  <noscript><link rel="stylesheet" href={katexCSS} /></noscript>
+
+  <meta property="og:site_name" content={siteConfig.title} />
+  <meta property="og:type" content={type} />
+  <meta property="og:url" content={canonicalUrl} />
+  <meta property="og:title" content={pageTitle} />
+  <meta property="og:description" content={pageDescription} />
+  <meta property="og:locale" content="zh_CN" />
+  {publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
+  {updatedTime && <meta property="article:modified_time" content={updatedTime.toISOString()} />}
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content={pageTitle} />
+  <meta name="twitter:description" content={pageDescription} />
+
+  <ClientRouter fallback="swap" />
+
+  <!-- Zero-FOUC theme bootstrapper -->
+  <script is:inline>
+    (function () {
+      const STORAGE_KEY = 'tony-theme'
+      const LIGHT_COLOR = '#FAF8F5'
+      const DARK_COLOR = '#121211'
+
+      function resolveDark() {
+        try {
+          const qp = new URLSearchParams(window.location.search).get('theme')
+          if (qp === 'dark') return true
+          if (qp === 'light') return false
+          const saved = localStorage.getItem(STORAGE_KEY)
+          if (saved === 'dark') return true
+          if (saved === 'light') return false
+        } catch {}
+        return window.matchMedia('(prefers-color-scheme: dark)').matches
+      }
+
+      function applyTheme(doc) {
+        const target = doc || document
+        const isDark = resolveDark()
+        target.documentElement.classList.toggle('dark', isDark)
+        target.documentElement.dataset.theme = isDark ? 'dark' : 'light'
+        const meta = target.head.querySelector('meta[name="theme-color"]')
+        if (meta) meta.setAttribute('content', isDark ? DARK_COLOR : LIGHT_COLOR)
+      }
+
+      applyTheme(document)
+
+      if (!window.__tonyThemeHeadBound) {
+        window.__tonyThemeHeadBound = true
+        document.addEventListener('astro:before-swap', function (ev) {
+          applyTheme(ev.newDocument)
+        })
+        document.addEventListener('astro:after-swap', function () {
+          applyTheme(document)
+        })
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
+          try {
+            if (!localStorage.getItem(STORAGE_KEY)) applyTheme(document)
+          } catch {}
+        })
+      }
+    })()
+  </script>
+</head>

@@ -1,0 +1,126 @@
+---
+import type { EnrichedPost } from '@/utils/content'
+import { render } from 'astro:content'
+import TOC from '@/components/Widgets/TOC.astro'
+import Layout from '@/layouts/Layout.astro'
+import { formatDateISO, getPublishedPosts } from '@/utils/content'
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts()
+
+  return posts.map((post, index) => ({
+    params: { slug: post.slug },
+    props: {
+      post,
+      prevPost: index < posts.length - 1 ? posts[index + 1] : null,
+      nextPost: index > 0 ? posts[index - 1] : null,
+    },
+  }))
+}
+
+interface Props {
+  post: EnrichedPost
+  prevPost: EnrichedPost | null
+  nextPost: EnrichedPost | null
+}
+
+const { post, prevPost, nextPost } = Astro.props
+const { Content, headings, remarkPluginFrontmatter } = await render(post.entry)
+const minutes = remarkPluginFrontmatter?.minutes ?? post.readingMinutes
+---
+
+<Layout
+  title={post.titlePlain}
+  description={post.description}
+  type="article"
+  publishedTime={post.published}
+  updatedTime={post.updated}
+  showProgress={true}
+>
+  <article class="article-shell" data-pagefind-body>
+    <span hidden data-pagefind-meta="title">{post.titlePlain}</span>
+
+    <header class="article-header">
+      <div class="article-kicker-row" data-pagefind-ignore>
+        <a href="/" class="back-index-link">
+          <span aria-hidden="true">←</span>
+          <span>返回文章索引</span>
+        </a>
+
+        {post.series && (
+          <a
+            href={`/?series=${encodeURIComponent(post.series)}`}
+            class="article-series-pill"
+          >
+            {post.series}
+          </a>
+        )}
+      </div>
+
+      <h1 class="article-title" set:html={post.titleHtml} />
+
+      {post.description && (
+        <p class="article-deck">{post.description}</p>
+      )}
+
+      <div class="article-meta" data-pagefind-ignore>
+        <time datetime={post.dateISO}>{post.dateISO}</time>
+        {post.updated && (
+          <>
+            <span class="article-meta-sep" aria-hidden="true">·</span>
+            <span>更新于 {formatDateISO(post.updated)}</span>
+          </>
+        )}
+        <span class="article-meta-sep" aria-hidden="true">·</span>
+        <span>约 {minutes} 分钟阅读</span>
+        {post.diagramBadge && (
+          <>
+            <span class="article-meta-sep" aria-hidden="true">·</span>
+            <span class="diagram-badge">
+              <span class="diagram-badge-dot" aria-hidden="true"></span>
+              <span>{post.diagramBadge}</span>
+            </span>
+          </>
+        )}
+      </div>
+
+      {post.tags.length > 0 && (
+        <div class="article-tags" data-pagefind-ignore>
+          {post.tags.map(tag => (
+            <a href={`/?tag=${encodeURIComponent(tag)}`} class="tag-chip">
+              #{tag}
+            </a>
+          ))}
+        </div>
+      )}
+    </header>
+
+    <TOC headings={headings} />
+
+    <div class="editorial-prose">
+      <Content />
+    </div>
+
+    {(prevPost || nextPost) && (
+      <nav class="post-footer-nav" aria-label="相邻文章" data-pagefind-ignore>
+        <div class="post-neighbors">
+          {prevPost ? (
+            <a href={prevPost.url} class="neighbor-card is-prev">
+              <span class="neighbor-label">← 上一篇</span>
+              <span class="neighbor-title" set:html={prevPost.titleHtml} />
+            </a>
+          ) : (
+            <div></div>
+          )}
+
+          {nextPost && (
+            <a href={nextPost.url} class="neighbor-card is-next">
+              <span class="neighbor-label">下一篇 →</span>
+              <span class="neighbor-title" set:html={nextPost.titleHtml} />
+            </a>
+          )}
+        </div>
+      </nav>
+    )}
+  </article>
+</Layout>

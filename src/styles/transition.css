@@ -1,0 +1,43 @@
+/* Subtle Editorial View Transitions */
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pageFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+::view-transition-old(main-content) {
+  animation: 160ms ease-out both pageFadeOut;
+}
+
+::view-transition-new(main-content) {
+  animation: 260ms cubic-bezier(0.22, 1, 0.36, 1) both pageFadeIn;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  .post-row,
+  .post-row-link,
+  .series-card,
+  .principle-card,
+  .diagram-stage {
+    transition: none !important;
+  }
+}

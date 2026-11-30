@@ -1,0 +1,36 @@
+---
+import { getEntry, render } from 'astro:content'
+import Layout from '@/layouts/Layout.astro'
+import { formatDateISO } from '@/utils/content'
+
+const entry = await getEntry('pages', 'now')
+if (!entry) {
+  throw new Error('Missing src/content/pages/now.md')
+}
+
+const { Content } = await render(entry)
+const pageSubtitle = entry.data.subtitle || entry.data.description
+---
+
+<Layout title={entry.data.title} description={entry.data.description}>
+  <article class="page-shell" data-pagefind-body>
+    <span hidden data-pagefind-meta="title">{entry.data.title}</span>
+
+    <div class="prose-container">
+      <header class="page-header">
+        <div class="page-kicker">Now · 此刻与开放问题</div>
+        <h1 class="page-title">{entry.data.title}</h1>
+        {pageSubtitle && (
+          <p class="page-subtitle">{pageSubtitle}</p>
+        )}
+        {entry.data.updated && (
+          <div class="page-updated">最近更新：{formatDateISO(entry.data.updated)}</div>
+        )}
+      </header>
+    </div>
+
+    <div class="editorial-prose now-prose">
+      <Content />
+    </div>
+  </article>
+</Layout>

@@ -1,0 +1,133 @@
+---
+import '@fontsource-variable/newsreader/standard.css'
+import '@fontsource-variable/newsreader/standard-italic.css'
+import '@fontsource/jetbrains-mono/latin-400.css'
+import '@fontsource/jetbrains-mono/latin-500.css'
+import '@/styles/font.css'
+import '@/styles/global.css'
+import '@/styles/markdown.css'
+import '@/styles/transition.css'
+
+import Footer from '@/components/Footer.astro'
+import TopBar from '@/components/TopBar.astro'
+import CodeCopyButton from '@/components/Widgets/CodeCopyButton.astro'
+import DiagramLightbox from '@/components/Widgets/DiagramLightbox.astro'
+import SearchModal from '@/components/Widgets/SearchModal.astro'
+import { siteConfig } from '@/config'
+import Head from '@/layouts/Head.astro'
+
+interface Props {
+  title?: string
+  description?: string
+  type?: 'website' | 'article'
+  publishedTime?: Date
+  updatedTime?: Date
+  showProgress?: boolean
+}
+
+const {
+  title,
+  description,
+  type = 'website',
+  publishedTime,
+  updatedTime,
+  showProgress = false,
+} = Astro.props
+---
+
+<!doctype html>
+<html lang={siteConfig.lang}>
+  <Head
+    title={title}
+    description={description}
+    type={type}
+    publishedTime={publishedTime}
+    updatedTime={updatedTime}
+  />
+
+  <body>
+    {showProgress && (
+      <div class="reading-progress-track" aria-hidden="true" data-pagefind-ignore>
+        <div id="reading-progress-bar" class="reading-progress-bar"></div>
+      </div>
+    )}
+
+    <TopBar />
+
+    <main class="site-main" transition:name="main-content">
+      <slot />
+    </main>
+
+    <Footer />
+    <SearchModal />
+    <DiagramLightbox />
+    <CodeCopyButton />
+
+    <script is:inline>
+      (function () {
+        const STORAGE_KEY = 'tony-theme'
+        const LIGHT_COLOR = '#FAF8F5'
+        const DARK_COLOR = '#121211'
+
+        function toggleTheme() {
+          const isDark = !document.documentElement.classList.contains('dark')
+          document.documentElement.classList.toggle('dark', isDark)
+          document.documentElement.dataset.theme = isDark ? 'dark' : 'light'
+          const meta = document.head.querySelector('meta[name="theme-color"]')
+          if (meta) meta.setAttribute('content', isDark ? DARK_COLOR : LIGHT_COLOR)
+          try {
+            localStorage.setItem(STORAGE_KEY, isDark ? 'dark' : 'light')
+          } catch {}
+        }
+
+        function setupReadingProgress() {
+          if (typeof window.__tonyProgressCleanup === 'function') {
+            window.__tonyProgressCleanup()
+            window.__tonyProgressCleanup = null
+          }
+
+          const bar = document.getElementById('reading-progress-bar')
+          if (!bar) return
+
+          let ticking = false
+          function update() {
+            ticking = false
+            const docEl = document.documentElement
+            const scrollTop = window.scrollY || docEl.scrollTop
+            const scrollable = docEl.scrollHeight - window.innerHeight
+            const ratio = scrollable > 0 ? Math.min(1, Math.max(0, scrollTop / scrollable)) : 0
+            bar.style.transform = `scaleX(${ratio})`
+          }
+
+          function onScroll() {
+            if (!ticking) {
+              ticking = true
+              requestAnimationFrame(update)
+            }
+          }
+
+          update()
+          window.addEventListener('scroll', onScroll, { passive: true })
+          window.addEventListener('resize', onScroll, { passive: true })
+
+          window.__tonyProgressCleanup = function () {
+            window.removeEventListener('scroll', onScroll)
+            window.removeEventListener('resize', onScroll)
+          }
+        }
+
+        if (!window.__tonyLayoutBound) {
+          window.__tonyLayoutBound = true
+          document.addEventListener('click', function (ev) {
+            const btn = ev.target instanceof Element ? ev.target.closest('[data-theme-toggle]') : null
+            if (btn) toggleTheme()
+          })
+          document.addEventListener('astro:page-load', setupReadingProgress)
+          document.addEventListener('astro:after-swap', setupReadingProgress)
+        }
+
+        setupReadingProgress()
+      })()
+    </script>
+  </body>
+</html>
