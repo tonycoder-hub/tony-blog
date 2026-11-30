@@ -23,6 +23,7 @@ interface Props {
   publishedTime?: Date
   updatedTime?: Date
   showProgress?: boolean
+  activeNav?: string
 }
 
 const {
@@ -32,6 +33,7 @@ const {
   publishedTime,
   updatedTime,
   showProgress = false,
+  activeNav,
 } = Astro.props
 ---
 
@@ -52,7 +54,7 @@ const {
       </div>
     )}
 
-    <TopBar />
+    <TopBar activeNav={activeNav} />
 
     <main class="site-main" transition:name="main-content">
       <slot />

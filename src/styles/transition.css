@@ -36,6 +36,7 @@
   .post-row,
   .post-row-link,
   .series-card,
+  .dossier-card,
   .principle-card,
   .diagram-stage {
     transition: none !important;

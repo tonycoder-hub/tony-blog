@@ -5,6 +5,7 @@ description: "从 3D 球形芯片设想出发，结合麒麟 9050 Pro 与 Cerebr
 tags: ["芯片架构", "3D堆叠", "AI推理"]
 series: "芯片、网络与底层穿透"
 featured: true
+source: "original"
 ---
 
 ## 背景：上一篇没展开的那个想法

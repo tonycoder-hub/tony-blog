@@ -61,7 +61,7 @@
   <rect x="292" y="144" width="148" height="22" rx="11" fill="#B91C1C"/>
   <text class="tag mono" x="366" y="160" text-anchor="middle" style="fill:#FFFFFF">local=4 / cloud=0</text>
   <text class="body" x="58" y="190" style="fill:#7F1D1D">• 本机隧道客户端显示 4 条健康连接</text>
-  <text class="body" x="58" y="213" style="fill:#7F1D1D">• 云端边缘路由表实际已清零，用户全线 502</text>
+  <text class="body" x="58" y="213" style="fill:#7F1D1D">• 云端边缘路由表实际已清零，公网报 530/1033</text>
   <text class="muted" x="58" y="234" style="fill:#991B1B">盲区：只信单侧状态，未做云地连接对账</text>
 
   <!-- Trap 2 (y=256..364, h=108) -->

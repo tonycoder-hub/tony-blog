@@ -111,10 +111,16 @@
       results.innerHTML = items
         .map((item, idx) => {
           const title = escapeHtml((item.meta && item.meta.title) || item.url)
+          const sourceBadge = item.meta && item.meta.source === '工程实录'
+            ? '<span class="search-result-source">工程实录</span>'
+            : ''
           const excerpt = item.excerpt || ''
           return `
             <a class="search-result-item${idx === 0 ? ' is-selected' : ''}" href="${escapeHtml(item.url)}" data-search-result>
-              <div class="search-result-title">${title}</div>
+              <div class="search-result-title-row">
+                <span class="search-result-title">${title}</span>
+                ${sourceBadge}
+              </div>
               <div class="search-result-excerpt">${excerpt}</div>
             </a>
           `

@@ -3,19 +3,25 @@ import type { EnrichedPost } from '@/utils/content'
 import { render } from 'astro:content'
 import TOC from '@/components/Widgets/TOC.astro'
 import Layout from '@/layouts/Layout.astro'
-import { formatDateISO, getPublishedPosts } from '@/utils/content'
+import { formatDateISO, getCompiledPosts, getOriginalPosts } from '@/utils/content'
 
 export async function getStaticPaths() {
-  const posts = await getPublishedPosts()
+  const [originalPosts, compiledPosts] = await Promise.all([
+    getOriginalPosts(),
+    getCompiledPosts(),
+  ])
 
-  return posts.map((post, index) => ({
-    params: { slug: post.slug },
-    props: {
-      post,
-      prevPost: index < posts.length - 1 ? posts[index + 1] : null,
-      nextPost: index > 0 ? posts[index - 1] : null,
-    },
-  }))
+  const buildPaths = (list: EnrichedPost[]) =>
+    list.map((post, index) => ({
+      params: { slug: post.slug },
+      props: {
+        post,
+        prevPost: index < list.length - 1 ? list[index + 1] : null,
+        nextPost: index > 0 ? list[index - 1] : null,
+      },
+    }))
+
+  return [...buildPaths(originalPosts), ...buildPaths(compiledPosts)]
 }
 
 interface Props {
@@ -27,6 +33,8 @@ interface Props {
 const { post, prevPost, nextPost } = Astro.props
 const { Content, headings, remarkPluginFrontmatter } = await render(post.entry)
 const minutes = remarkPluginFrontmatter?.minutes ?? post.readingMinutes
+const isCompiled = post.source === 'ai-compiled'
+const indexBasePath = isCompiled ? '/engineering/' : '/'
 ---
 
 <Layout
@@ -36,24 +44,36 @@ const minutes = remarkPluginFrontmatter?.minutes ?? post.readingMinutes
   publishedTime={post.published}
   updatedTime={post.updated}
   showProgress={true}
+  activeNav={indexBasePath}
 >
   <article class="article-shell" data-pagefind-body>
     <span hidden data-pagefind-meta="title">{post.titlePlain}</span>
+    <span hidden data-pagefind-meta="source">{isCompiled ? '工程实录' : '原创'}</span>
 
     <header class="article-header">
       <div class="article-kicker-row" data-pagefind-ignore>
-        <a href="/" class="back-index-link">
+        <a href={indexBasePath} class="back-index-link">
           <span aria-hidden="true">←</span>
-          <span>返回文章索引</span>
+          <span>{isCompiled ? '返回工程实录' : '返回文章索引'}</span>
         </a>
 
         {post.series && (
           <a
-            href={`/?series=${encodeURIComponent(post.series)}`}
+            href={`${indexBasePath}?series=${encodeURIComponent(post.series)}`}
             class="article-series-pill"
           >
             {post.series}
           </a>
+        )}
+
+        {isCompiled && (
+          <span
+            class="article-source-badge"
+            title="本文由 AI 基于真实工程源码、压测记录与排障日志脱敏拆解整理"
+          >
+            <span class="source-badge-dot" aria-hidden="true"></span>
+            <span>AI 整理 · 源码与日志脱敏拆解</span>
+          </span>
         )}
       </div>
 
@@ -87,7 +107,7 @@ const minutes = remarkPluginFrontmatter?.minutes ?? post.readingMinutes
       {post.tags.length > 0 && (
         <div class="article-tags" data-pagefind-ignore>
           {post.tags.map(tag => (
-            <a href={`/?tag=${encodeURIComponent(tag)}`} class="tag-chip">
+            <a href={`${indexBasePath}?tag=${encodeURIComponent(tag)}`} class="tag-chip">
               #{tag}
             </a>
           ))}
@@ -102,11 +122,15 @@ const minutes = remarkPluginFrontmatter?.minutes ?? post.readingMinutes
     </div>
 
     {(prevPost || nextPost) && (
-      <nav class="post-footer-nav" aria-label="相邻文章" data-pagefind-ignore>
+      <nav
+        class="post-footer-nav"
+        aria-label={isCompiled ? '相邻工程实录' : '相邻文章'}
+        data-pagefind-ignore
+      >
         <div class="post-neighbors">
           {prevPost ? (
             <a href={prevPost.url} class="neighbor-card is-prev">
-              <span class="neighbor-label">← 上一篇</span>
+              <span class="neighbor-label">{isCompiled ? '← 上一篇实录' : '← 上一篇'}</span>
               <span class="neighbor-title" set:html={prevPost.titleHtml} />
             </a>
           ) : (
@@ -115,7 +139,7 @@ const minutes = remarkPluginFrontmatter?.minutes ?? post.readingMinutes
 
           {nextPost && (
             <a href={nextPost.url} class="neighbor-card is-next">
-              <span class="neighbor-label">下一篇 →</span>
+              <span class="neighbor-label">{isCompiled ? '下一篇实录 →' : '下一篇 →'}</span>
               <span class="neighbor-title" set:html={nextPost.titleHtml} />
             </a>
           )}

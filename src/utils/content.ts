@@ -1,9 +1,11 @@
 import type { CollectionEntry } from 'astro:content'
+import type { SeriesDefinition } from '@/config'
 import { getCollection } from 'astro:content'
-import { FEATURED_SERIES, normalizeSeriesId } from '@/config'
+import { ALL_SERIES, ENGINEERING_SERIES, ORIGINAL_SERIES, normalizeSeriesId } from '@/config'
 import { formatTitleHtml, stripTitleMarkup } from '@/utils/title'
 
 export type PostEntry = CollectionEntry<'posts'>
+export type PostSource = 'original' | 'ai-compiled'
 
 export interface EnrichedPost {
   entry: PostEntry
@@ -23,6 +25,7 @@ export interface EnrichedPost {
   series?: string
   featured: boolean
   lang: string
+  source: PostSource
   diagramCount: number
   diagramBadge: string
   readingMinutes: number
@@ -148,6 +151,7 @@ export function enrichPost(entry: PostEntry): EnrichedPost {
     series,
     featured: Boolean(entry.data.featured),
     lang: entry.data.lang || 'zh',
+    source: entry.data.source ?? 'original',
     diagramCount,
     diagramBadge: formatDiagramBadge(diagramCount),
     readingMinutes: estimateReadingMinutes(entry.body),
@@ -159,6 +163,16 @@ export async function getPublishedPosts(): Promise<EnrichedPost[]> {
   return rawPosts
     .map(enrichPost)
     .sort((a, b) => b.published.getTime() - a.published.getTime())
+}
+
+export async function getOriginalPosts(): Promise<EnrichedPost[]> {
+  const posts = await getPublishedPosts()
+  return posts.filter(post => post.source === 'original')
+}
+
+export async function getCompiledPosts(): Promise<EnrichedPost[]> {
+  const posts = await getPublishedPosts()
+  return posts.filter(post => post.source === 'ai-compiled')
 }
 
 export function groupPostsByYearAndMonth(posts: EnrichedPost[]): YearGroup[] {
@@ -194,11 +208,49 @@ export function groupPostsByYearAndMonth(posts: EnrichedPost[]): YearGroup[] {
     })
 }
 
-export function getSeriesStats(posts: EnrichedPost[]) {
-  return FEATURED_SERIES.map(series => ({
+export function getSeriesStats(
+  posts: EnrichedPost[],
+  seriesList: readonly SeriesDefinition[] = ORIGINAL_SERIES,
+) {
+  return seriesList.map(series => ({
     ...series,
     count: posts.filter(p => p.series === series.id).length,
   }))
+}
+
+export function getCompiledSeriesFilters(posts: EnrichedPost[]): Array<{ id: string, title: string, count: number }> {
+  const counts = new Map<string, number>()
+  for (const post of posts) {
+    if (post.series) {
+      counts.set(post.series, (counts.get(post.series) ?? 0) + 1)
+    }
+  }
+
+  const preferredOrder = [
+    ...ENGINEERING_SERIES.map(s => s.id),
+    ...ALL_SERIES.map(s => s.id),
+  ]
+  const seen = new Set<string>()
+  const ordered: Array<{ id: string, title: string, count: number }> = []
+
+  for (const id of preferredOrder) {
+    if (seen.has(id))
+      continue
+    const count = counts.get(id) ?? 0
+    if (count > 0) {
+      seen.add(id)
+      ordered.push({ id, title: id, count })
+    }
+  }
+
+  for (const [id, count] of counts.entries()) {
+    if (!seen.has(id) && count > 0) {
+      seen.add(id)
+      ordered.push({ id, title: id, count })
+    }
+  }
+
+  return ordered
 }
 
 export function getAllTags(posts: EnrichedPost[]): Array<{ tag: string, count: number }> {

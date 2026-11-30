@@ -4,6 +4,7 @@ published: 2026-06-08
 description: "从模型语气与预训练分布里的 bias 说起，拆解蒸馏为何拉高下限却压低上限，以及如何让最强 owner 吸收多源采样而非简单平均。"
 tags: ["模型Bias", "Diversity", "多模型协作"]
 series: "AI 时代的方法与验证"
+source: "original"
 ---
 
 最近诺兰的《记忆碎片》在 IMAX 影院重映了，一部 01 年的电影仿佛预言了当今 LLM 的存在，值得一看。

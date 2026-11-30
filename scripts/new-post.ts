@@ -26,6 +26,7 @@ published: ${today}
 description: ""
 tags: []
 series: ""
+source: "original"
 featured: false
 draft: true
 lang: zh

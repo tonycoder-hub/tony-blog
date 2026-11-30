@@ -68,8 +68,14 @@ export async function buildSiteFeed(): Promise<Feed> {
       },
     })
 
+    const isCompiled = post.source === 'ai-compiled'
+    const itemTitle = isCompiled ? `[工程实录] ${post.titlePlain}` : post.titlePlain
+    const categories = isCompiled
+      ? [{ name: '工程实录' }, ...post.tags.filter(t => t !== '工程实录').map(name => ({ name }))]
+      : post.tags.map(name => ({ name }))
+
     feed.addItem({
-      title: post.titlePlain,
+      title: itemTitle,
       id: link,
       link,
       description: post.description,
@@ -77,7 +83,7 @@ export async function buildSiteFeed(): Promise<Feed> {
       author: [{ name: siteConfig.author, link: siteUrl }],
       published: post.published,
       date: post.updated ?? post.published,
-      category: post.tags.map(name => ({ name })),
+      category: categories,
     })
   }
 

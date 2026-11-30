@@ -1,0 +1,263 @@
+---
+import Layout from '@/layouts/Layout.astro'
+import {
+  getAllTags,
+  getCompiledPosts,
+  getCompiledSeriesFilters,
+  groupPostsByYearAndMonth,
+} from '@/utils/content'
+
+const compiledPosts = await getCompiledPosts()
+const yearGroups = groupPostsByYearAndMonth(compiledPosts)
+const seriesFilters = getCompiledSeriesFilters(compiledPosts)
+const allTags = getAllTags(compiledPosts)
+
+const pageDescription
+  = '由 AI 读取真实代码库、压测数据与故障日志后脱敏拆解整理的工程实录，重在可复现的数据结构、算法、协议状态机与量化基准。'
+---
+
+<Layout title="工程实录" description={pageDescription} activeNav="/engineering/">
+  <div class="page-shell">
+    <div class="shell-container">
+      <header class="page-header dossier-page-header">
+        <div class="page-kicker">Engineering Dossiers · 工程实录</div>
+        <h1 class="page-title">工程实录（AI 源码拆解）</h1>
+        <p class="page-subtitle">
+          由 AI 读取真实代码库、压测数据与故障日志后脱敏拆解整理，重在可复现的数据结构、算法、协议状态机与量化基准；与本人亲笔及口述的原创文章独立分栏。
+        </p>
+
+        <div class="dossier-header-meta">
+          <span class="article-source-badge">
+            <span class="source-badge-dot" aria-hidden="true"></span>
+            <span>AI 整理 · 源码与日志脱敏拆解</span>
+          </span>
+          <a href="/" class="back-index-link">
+            <span aria-hidden="true">←</span>
+            <span>查看本人原创文章</span>
+          </a>
+        </div>
+      </header>
+
+      <section id="engineering-index" class="dossier-index-section" aria-label="工程实录编年索引">
+        <div class="section-header-row">
+          <span class="section-kicker">Dossier Archive · 编年实录索引</span>
+          <span id="eng-filter-status" class="filter-status">共 {compiledPosts.length} 篇</span>
+        </div>
+
+        <div class="filter-bar">
+          {seriesFilters.length > 0 && (
+            <div class="filter-pills" role="group" aria-label="按专题筛选工程实录">
+              <button type="button" class="filter-pill is-active" data-eng-reset>
+                全部
+              </button>
+              {seriesFilters.map(series => (
+                <button type="button" class="filter-pill" data-eng-series-pill={series.id}>
+                  <span>{series.title}</span>
+                  <span class="filter-pill-count">{series.count}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {allTags.length > 0 && (
+            <details class="tag-drawer">
+              <summary class="tag-drawer-toggle">
+                <span>按标签筛选</span>
+                <span class="tag-drawer-count">{allTags.length}</span>
+              </summary>
+              <div class="tag-drawer-panel" role="group" aria-label="工程实录标签">
+                {allTags.map(({ tag }) => (
+                  <button type="button" class="filter-pill filter-pill-sm" data-eng-tag-pill={tag}>
+                    #{tag}
+                  </button>
+                ))}
+              </div>
+            </details>
+          )}
+        </div>
+
+        <div id="eng-year-ledger" class="year-ledger">
+          {yearGroups.map(yearGroup => (
+            <div class="year-group" data-eng-year-group={yearGroup.year}>
+              <div class="year-rail">
+                <h2 class="year-anchor">{yearGroup.year}</h2>
+              </div>
+
+              <div class="month-groups">
+                {yearGroup.months.map(monthGroup => (
+                  <div class="month-block" data-eng-month-block={`${yearGroup.year}-${monthGroup.month}`}>
+                    <div class="month-divider">
+                      <span class="month-label">{monthGroup.monthLabel}</span>
+                      <span class="month-rule" aria-hidden="true"></span>
+                    </div>
+
+                    <ul class="post-index-list">
+                      {monthGroup.posts.map(post => (
+                        <li
+                          class="post-row"
+                          data-eng-post-row
+                          data-series={post.series ?? ''}
+                          data-tags={post.tags.join('|')}
+                        >
+                          <a href={post.url} class="post-row-link">
+                            <div class="post-row-main">
+                              <h3 class="post-row-title" set:html={post.titleHtml} />
+                              {post.description && (
+                                <p class="post-row-desc">{post.description}</p>
+                              )}
+                            </div>
+
+                            <div class="post-row-meta">
+                              {post.diagramBadge && (
+                                <span class="diagram-badge" title={`本文包含 ${post.diagramCount} 张矢量图解`}>
+                                  <span class="diagram-badge-dot" aria-hidden="true"></span>
+                                  <span>{post.diagramBadge}</span>
+                                </span>
+                              )}
+                              <span class="post-row-duration">约 {post.readingMinutes} 分钟</span>
+                              <time class="post-row-date" datetime={post.dateISO}>
+                                {post.dateISO}
+                              </time>
+                            </div>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div id="eng-index-empty" class="index-empty" hidden>
+          <p style="margin: 0;">当前筛选条件下暂未收录工程实录。</p>
+          <button type="button" data-eng-reset>查看全部工程实录</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script is:inline>
+    (function () {
+      function initEngineeringFilters() {
+        const ledger = document.getElementById('eng-year-ledger')
+        if (!ledger) return
+
+        const seriesPills = [...document.querySelectorAll('[data-eng-series-pill]')]
+        const tagPills = [...document.querySelectorAll('[data-eng-tag-pill]')]
+        const resetButtons = [...document.querySelectorAll('[data-eng-reset]')]
+        const rows = [...ledger.querySelectorAll('[data-eng-post-row]')]
+        const monthBlocks = [...ledger.querySelectorAll('[data-eng-month-block]')]
+        const yearGroups = [...ledger.querySelectorAll('[data-eng-year-group]')]
+        const statusEl = document.getElementById('eng-filter-status')
+        const emptyEl = document.getElementById('eng-index-empty')
+        const tagDrawer = document.querySelector('#engineering-index .tag-drawer')
+
+        let activeSeries = ''
+        let activeTag = ''
+
+        function applyFilters(syncUrl) {
+          let visibleCount = 0
+
+          rows.forEach((row) => {
+            const rowSeries = row.getAttribute('data-series') || ''
+            const rowTags = (row.getAttribute('data-tags') || '').split('|').filter(Boolean)
+            const matchSeries = !activeSeries || rowSeries === activeSeries
+            const matchTag = !activeTag || rowTags.includes(activeTag)
+            const visible = matchSeries && matchTag
+            row.hidden = !visible
+            if (visible) visibleCount += 1
+          })
+
+          monthBlocks.forEach((block) => {
+            const hasVisible = Boolean(block.querySelector('[data-eng-post-row]:not([hidden])'))
+            block.hidden = !hasVisible
+          })
+
+          yearGroups.forEach((group) => {
+            const hasVisible = Boolean(group.querySelector('[data-eng-post-row]:not([hidden])'))
+            group.hidden = !hasVisible
+          })
+
+          seriesPills.forEach((pill) => {
+            const isMatch = Boolean(activeSeries && pill.getAttribute('data-eng-series-pill') === activeSeries)
+            pill.classList.toggle('is-active', isMatch)
+          })
+
+          tagPills.forEach((pill) => {
+            const isMatch = Boolean(activeTag && pill.getAttribute('data-eng-tag-pill') === activeTag)
+            pill.classList.toggle('is-active', isMatch)
+          })
+
+          if (activeTag && tagDrawer) {
+            tagDrawer.open = true
+          }
+
+          const isAll = !activeSeries && !activeTag
+          resetButtons.forEach((btn) => {
+            if (btn.classList.contains('filter-pill')) {
+              btn.classList.toggle('is-active', isAll)
+            }
+          })
+
+          if (statusEl) {
+            if (activeSeries) statusEl.textContent = `${activeSeries} · ${visibleCount} 篇`
+            else if (activeTag) statusEl.textContent = `#${activeTag} · ${visibleCount} 篇`
+            else statusEl.textContent = `共 ${visibleCount} 篇`
+          }
+
+          if (emptyEl) emptyEl.hidden = visibleCount > 0
+
+          if (syncUrl) {
+            const url = new URL(window.location.href)
+            if (activeSeries) url.searchParams.set('series', activeSeries)
+            else url.searchParams.delete('series')
+            if (activeTag) url.searchParams.set('tag', activeTag)
+            else url.searchParams.delete('tag')
+            window.history.replaceState({}, '', url.pathname + url.search)
+          }
+        }
+
+        const params = new URLSearchParams(window.location.search)
+        activeSeries = params.get('series') || ''
+        activeTag = params.get('tag') || ''
+        applyFilters(false)
+
+        seriesPills.forEach((pill) => {
+          pill.onclick = () => {
+            const id = pill.getAttribute('data-eng-series-pill') || ''
+            activeSeries = activeSeries === id ? '' : id
+            activeTag = ''
+            applyFilters(true)
+          }
+        })
+
+        tagPills.forEach((pill) => {
+          pill.onclick = () => {
+            const tag = pill.getAttribute('data-eng-tag-pill') || ''
+            activeTag = activeTag === tag ? '' : tag
+            activeSeries = ''
+            applyFilters(true)
+          }
+        })
+
+        resetButtons.forEach((btn) => {
+          btn.onclick = () => {
+            activeSeries = ''
+            activeTag = ''
+            applyFilters(true)
+          }
+        })
+      }
+
+      if (!window.__tonyEngFilterBound) {
+        window.__tonyEngFilterBound = true
+        document.addEventListener('astro:page-load', initEngineeringFilters)
+        document.addEventListener('astro:after-swap', initEngineeringFilters)
+      }
+
+      initEngineeringFilters()
+    })()
+  </script>
+</Layout>

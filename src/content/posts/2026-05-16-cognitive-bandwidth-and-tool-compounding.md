@@ -4,6 +4,7 @@ published: 2026-05-16
 description: "日耗两三亿 Token 之后的复盘：为什么人的认知带宽是硬上限、沉淀确定性工具比 Skill 更有复利，以及微调真正发生的位置。"
 tags: ["认知带宽", "工具复利", "Agent工作流"]
 series: "AI 时代的方法与验证"
+source: "original"
 ---
 
 过去半年的变化真的很大，超大二阶导不是开玩笑的。

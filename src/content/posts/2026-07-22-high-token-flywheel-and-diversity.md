@@ -4,6 +4,7 @@ published: 2026-07-22
 description: "七日 6B–10B Token 实战复盘：长程自动化阶梯、自由探索踩坑、AI 味悖论、对抗式 Diversity 与自底向上工具复利。"
 tags: ["Token经济", "Agent工程", "Diversity"]
 series: "AI 时代的方法与验证"
+source: "original"
 ---
 
 > 估计会成为分享文档，所以做成口述的初始版本吧。

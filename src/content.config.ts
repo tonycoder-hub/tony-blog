@@ -19,6 +19,7 @@ const posts = defineCollection({
     featured: z.boolean().default(false),
     draft: z.boolean().default(false),
     lang: z.string().default('zh'),
+    source: z.enum(['original', 'ai-compiled']).default('original'),
   }),
 })
 

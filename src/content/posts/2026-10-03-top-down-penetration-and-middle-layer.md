@@ -4,6 +4,7 @@ published: 2026-10-03
 description: "从传统应用、Harness 与模型网关一路向下穿透到推理框架和基模，理清 AI 时代两头护城河与混沌中间层的竞争格局。"
 tags: ["架构分层", "AI生态", "开源"]
 series: "芯片、网络与底层穿透"
+source: "original"
 ---
 
 ## 背景：为什么要从上往下看

@@ -1,20 +1,25 @@
 ---
-import { siteConfig } from '@/config'
+import { ORIGINAL_SERIES, siteConfig } from '@/config'
 import Layout from '@/layouts/Layout.astro'
 import {
   getAllTags,
-  getPublishedPosts,
+  getCompiledPosts,
+  getOriginalPosts,
   getSeriesStats,
   groupPostsByYearAndMonth,
 } from '@/utils/content'
 
-const posts = await getPublishedPosts()
-const yearGroups = groupPostsByYearAndMonth(posts)
-const seriesStats = getSeriesStats(posts)
-const allTags = getAllTags(posts)
+const [originalPosts, compiledPosts] = await Promise.all([
+  getOriginalPosts(),
+  getCompiledPosts(),
+])
+const yearGroups = groupPostsByYearAndMonth(originalPosts)
+const seriesStats = getSeriesStats(originalPosts, ORIGINAL_SERIES)
+const allTags = getAllTags(originalPosts)
+const latestDossiers = compiledPosts.slice(0, 4)
 ---
 
-<Layout description={siteConfig.description}>
+<Layout description={siteConfig.description} activeNav="/">
   <div class="shell-container">
     <!-- Hero Manifesto -->
     <section class="hero-section" aria-label="简介">
@@ -46,14 +51,18 @@ const allTags = getAllTags(posts)
           <span>此刻 &amp; 开放问题</span>
           <span class="arrow" aria-hidden="true">→</span>
         </a>
+        <a href="/engineering/" class="hero-link">
+          <span>工程实录（AI 整理）</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
       </div>
     </section>
 
-    <!-- Featured Series Band -->
+    <!-- Featured Series Band (Original Posts Only) -->
     <section class="series-section" aria-label="精选专题">
       <div class="section-header-row">
-        <span class="section-kicker">Featured Series · 精选专题</span>
-        <span class="section-hint">点击专题可原地筛选下方文章</span>
+        <span class="section-kicker">Featured Series · 原创专题</span>
+        <span class="section-hint">点击专题可原地筛选下方原创文章</span>
       </div>
 
       <div class="series-grid">
@@ -77,11 +86,11 @@ const allTags = getAllTags(posts)
       </div>
     </section>
 
-    <!-- Chronological Writing Index -->
-    <section id="writing-index" class="index-section" aria-label="文章索引">
+    <!-- Chronological Writing Index (100% Pure Original Posts) -->
+    <section id="writing-index" class="index-section" aria-label="本人原创文章索引">
       <div class="section-header-row">
-        <span class="section-kicker">Writing Index · 编年长文索引</span>
-        <span id="filter-status" class="filter-status">共 {posts.length} 篇</span>
+        <span class="section-kicker">Writing Index · 本人原创编年索引</span>
+        <span id="filter-status" class="filter-status">共 {originalPosts.length} 篇</span>
       </div>
 
       <div class="filter-bar">
@@ -94,9 +103,6 @@ const allTags = getAllTags(posts)
               {series.title}
             </button>
           ))}
-          <button type="button" class="filter-pill" data-series-pill="随笔与思考">
-            随笔与思考
-          </button>
         </div>
 
         <details class="tag-drawer">
@@ -104,7 +110,7 @@ const allTags = getAllTags(posts)
             <span>按标签筛选</span>
             <span class="tag-drawer-count">{allTags.length}</span>
           </summary>
-          <div class="tag-drawer-panel" role="group" aria-label="全部标签">
+          <div class="tag-drawer-panel" role="group" aria-label="原创文章标签">
             {allTags.map(({ tag }) => (
               <button type="button" class="filter-pill filter-pill-sm" data-tag-pill={tag}>
                 #{tag}
@@ -172,6 +178,64 @@ const allTags = getAllTags(posts)
         <button type="button" data-filter-reset>查看全部文章</button>
       </div>
     </section>
+
+    <!-- Separated Bottom Section: Engineering Dossiers (AI-Compiled) -->
+    {compiledPosts.length > 0 && (
+      <section class="dossiers-preview-section" aria-label="工程实录（AI 整理）">
+        <div class="section-header-row">
+          <span class="section-kicker">Engineering Dossiers · 工程实录（AI 整理）</span>
+          <span class="section-hint tabular-nums">独立分栏 · 共 {compiledPosts.length} 篇</span>
+        </div>
+
+        <p class="dossiers-note">
+          以下技术拆解由 AI 基于真实工程源码、压测记录与排障日志脱敏整理，侧重数据结构、算法、代码模式与量化基准；与上方本人原创文章独立分栏。
+        </p>
+
+        <div class="dossier-preview-grid">
+          {latestDossiers.map(post => (
+            <a href={post.url} class="dossier-card">
+              <div class="dossier-card-top">
+                {post.series ? (
+                  <span class="dossier-card-series">{post.series}</span>
+                ) : (
+                  <span class="dossier-card-series">工程实录</span>
+                )}
+                <time class="dossier-card-date" datetime={post.dateISO}>
+                  {post.dateISO}
+                </time>
+              </div>
+
+              <div class="dossier-card-body">
+                <h3 class="dossier-card-title" set:html={post.titleHtml} />
+                {post.description && (
+                  <p class="dossier-card-desc">{post.description}</p>
+                )}
+              </div>
+
+              <div class="dossier-card-footer">
+                <div class="dossier-card-stats">
+                  <span class="dossier-card-duration">约 {post.readingMinutes} 分钟</span>
+                  {post.diagramBadge && (
+                    <span class="diagram-badge" title={`本文包含 ${post.diagramCount} 张矢量图解`}>
+                      <span class="diagram-badge-dot" aria-hidden="true"></span>
+                      <span>{post.diagramBadge}</span>
+                    </span>
+                  )}
+                </div>
+                <span class="dossier-card-arrow" aria-hidden="true">→</span>
+              </div>
+            </a>
+          ))}
+        </div>
+
+        <div class="dossiers-footer">
+          <a href="/engineering/" class="dossier-all-btn">
+            <span>查看全部工程实录（{compiledPosts.length} 篇）</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </section>
+    )}
   </div>
 
   <script is:inline>
@@ -189,7 +253,7 @@ const allTags = getAllTags(posts)
         const yearGroups = [...ledger.querySelectorAll('[data-year-group]')]
         const statusEl = document.getElementById('filter-status')
         const emptyEl = document.getElementById('index-empty')
-        const tagDrawer = document.querySelector('.tag-drawer')
+        const tagDrawer = document.querySelector('#writing-index .tag-drawer')
 
         let activeSeries = ''
         let activeTag = ''

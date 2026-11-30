@@ -1,9 +1,17 @@
 ---
 import { siteConfig } from '@/config'
 
+interface Props {
+  activeNav?: string
+}
+
+const { activeNav } = Astro.props
 const pathname = Astro.url.pathname
 
 function isActiveNav(href: string): boolean {
+  if (activeNav) {
+    return activeNav === href
+  }
   if (href === '/') {
     return pathname === '/' || pathname.startsWith('/posts/')
   }
