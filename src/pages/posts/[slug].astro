@@ -1,7 +1,9 @@
 ---
 import type { EnrichedPost } from '@/utils/content'
 import { render } from 'astro:content'
+import Comments from '@/components/Widgets/Comments.astro'
 import TOC from '@/components/Widgets/TOC.astro'
+import { siteConfig } from '@/config'
 import Layout from '@/layouts/Layout.astro'
 import { formatDateISO, getCompiledPosts, getOriginalPosts } from '@/utils/content'
 
@@ -35,6 +37,7 @@ const { Content, headings, remarkPluginFrontmatter } = await render(post.entry)
 const minutes = remarkPluginFrontmatter?.minutes ?? post.readingMinutes
 const isCompiled = post.source === 'ai-compiled'
 const indexBasePath = isCompiled ? '/engineering/' : '/'
+const canonicalPostUrl = new URL(post.url, siteConfig.url).toString()
 ---
 
 <Layout
@@ -44,6 +47,7 @@ const indexBasePath = isCompiled ? '/engineering/' : '/'
   publishedTime={post.published}
   updatedTime={post.updated}
   showProgress={true}
+  showReadingControls={true}
   activeNav={indexBasePath}
 >
   <article class="article-shell" data-pagefind-body>
@@ -121,6 +125,31 @@ const indexBasePath = isCompiled ? '/engineering/' : '/'
       <Content />
     </div>
 
+    <footer class="post-colophon" aria-label="文章元信息与许可协议" data-pagefind-ignore>
+      <div class="post-colophon-meta tabular-nums">
+        <span>发布于 <time datetime={post.dateISO}>{post.dateISO}</time></span>
+        {post.updated && (
+          <>
+            <span class="article-meta-sep" aria-hidden="true">·</span>
+            <span>最后修改于 <time datetime={formatDateISO(post.updated)}>{formatDateISO(post.updated)}</time></span>
+          </>
+        )}
+        <span class="article-meta-sep" aria-hidden="true">·</span>
+        <span>{isCompiled ? 'AI 源码与日志脱敏拆解' : '本人原创'}</span>
+      </div>
+
+      <a
+        href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="post-license-link"
+        title="知识共享 署名-非商业性使用-相同方式共享 4.0 国际许可协议"
+      >
+        <span class="post-license-code">CC BY-NC-SA 4.0</span>
+        <span class="post-license-label">非商业署名共享</span>
+      </a>
+    </footer>
+
     {(prevPost || nextPost) && (
       <nav
         class="post-footer-nav"
@@ -146,5 +175,7 @@ const indexBasePath = isCompiled ? '/engineering/' : '/'
         </div>
       </nav>
     )}
+
+    <Comments title={post.titlePlain} url={canonicalPostUrl} />
   </article>
 </Layout>

@@ -66,6 +66,79 @@ export function normalizeSeriesId(raw?: string): string | undefined {
   return matched ? matched.id : trimmed
 }
 
+export interface ProjectItem {
+  index: string
+  name: string
+  repo: string
+  url: string
+  language: string
+  status: string
+  summary: string
+  highlight: string
+  tags: readonly string[]
+}
+
+export const PROJECTS: readonly ProjectItem[] = [
+  {
+    index: '01',
+    name: 'helm-dualsense',
+    repo: 'tonycoder-hub/helm-dualsense',
+    url: 'https://github.com/tonycoder-hub/helm-dualsense',
+    language: 'Swift',
+    status: '开源',
+    summary: '把 PS5 DualSense 手柄改造成可配置的 macOS 指针、滚轮与按住说话语音控制器。',
+    highlight: '嫌鼠标宏和麦克风切换太烦顺手倒腾出来的原生 Swift 小工具，贴合语音口述驱动工作流。',
+    tags: ['macOS', 'DualSense', '语音工作流'],
+  },
+  {
+    index: '02',
+    name: 'ptctl',
+    repo: 'tonycoder-hub/ptctl',
+    url: 'https://github.com/tonycoder-hub/ptctl',
+    language: 'Go',
+    status: 'v0.4.0-alpha.1',
+    summary: '保守、以内容可验证为核心的私有 BitTorrent Tracker 命令行工具（pt / ptctl）。',
+    highlight: '把站点、下载器与文件系统视作三个独立信任域，默认全只读零写入对账，写操作显式隔离确认——非常典型的边界隔离工程品味。',
+    tags: ['CLI', '信任域隔离', '只读对账'],
+  },
+  {
+    index: '03',
+    name: 'tony-blog',
+    repo: 'tonycoder-hub/tony-blog',
+    url: 'https://github.com/tonycoder-hub/tony-blog',
+    language: 'Astro / TypeScript',
+    status: '本站工程',
+    summary: '你正在看的这座小站（blog.tonyaeth.top），基于 MIT 主题 astro-theme-retypeset 深度精调。',
+    highlight: '暖棉纸/深炭墨出版物色板、1040px 宽幅矢量 SVG 展陈与暗黑暖纸画板、本人原创与 AI 源码实录双轨分离、Pagefind ⌘K 全文检索与 GitHub Actions 自动部署。',
+    tags: ['Editorial UI', 'SVG 展陈', 'Pagefind'],
+  },
+] as const
+
+export interface FriendLink {
+  name: string
+  url: string
+  domain: string
+  description: string
+}
+
+export const FRIENDS: readonly FriendLink[] = [
+  {
+    name: "riba2534's Blog",
+    url: 'https://blog.riba2534.cn/',
+    domain: 'blog.riba2534.cn',
+    description: '凡事有交代，件件有着落，事事有回音 · Agent 工作台架构调研、逆向实测与实用开源',
+  },
+] as const
+
+export interface CommentsConfig {
+  giscusInstalled: boolean
+  repo: string
+  repoId: string
+  category: string
+  categoryId: string
+  discussionsUrl: string
+}
+
 export const siteConfig = {
   title: "Tony's Notes",
   tagline: '系统、模型与工程底稿',
@@ -88,8 +161,17 @@ export const siteConfig = {
   nav: [
     { label: '文章', href: '/' },
     { label: '工程实录', href: '/engineering/' },
+    { label: '作品', href: '/projects/' },
     { label: '关于', href: '/about/' },
     { label: '原则', href: '/principles/' },
     { label: '此刻', href: '/now/' },
   ],
+  comments: {
+    giscusInstalled: false, // 已开启 GitHub Discussions；安装 https://github.com/apps/giscus 后改 true 即刻启用页内评论
+    repo: 'tonycoder-hub/tony-blog',
+    repoId: 'R_kgDOWB97wA',
+    category: 'General',
+    categoryId: 'DIC_kwDOWB97wM4DMbAU',
+    discussionsUrl: 'https://github.com/tonycoder-hub/tony-blog/discussions',
+  } as CommentsConfig,
 } as const

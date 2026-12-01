@@ -12,6 +12,7 @@ import Footer from '@/components/Footer.astro'
 import TopBar from '@/components/TopBar.astro'
 import CodeCopyButton from '@/components/Widgets/CodeCopyButton.astro'
 import DiagramLightbox from '@/components/Widgets/DiagramLightbox.astro'
+import ReadingControls from '@/components/Widgets/ReadingControls.astro'
 import SearchModal from '@/components/Widgets/SearchModal.astro'
 import { siteConfig } from '@/config'
 import Head from '@/layouts/Head.astro'
@@ -23,6 +24,7 @@ interface Props {
   publishedTime?: Date
   updatedTime?: Date
   showProgress?: boolean
+  showReadingControls?: boolean
   activeNav?: string
 }
 
@@ -33,6 +35,7 @@ const {
   publishedTime,
   updatedTime,
   showProgress = false,
+  showReadingControls = false,
   activeNav,
 } = Astro.props
 ---
@@ -64,6 +67,7 @@ const {
     <SearchModal />
     <DiagramLightbox />
     <CodeCopyButton />
+    {showReadingControls && <ReadingControls />}
 
     <script is:inline>
       (function () {

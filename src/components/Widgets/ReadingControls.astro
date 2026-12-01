@@ -1,0 +1,145 @@
+<div class="reading-controls" role="group" aria-label="阅读辅助控制" data-pagefind-ignore>
+  <button
+    type="button"
+    class="reading-control-btn reading-top-btn"
+    data-scroll-top
+    data-tooltip="回到顶部"
+    aria-label="回到顶部"
+    title="回到顶部"
+    aria-hidden="true"
+    tabindex="-1"
+  >
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="12" y1="19" x2="12" y2="5"></line>
+      <polyline points="5 12 12 5 19 12"></polyline>
+    </svg>
+  </button>
+
+  <button
+    type="button"
+    class="reading-control-btn reading-immersive-btn"
+    data-immersive-toggle
+    data-tooltip="沉浸阅读"
+    aria-label="沉浸阅读"
+    aria-pressed="false"
+    title="沉浸阅读 (Esc 退出)"
+  >
+    <svg class="icon-immersive-enter" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+      <path d="M16 3h3a2 2 0 0 1 2 2v3"></path>
+      <path d="M8 21H5a2 2 0 0 1-2-2v-3"></path>
+      <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+    </svg>
+    <svg class="icon-immersive-exit" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 8h3a2 2 0 0 0 2-2V3"></path>
+      <path d="M21 8h-3a2 2 0 0 1-2-2V3"></path>
+      <path d="M3 16h3a2 2 0 0 1 2 2v3"></path>
+      <path d="M21 16h-3a2 2 0 0 0-2 2v3"></path>
+    </svg>
+  </button>
+</div>
+
+<script is:inline>
+  (function () {
+    const SCROLL_THRESHOLD = 420
+
+    function syncImmersiveButton() {
+      const btn = document.querySelector('[data-immersive-toggle]')
+      if (!btn) return
+      const active = document.documentElement.classList.contains('is-immersive')
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false')
+      btn.setAttribute('aria-label', active ? '退出沉浸阅读' : '沉浸阅读')
+      btn.setAttribute('title', active ? '退出沉浸阅读 (Esc)' : '沉浸阅读 (Esc 退出)')
+      btn.setAttribute('data-tooltip', active ? '退出沉浸' : '沉浸阅读')
+      btn.classList.toggle('is-active', active)
+    }
+
+    function setImmersive(active) {
+      document.documentElement.classList.toggle('is-immersive', Boolean(active))
+      syncImmersiveButton()
+    }
+
+    function initReadingControls() {
+      if (typeof window.__tonyReadingControlsCleanup === 'function') {
+        window.__tonyReadingControlsCleanup()
+        window.__tonyReadingControlsCleanup = null
+      }
+
+      syncImmersiveButton()
+
+      const topBtn = document.querySelector('[data-scroll-top]')
+      if (!topBtn) return
+
+      let ticking = false
+      function updateTopVisibility() {
+        ticking = false
+        const scrollTop = window.scrollY || document.documentElement.scrollTop
+        const visible = scrollTop > SCROLL_THRESHOLD
+        topBtn.classList.toggle('is-visible', visible)
+        topBtn.setAttribute('aria-hidden', visible ? 'false' : 'true')
+        topBtn.setAttribute('tabindex', visible ? '0' : '-1')
+      }
+
+      function onScroll() {
+        if (!ticking) {
+          ticking = true
+          requestAnimationFrame(updateTopVisibility)
+        }
+      }
+
+      updateTopVisibility()
+      window.addEventListener('scroll', onScroll, { passive: true })
+      window.addEventListener('resize', onScroll, { passive: true })
+
+      window.__tonyReadingControlsCleanup = function () {
+        window.removeEventListener('scroll', onScroll)
+        window.removeEventListener('resize', onScroll)
+      }
+    }
+
+    if (!window.__tonyReadingControlsBound) {
+      window.__tonyReadingControlsBound = true
+
+      document.addEventListener('click', (ev) => {
+        const target = ev.target
+        if (!(target instanceof Element)) return
+
+        const immersiveBtn = target.closest('[data-immersive-toggle]')
+        if (immersiveBtn) {
+          ev.preventDefault()
+          const next = !document.documentElement.classList.contains('is-immersive')
+          setImmersive(next)
+          return
+        }
+
+        const topBtn = target.closest('[data-scroll-top]')
+        if (topBtn) {
+          ev.preventDefault()
+          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
+        }
+      })
+
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key !== 'Escape') return
+        if (!document.documentElement.classList.contains('is-immersive')) return
+        const searchDialog = document.getElementById('search-dialog')
+        const lightbox = document.getElementById('diagram-lightbox')
+        if ((searchDialog && searchDialog.open) || (lightbox && lightbox.open)) return
+        setImmersive(false)
+      })
+
+      document.addEventListener('astro:before-swap', (ev) => {
+        document.documentElement.classList.remove('is-immersive')
+        if (ev && ev.newDocument && ev.newDocument.documentElement) {
+          ev.newDocument.documentElement.classList.remove('is-immersive')
+        }
+      })
+
+      document.addEventListener('astro:page-load', initReadingControls)
+      document.addEventListener('astro:after-swap', initReadingControls)
+    }
+
+    initReadingControls()
+  })()
+</script>

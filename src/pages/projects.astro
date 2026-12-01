@@ -1,0 +1,96 @@
+---
+import { PROJECTS } from '@/config'
+import Layout from '@/layouts/Layout.astro'
+
+const pageDescription
+  = 'Tony 公开在 GitHub 上的原创小工具与站点工程：helm-dualsense、ptctl 与 tony-blog。'
+---
+
+<Layout title="作品" description={pageDescription} activeNav="/projects/">
+  <div class="page-shell" data-pagefind-body>
+    <span hidden data-pagefind-meta="title">作品 · 开源与折腾</span>
+
+    <div class="shell-container">
+      <header class="page-header projects-page-header">
+        <div class="page-kicker">Projects &amp; Craft · 开源与折腾作品</div>
+        <h1 class="page-title">开源与折腾</h1>
+        <p class="page-subtitle">
+          平时顺手做出来、已经剥离个人环境耦合、整理到 GitHub 上公开的小工具与站点工程。
+        </p>
+
+        <div class="dossier-header-meta" data-pagefind-ignore>
+          <span class="article-source-badge">
+            <span class="source-badge-dot" aria-hidden="true"></span>
+            <span class="tabular-nums">共 {PROJECTS.length} 个公开原创项目</span>
+          </span>
+          <a
+            href="https://github.com/tonycoder-hub"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="back-index-link"
+          >
+            <span>github.com/tonycoder-hub</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </header>
+
+      <section class="projects-list" aria-label="公开原创项目列表">
+        {PROJECTS.map(project => (
+          <article class="project-card">
+            <div class="project-card-head">
+              <div class="project-title-group">
+                <span class="project-index">{project.index}</span>
+                <h2 class="project-name">
+                  <a
+                    href={project.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="project-name-link"
+                  >
+                    {project.name}
+                  </a>
+                </h2>
+              </div>
+
+              <div class="project-badges">
+                <span class="project-lang-pill">
+                  <span class="project-lang-dot" aria-hidden="true"></span>
+                  <span>{project.language}</span>
+                </span>
+                <span class="project-status-pill">{project.status}</span>
+              </div>
+            </div>
+
+            <p class="project-summary">{project.summary}</p>
+            <p class="project-highlight">{project.highlight}</p>
+
+            <div class="project-card-footer">
+              <div class="project-tags">
+                {project.tags.map(tag => (
+                  <span class="project-tag">#{tag}</span>
+                ))}
+              </div>
+
+              <a
+                href={project.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="project-repo-link"
+              >
+                <span>{project.repo}</span>
+                <span class="arrow" aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <aside class="projects-colophon" aria-label="关于后续补充的说明">
+        <p>
+          手头其实还有不少日常在跑的原子小工具，从终端脚本到工作站杂项自动化都有，只是眼下大多还带着本地路径和个人习惯的耦合。后面还是按自己的节奏来：先自己用到真正顺手，再把私有依赖剥干净，一点点往这里补。
+        </p>
+      </aside>
+    </div>
+  </div>
+</Layout>

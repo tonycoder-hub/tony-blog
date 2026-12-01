@@ -16,7 +16,7 @@ const titleHtml = formatTitleHtml(entry.data.title)
 const pageSubtitle = entry.data.subtitle || entry.data.description
 ---
 
-<Layout title={titlePlain} description={entry.data.description} showProgress={true} activeNav="/about/">
+<Layout title={titlePlain} description={entry.data.description} showProgress={true} showReadingControls={true} activeNav="/about/">
   <article class="page-shell" data-pagefind-body>
     <span hidden data-pagefind-meta="title">{titlePlain}</span>
 
@@ -40,5 +40,16 @@ const pageSubtitle = entry.data.subtitle || entry.data.description
         <Content />
       </div>
     </div>
+
+    <nav class="page-foot-links" aria-label="延伸页面" data-pagefind-ignore>
+      <a href="/projects/" class="hero-link">
+        <span>公开折腾的作品</span>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+      <a href="/friends/" class="hero-link">
+        <span>友链与同频博客</span>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+    </nav>
   </article>
 </Layout>

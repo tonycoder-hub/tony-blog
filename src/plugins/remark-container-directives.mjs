@@ -55,13 +55,8 @@ function createGallery(node) {
 }
 
 export function remarkContainerDirectives() {
-  const githubAdmonitionRegex = new RegExp(
-    `^\\s*\\[!(${Object.values(admonitionTypes).join('|')})\\]\\s*`,
-    'i',
-  )
-
   return (tree) => {
-    // Handle :::type[title] syntax
+    // Handle :::type[title] syntax (GitHub > [!TYPE] alerts are handled by rehype-github-alerts)
     visit(tree, 'containerDirective', (node) => {
       const type = node.name
       const labelNode = node.children?.[0]
@@ -106,30 +101,6 @@ export function remarkContainerDirectives() {
 
         createGallery(node)
       }
-    })
-
-    // Handle > [!TYPE] syntax
-    visit(tree, 'blockquote', (node) => {
-      const firstTextNode = node.children?.[0]?.children?.[0]
-      if (firstTextNode?.type !== 'text') {
-        return
-      }
-
-      const match = firstTextNode.value.match(githubAdmonitionRegex)
-      if (!match) {
-        return
-      }
-
-      const type = match[1].toLowerCase()
-      const title = admonitionTypes[type]
-
-      if (!title) {
-        return
-      }
-
-      firstTextNode.value = firstTextNode.value.substring(match[0].length)
-
-      createAdmonition(node, type, title)
     })
   }
 }

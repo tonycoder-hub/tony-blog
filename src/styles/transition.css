@@ -38,6 +38,13 @@
   .series-card,
   .dossier-card,
   .principle-card,
+  .project-card,
+  .friend-card,
+  .reading-control-btn,
+  .site-header,
+  .article-shell,
+  .page-shell,
+  .toc-desktop,
   .diagram-stage {
     transition: none !important;
   }

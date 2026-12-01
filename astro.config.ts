@@ -8,7 +8,9 @@ import remarkMath from 'remark-math'
 import UnoCSS from 'unocss/astro'
 import { siteConfig } from './src/config'
 import { rehypeCodeCopyButton } from './src/plugins/rehype-code-copy-button.mjs'
+import { rehypeEvidenceBadges } from './src/plugins/rehype-evidence-badges.mjs'
 import { rehypeExternalLinks } from './src/plugins/rehype-external-links.mjs'
+import { rehypeGithubAlerts } from './src/plugins/rehype-github-alerts.mjs'
 import { rehypeHeadingAnchor } from './src/plugins/rehype-heading-anchor.mjs'
 import { rehypeImageProcessor } from './src/plugins/rehype-image-processor.mjs'
 import { remarkContainerDirectives } from './src/plugins/remark-container-directives.mjs'
@@ -39,6 +41,8 @@ export default defineConfig({
       rehypeKatex,
       rehypeSlug,
       rehypeHeadingAnchor,
+      rehypeGithubAlerts,
+      rehypeEvidenceBadges,
       rehypeImageProcessor,
       rehypeExternalLinks,
       rehypeCodeCopyButton,

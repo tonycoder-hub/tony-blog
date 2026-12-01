@@ -16,7 +16,7 @@ const titleHtml = formatTitleHtml(entry.data.title)
 const pageSubtitle = entry.data.subtitle || entry.data.description
 ---
 
-<Layout title={titlePlain} description={entry.data.description} showProgress={true} activeNav="/now/">
+<Layout title={titlePlain} description={entry.data.description} showProgress={true} showReadingControls={true} activeNav="/now/">
   <article class="page-shell" data-pagefind-body>
     <span hidden data-pagefind-meta="title">{titlePlain}</span>
 
