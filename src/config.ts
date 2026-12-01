@@ -167,7 +167,7 @@ export const siteConfig = {
     { label: '此刻', href: '/now/' },
   ],
   comments: {
-    giscusInstalled: false, // 已开启 GitHub Discussions；安装 https://github.com/apps/giscus 后改 true 即刻启用页内评论
+    giscusInstalled: true, // Giscus GitHub App 已安装于 tonycoder-hub/tony-blog
     repo: 'tonycoder-hub/tony-blog',
     repoId: 'R_kgDOWB97wA',
     category: 'General',
