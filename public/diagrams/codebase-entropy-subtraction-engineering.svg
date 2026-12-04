@@ -1,0 +1,235 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="680" viewBox="0 0 1240 680" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">AI 时代的代码库熵增闭环与减法工程倒金字塔</title>
+  <desc id="desc">左侧展示 AI 编码默认增量路径触发的正反馈熵增闭环及 GitClear 6.23 亿次变更曲线；右侧展示以代码库与静态分析为顶层的减法工程倒金字塔，以及立卡锁契约、探针后剥旧、下沉进护栏、净窗验真凭四步执行闭环。</desc>
+
+  <defs>
+    <pattern id="paper-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.95" fill="#C9C1B4" fill-opacity="0.45"/>
+    </pattern>
+
+    <filter id="card-shadow" x="-3%" y="-3%" width="106%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3.5" flood-color="#1F1D1A" flood-opacity="0.055"/>
+    </filter>
+    <filter id="soft-shadow" x="-3%" y="-4%" width="106%" height="110%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#1F1D1A" flood-opacity="0.045"/>
+    </filter>
+
+    <marker id="arr-terra" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1.5 1.8L8.2 5L1.5 8.2" fill="none" stroke="#A83E2F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-sage" markerWidth="9" markerHeight="9" refX="7.2" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1.5 1.5L7.5 4.5L1.5 7.5" fill="none" stroke="#2E6A56" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-slate" markerWidth="9" markerHeight="9" refX="7.2" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1.5 1.5L7.5 4.5L1.5 7.5" fill="none" stroke="#3B556E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Inter", sans-serif; fill: #1F1D1A; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .h1 { font-size: 21.5px; font-weight: 800; fill: #1F1D1A; letter-spacing: -0.3px; }
+      .sub { font-size: 13.2px; font-weight: 500; fill: #5C5852; }
+      .sec-pill { font-size: 12.8px; font-weight: 700; fill: #FFFFFF; }
+      .card-h { font-size: 13.8px; font-weight: 700; fill: #1F1D1A; }
+      .body { font-size: 12.4px; font-weight: 500; fill: #2E2B27; }
+      .muted { font-size: 11.8px; font-weight: 500; fill: #5C5852; }
+      .micro { font-size: 11.2px; font-weight: 500; fill: #78716C; }
+      .tag { font-size: 12px; font-weight: 700; }
+      .step-t { font-size: 12.2px; font-weight: 700; fill: #1F1D1A; }
+      .step-b { font-size: 11.3px; font-weight: 500; fill: #46423D; }
+    </style>
+  </defs>
+
+  <!-- Archival Paper Canvas -->
+  <rect width="1240" height="680" rx="16" fill="#FAF7F2"/>
+  <rect width="1240" height="680" rx="16" fill="url(#paper-dots)"/>
+  <rect x="0.75" y="0.75" width="1238.5" height="678.5" rx="16" fill="none" stroke="#DDD6CA" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="32" y="23" width="4.5" height="44" rx="2.2" fill="#A83E2F"/>
+  <text class="h1" x="48" y="42">AI 时代的代码库熵增闭环与减法工程倒金字塔</text>
+  <text class="sub" x="48" y="65">生成成本趋零后，默认增量路径会持续放大理解债务与 Slop Debt；把约束推向代码与静态分析顶层，简化才成为控制系统</text>
+  <line x1="32" y1="81" x2="1208" y2="81" stroke="#E5DEC9" stroke-width="1.2"/>
+
+  <!-- ==================== LEFT PANEL: ENTROPY LOOP + DATA (x=32..594, y=96..654) ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="32" y="96" width="562" height="558" rx="13" fill="#FFFFFF" stroke="#DDD6CA" stroke-width="1.5"/>
+  </g>
+  <rect x="48" y="110" width="328" height="28" rx="14" fill="#A83E2F"/>
+  <text class="sec-pill" x="212" y="129" text-anchor="middle">一、默认增量路径如何触发代码库熵增闭环</text>
+
+  <!-- Loop Stage Container -->
+  <rect x="48" y="148" width="530" height="296" rx="11" fill="#FCFBF8" stroke="#E7E1D6" stroke-width="1.2"/>
+
+  <!-- Node 1: Top-Left (x=58..288, w=230, y=160..268, h=108) -->
+  <g filter="url(#soft-shadow)">
+    <rect x="58" y="160" width="230" height="108" rx="9" fill="#FDF5F3" stroke="#D99B91" stroke-width="1.4"/>
+  </g>
+  <text class="card-h" x="72" y="184" style="fill:#8C3124">① 只增不删的默认策略</text>
+  <text class="body" x="72" y="207">• 局部上下文优先新写辅助函数</text>
+  <text class="body" x="72" y="227">• 旧路径只标废弃，留下幽灵实现</text>
+  <rect x="72" y="238" width="136" height="21" rx="5" fill="#F6DFDA"/>
+  <text class="tag mono" x="140" y="253" text-anchor="middle" style="fill:#8C3124">跨文件复用 -35%</text>
+
+  <!-- Node 2: Top-Right (x=338..568, w=230, y=160..268, h=108) -->
+  <g filter="url(#soft-shadow)">
+    <rect x="338" y="160" width="230" height="108" rx="9" fill="#FDF8EE" stroke="#D9BA82" stroke-width="1.4"/>
+  </g>
+  <text class="card-h" x="352" y="184" style="fill:#7C4A03">② 临时补丁污染上下文</text>
+  <text class="body" x="352" y="207">• 最小改动补丁留在库内作示范</text>
+  <text class="body" x="352" y="227">• 后续 Agent 沿最短路批量复制</text>
+  <rect x="352" y="238" width="150" height="21" rx="5" fill="#F5E7C8"/>
+  <text class="tag mono" x="427" y="253" text-anchor="middle" style="fill:#7C4A03">5+行块重复 +81%</text>
+
+  <!-- Node 3: Bottom-Right (x=338..568, w=230, y=324..432, h=108) -->
+  <g filter="url(#soft-shadow)">
+    <rect x="338" y="324" width="230" height="108" rx="9" fill="#FDF5F3" stroke="#D99B91" stroke-width="1.4"/>
+  </g>
+  <text class="card-h" x="352" y="348" style="fill:#8C3124">③ 掩盖错误与重构停滞</text>
+  <text class="body" x="352" y="371">• 多余兜底吞掉异常以求绿灯</text>
+  <text class="body" x="352" y="391">• 12 个月以上旧代码少人敢碰</text>
+  <rect x="352" y="402" width="176" height="21" rx="5" fill="#F6DFDA"/>
+  <text class="tag mono" x="440" y="417" text-anchor="middle" style="fill:#8C3124">重构迁移 21% → 3.8%</text>
+
+  <!-- Node 4: Bottom-Left (x=58..288, w=230, y=324..432, h=108) -->
+  <g filter="url(#soft-shadow)">
+    <rect x="58" y="324" width="230" height="108" rx="9" fill="#F2F5F8" stroke="#9EB2C4" stroke-width="1.4"/>
+  </g>
+  <text class="card-h" x="72" y="348" style="fill:#283D52">④ 理解债务与 Slop Debt</text>
+  <text class="body" x="72" y="371">• 编译全绿，但无人能讲清意图</text>
+  <text class="body" x="72" y="391">• 补写散文规则与 ADR 迅速过期</text>
+  <rect x="72" y="402" width="154" height="21" rx="5" fill="#DFE7EE"/>
+  <text class="tag mono" x="149" y="417" text-anchor="middle" style="fill:#283D52">ADR 中位寿命 3 天</text>
+
+  <!-- Clockwise Causal Arrows in Clean Corridors -->
+  <path d="M 290,214 H 334" fill="none" stroke="#A83E2F" stroke-width="2.2" marker-end="url(#arr-terra)"/>
+  <path d="M 453,270 V 320" fill="none" stroke="#A83E2F" stroke-width="2.2" marker-end="url(#arr-terra)"/>
+  <path d="M 336,378 H 292" fill="none" stroke="#A83E2F" stroke-width="2.2" marker-end="url(#arr-terra)"/>
+  <path d="M 173,322 V 272" fill="none" stroke="#A83E2F" stroke-width="2.2" marker-end="url(#arr-terra)"/>
+
+  <!-- Center Feedback Pill (x=218..408, y=280..312: strictly inside y=268..324 and clear of x=173 & x=453) -->
+  <rect x="218" y="280" width="190" height="32" rx="16" fill="#FFFFFF" stroke="#A83E2F" stroke-width="1.5"/>
+  <text class="tag" x="313" y="301" text-anchor="middle" style="fill:#A83E2F">↻ 正反馈熵增（越写越难改）</text>
+
+  <!-- Lower Quantitative Evidence Panel (x=48..578, y=456..638, h=182) -->
+  <rect x="48" y="456" width="530" height="182" rx="11" fill="#F8F5EF" stroke="#DDD6CA" stroke-width="1.2"/>
+  <text class="card-h" x="64" y="481">实证曲线：GitClear 6.23 亿次变更（2022 – 2026 H1）</text>
+
+  <!-- Bar Row 1: Refactoring Moves 21% -> 3.8% -->
+  <text class="body" x="64" y="512">重构迁移行</text>
+  <!-- 2022 bar (21% -> 210px) -->
+  <rect x="148" y="497" width="210" height="14" rx="4" fill="#B8C7D4"/>
+  <text class="micro mono" x="364" y="508" style="fill:#3B556E">2022: 21%</text>
+  <!-- 2026 bar (3.8% -> 38px) -->
+  <rect x="148" y="515" width="38" height="14" rx="4" fill="#A83E2F"/>
+  <text class="tag mono" x="194" y="527" style="fill:#8C3124">2026 YTD: 3.8% (-70%)</text>
+
+  <!-- Bar Row 2: Copy/Paste 9.4% -> 15.7% -->
+  <text class="body" x="64" y="558">复制粘贴行</text>
+  <!-- 2022 bar (9.4% -> 94px) -->
+  <rect x="148" y="543" width="94" height="14" rx="4" fill="#B8C7D4"/>
+  <text class="micro mono" x="248" y="554" style="fill:#3B556E">2022: 9.4%</text>
+  <!-- 2026 H1 bar (15.7% -> 157px) -->
+  <rect x="148" y="561" width="157" height="14" rx="4" fill="#B86B1A"/>
+  <text class="tag mono" x="313" y="573" style="fill:#7C4A03">2026 H1: 15.7% (提交内 +41%)</text>
+
+  <!-- Bottom Metric Chips -->
+  <rect x="64" y="586" width="154" height="24" rx="6" fill="#FDF5F3" stroke="#E6B8B0" stroke-width="1"/>
+  <text class="tag mono" x="141" y="602" text-anchor="middle" style="fill:#8C3124">掩盖错误结构 +47%</text>
+
+  <rect x="230" y="586" width="166" height="24" rx="6" fill="#F2F5F8" stroke="#BCCAD6" stroke-width="1"/>
+  <text class="tag mono" x="313" y="602" text-anchor="middle" style="fill:#283D52">动旧代码(&gt;12月) -74%</text>
+
+  <rect x="408" y="586" width="154" height="24" rx="6" fill="#FDF8EE" stroke="#E0C896" stroke-width="1"/>
+  <text class="tag mono" x="485" y="602" text-anchor="middle" style="fill:#7C4A03">两周返工率 +15%</text>
+
+  <text class="micro" x="64" y="628" style="font-size:10.8px">注：GitClear 客户与企业开源遥测样本（非全行业随机抽样），与 2025 年 2.11 亿行报告趋势一致</text>
+
+  <!-- ==================== RIGHT PANEL: INVERTED PYRAMID + 4-STEP LOOP (x=614..1208, y=96..654) ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="614" y="96" width="594" height="558" rx="13" fill="#FFFFFF" stroke="#2E6A56" stroke-width="1.6"/>
+  </g>
+  <rect x="630" y="110" width="366" height="28" rx="14" fill="#2E6A56"/>
+  <text class="sec-pill" x="813" y="129" text-anchor="middle">二、把约束往上推：倒金字塔与减法工程闭环</text>
+
+  <!-- Upper Inverted Pyramid Container (x=630..1192, y=148..406, h=258) -->
+  <rect x="630" y="148" width="562" height="258" rx="11" fill="#FCFBF8" stroke="#E3DDD2" stroke-width="1.2"/>
+
+  <!-- Left Vertical Leverage Axis (x=654) -->
+  <line x1="654" y1="392" x2="654" y2="164" stroke="#2E6A56" stroke-width="2.2" marker-end="url(#arr-sage)"/>
+  <text class="tag" x="643" y="236" text-anchor="middle" style="fill:#2E6A56">杠</text>
+  <text class="tag" x="643" y="254" text-anchor="middle" style="fill:#2E6A56">杆</text>
+  <text class="tag" x="643" y="272" text-anchor="middle" style="fill:#2E6A56">与</text>
+  <text class="tag" x="643" y="290" text-anchor="middle" style="fill:#2E6A56">确</text>
+  <text class="tag" x="643" y="308" text-anchor="middle" style="fill:#2E6A56">定</text>
+  <text class="tag" x="643" y="326" text-anchor="middle" style="fill:#2E6A56">性</text>
+
+  <!-- Pyramid Center X = 930 -->
+  <!-- Tier 1: Codebase (Widest: w=504, x=678..1182, y=158..212, h=54) -->
+  <g filter="url(#soft-shadow)">
+    <rect x="678" y="158" width="504" height="54" rx="9" fill="#EAF3EF" stroke="#2E6A56" stroke-width="2"/>
+  </g>
+  <text class="card-h" x="930" y="180" text-anchor="middle" style="fill:#1B4739">L1 · 代码库本身（最高投入 · 真正的 Prompt）</text>
+  <text class="body" x="930" y="201" text-anchor="middle" style="fill:#275C4B">清晰边界 · 强类型 · 行为不变量 — 让正确路径成为 Agent 最短路径</text>
+
+  <!-- Tier 2: Static Analysis (w=440, x=710..1150, y=221..273, h=52) -->
+  <rect x="710" y="221" width="440" height="52" rx="9" fill="#EEF3F7" stroke="#3B556E" stroke-width="1.5"/>
+  <text class="card-h" x="930" y="243" text-anchor="middle" style="fill:#24384D">L2 · 静态分析与 CI（低 Token 反复守门）</text>
+  <text class="muted" x="930" y="263" text-anchor="middle" style="fill:#3B556E">带修法的 Lint · 历史 Bug 属性测试 · 关键状态机形式化模型</text>
+
+  <!-- Tier 3: Prose (w=376, x=742..1118, y=282..332, h=50) -->
+  <rect x="742" y="282" width="376" height="50" rx="9" fill="#FDF8EE" stroke="#9A6324" stroke-width="1.4"/>
+  <text class="card-h" x="930" y="303" text-anchor="middle" style="fill:#7C4A03">L3 · 散文规则（保持极薄 · 定期盲测消融）</text>
+  <text class="muted" x="930" y="322" text-anchor="middle" style="fill:#8A5618">AGENTS.md / Skills 能进 CI 的一律删文，避免滞后误导</text>
+
+  <!-- Tier 4: Human Review (Narrowest: w=310, x=775..1085, y=341..393, h=52) -->
+  <rect x="775" y="341" width="310" height="52" rx="9" fill="#FDF5F3" stroke="#A83E2F" stroke-width="1.4" stroke-dasharray="5 3"/>
+  <text class="card-h" x="930" y="362" text-anchor="middle" style="fill:#8C3124">L4 · 人工逐行审 Diff（最难扩容）</text>
+  <text class="muted" x="930" y="382" text-anchor="middle" style="fill:#A83E2F">精力优先投入 L1/L2 环境，而非逐行救火</text>
+
+  <!-- Lower 4-Step Subtraction Engineering Loop (x=630..1192, y=418..638, h=220) -->
+  <rect x="630" y="418" width="562" height="220" rx="11" fill="#F8F5EF" stroke="#DDD6CA" stroke-width="1.2"/>
+  <text class="card-h" x="647" y="443">减法工程实操闭环：先锁不变量，再逐层剥离，净窗验真</text>
+
+  <!-- Step 1 (x=647..767, w=120, y=456..576, h=120) -->
+  <rect x="647" y="456" width="120" height="120" rx="8" fill="#FFFFFF" stroke="#C5BEB1" stroke-width="1.3"/>
+  <rect x="655" y="464" width="104" height="22" rx="5" fill="#2E6A56"/>
+  <text class="tag" x="707" y="479" text-anchor="middle" style="fill:#FFFFFF">01 立卡锁契约</text>
+  <text class="step-b" x="707" y="508" text-anchor="middle">基线与黄金输出</text>
+  <text class="step-b" x="707" y="531" text-anchor="middle">同构卡锁副作用</text>
+  <text class="step-b" x="707" y="554" text-anchor="middle">单杠杆小步提交</text>
+
+  <path d="M 769,516 H 780" fill="none" stroke="#2E6A56" stroke-width="2" marker-end="url(#arr-sage)"/>
+
+  <!-- Step 2 (x=783..903, w=120, y=456..576, h=120) -->
+  <rect x="783" y="456" width="120" height="120" rx="8" fill="#FFFFFF" stroke="#C5BEB1" stroke-width="1.3"/>
+  <rect x="791" y="464" width="104" height="22" rx="5" fill="#3B556E"/>
+  <text class="tag" x="843" y="479" text-anchor="middle" style="fill:#FFFFFF">02 探针后剥旧</text>
+  <text class="step-b" x="843" y="508" text-anchor="middle">原型只收割共性</text>
+  <text class="step-b" x="843" y="531" text-anchor="middle">初版草稿整批扔</text>
+  <text class="step-b" x="843" y="554" text-anchor="middle">显式先剥旧再写</text>
+
+  <path d="M 905,516 H 916" fill="none" stroke="#2E6A56" stroke-width="2" marker-end="url(#arr-sage)"/>
+
+  <!-- Step 3 (x=919..1039, w=120, y=456..576, h=120) -->
+  <rect x="919" y="456" width="120" height="120" rx="8" fill="#FFFFFF" stroke="#C5BEB1" stroke-width="1.3"/>
+  <rect x="927" y="464" width="104" height="22" rx="5" fill="#9A6324"/>
+  <text class="tag" x="979" y="479" text-anchor="middle" style="fill:#FFFFFF">03 下沉进护栏</text>
+  <text class="step-b" x="979" y="508" text-anchor="middle">架构→类型→Lint</text>
+  <text class="step-b" x="979" y="531" text-anchor="middle">旧坑转属性测试</text>
+  <text class="step-b" x="979" y="554" text-anchor="middle">删冗余规则入 CI</text>
+
+  <path d="M 1041,516 H 1052" fill="none" stroke="#2E6A56" stroke-width="2" marker-end="url(#arr-sage)"/>
+
+  <!-- Step 4 (x=1055..1175, w=120, y=456..576, h=120) -->
+  <rect x="1055" y="456" width="120" height="120" rx="8" fill="#FFFFFF" stroke="#C5BEB1" stroke-width="1.3"/>
+  <rect x="1063" y="464" width="104" height="22" rx="5" fill="#1F1D1A"/>
+  <text class="tag" x="1115" y="479" text-anchor="middle" style="fill:#FFFFFF">04 净窗验真凭</text>
+  <text class="step-b" x="1115" y="508" text-anchor="middle">新会话审 Diff</text>
+  <text class="step-b" x="1115" y="531" text-anchor="middle">核验真实命令回执</text>
+  <text class="step-b" x="1115" y="554" text-anchor="middle">盯复用与 Owner</text>
+
+  <!-- Bottom Thesis Strip -->
+  <rect x="647" y="590" width="528" height="34" rx="7" fill="#EAF3EF" stroke="#B7D6C8" stroke-width="1.2"/>
+  <text class="tag" x="911" y="612" text-anchor="middle" style="fill:#1B4739">核心命题：简化本身就是控制系统，而不是交付之后的事后大扫除</text>
+</svg>

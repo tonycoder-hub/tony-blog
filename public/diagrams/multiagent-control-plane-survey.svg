@@ -1,0 +1,236 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">2026 多 Agent 控制面：三大流派权衡与五层收敛架构</title>
+  <desc id="desc">左侧对比 2026 年多 Agent 工程实践的三大流派（极简循环与确定性外框、编排工厂与工作账本、环境事件控制面与决策收件箱）的机制与真实代价，并标出共同瓶颈人类注意力；右侧呈现跨流派正在收敛的五层控制面架构（可重启小上下文、拆分 Harness 与确定性验证、跨任务工作账本与限速、策略化放权、决策收件箱）及右侧纠偏即补丁的记忆自愈闭环。</desc>
+
+  <defs>
+    <pattern id="paper-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#C9C0B1" fill-opacity="0.42"/>
+    </pattern>
+
+    <filter id="panel-shadow" x="-2%" y="-2%" width="104%" height="106%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3.5" flood-color="#1F1D1A" flood-opacity="0.06"/>
+    </filter>
+    <filter id="card-shadow" x="-2%" y="-3%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#1F1D1A" flood-opacity="0.05"/>
+    </filter>
+
+    <marker id="arr-ink" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1.5 1.5L8.5 5L1.5 8.5" fill="none" stroke="#1F1D1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-sage" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1.5 1.2L7.8 4.5L1.5 7.8" fill="none" stroke="#3A6B5C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-terra" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1.5 1.2L7.8 4.5L1.5 7.8" fill="none" stroke="#B85A3A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-stone" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1.5 1.2L7.8 4.5L1.5 7.8" fill="none" stroke="#7A7265" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+
+    <style>
+      text { font-family: "PingFang SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, "Noto Sans SC", "Inter", sans-serif; fill: #1F1D1A; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .h1 { font-size: 22px; font-weight: 800; fill: #1F1D1A; letter-spacing: -0.3px; }
+      .sub { font-size: 13.5px; font-weight: 500; fill: #5E574D; }
+      .stamp { font-size: 11px; font-weight: 700; fill: #8C8375; letter-spacing: 0.8px; }
+      .sec-pill { font-size: 13px; font-weight: 700; fill: #FAF7F2; }
+      .card-h { font-size: 14.2px; font-weight: 800; fill: #1F1D1A; }
+      .layer-h { font-size: 14px; font-weight: 800; fill: #1F1D1A; }
+      .body { font-size: 12.6px; font-weight: 500; fill: #2E2A25; }
+      .muted { font-size: 12px; font-weight: 500; fill: #5E574D; }
+      .pill-t { font-size: 11.6px; font-weight: 700; }
+      .micro { font-size: 11.5px; font-weight: 600; }
+      .layer-num { font-size: 12px; font-weight: 800; fill: #FFFFFF; }
+    </style>
+  </defs>
+
+  <!-- Warm Archival Paper Canvas -->
+  <rect width="1280" height="760" rx="16" fill="#FAF7F2"/>
+  <rect width="1280" height="760" rx="16" fill="url(#paper-dots)"/>
+  <rect x="0.75" y="0.75" width="1278.5" height="758.5" rx="16" fill="none" stroke="#DDD5C7" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text class="h1" x="32" y="42">2026 多 Agent 控制面：三大流派权衡与五层收敛架构</text>
+  <text class="sub" x="32" y="67">模型单次续航拉长而人类带宽恒定，行业共识正从「怎么跑更多 Agent」转向「以控制面保护人类注意力」</text>
+  <rect x="1068" y="22" width="182" height="24" rx="12" fill="#F1EBE0" stroke="#DDD5C7" stroke-width="1"/>
+  <text class="stamp mono" x="1159" y="38" text-anchor="middle">2026.12 · SURVEY MAP</text>
+
+  <!-- ==================== LEFT PANEL: THREE SCHOOLS (x=28..598, y=86..736) ==================== -->
+  <g filter="url(#panel-shadow)">
+    <rect x="28" y="86" width="570" height="650" rx="14" fill="#FFFFFF" stroke="#DDD5C7" stroke-width="1.4"/>
+  </g>
+  <rect x="44" y="100" width="262" height="28" rx="14" fill="#1F1D1A"/>
+  <text class="sec-pill" x="175" y="119" text-anchor="middle">一、2026 三大实践流派与真实代价</text>
+  <text class="muted" x="318" y="119">路线各异，但都在正面撞向同一道墙</text>
+
+  <!-- School A: Minimal Loop (y=140..292, h=152) -->
+  <g filter="url(#card-shadow)">
+    <rect x="44" y="140" width="538" height="152" rx="10" fill="#FBFBF9" stroke="#C7D2DC" stroke-width="1.4"/>
+    <rect x="44" y="140" width="6" height="152" rx="3" fill="#3D5A73"/>
+  </g>
+  <text class="card-h" x="62" y="164" style="fill:#253B4E">流派 A · 极简循环与确定性外框</text>
+  <rect x="456" y="148" width="114" height="22" rx="11" fill="#E8EFF5" stroke="#B6C7D6" stroke-width="1"/>
+  <text class="pill-t mono" x="513" y="163" text-anchor="middle" style="fill:#2B455C">Minimal Loop</text>
+  <text class="body" x="62" y="189"><tspan font-weight="700" fill="#3D5A73">代表：</tspan>Huntley Ralph · Boris Worktrees · Ronacher Pi · Dex 确定性外框</text>
+  <text class="body" x="62" y="211"><tspan font-weight="700" fill="#3D5A73">机制：</tspan>单任务新鲜上下文 + Git / 计划文档外置记忆 + 确定性外层编排</text>
+  <!-- Gain / Cost split -->
+  <rect x="62" y="224" width="248" height="56" rx="7" fill="#EDF4F0" stroke="#C3DCD0" stroke-width="1"/>
+  <text class="micro" x="72" y="244" style="fill:#285245">得：失败轨迹清晰，锁在 Smart Zone</text>
+  <text class="muted" x="72" y="266" style="fill:#376456">改 Prompt/计划即调优，便于人工抽检</text>
+  <rect x="320" y="224" width="250" height="56" rx="7" fill="#FBF0EC" stroke="#E6C2B5" stroke-width="1"/>
+  <text class="micro" x="330" y="244" style="fill:#8C3E24">失：缺合并队列、分工与全局限速</text>
+  <text class="muted" x="330" y="266" style="fill:#9E4D31">多路同仓易互撞，仍依赖人决定下一步</text>
+
+  <!-- School B: Orchestrated Factory / Ledger (y=306..458, h=152) -->
+  <g filter="url(#card-shadow)">
+    <rect x="44" y="306" width="538" height="152" rx="10" fill="#FBFBF9" stroke="#DFC0B3" stroke-width="1.4"/>
+    <rect x="44" y="306" width="6" height="152" rx="3" fill="#B85A3A"/>
+  </g>
+  <text class="card-h" x="62" y="330" style="fill:#7F3820">流派 B · 编排工厂与工作账本</text>
+  <rect x="456" y="314" width="114" height="22" rx="11" fill="#F7EAE4" stroke="#E2B9A8" stroke-width="1"/>
+  <text class="pill-t mono" x="513" y="329" text-anchor="middle" style="fill:#8C3E24">Work Ledger</text>
+  <text class="body" x="62" y="355"><tspan font-weight="700" fill="#B85A3A">代表：</tspan>Yegge Gas Town / Beads · OpenAI Symphony · Stripe Minions</text>
+  <text class="body" x="62" y="377"><tspan font-weight="700" fill="#B85A3A">机制：</tspan>版本化账本原子领活 + 单一总管/看板路由 + 隔离沙盒蓝图</text>
+  <rect x="62" y="390" width="248" height="56" rx="7" fill="#EDF4F0" stroke="#C3DCD0" stroke-width="1"/>
+  <text class="micro" x="72" y="410" style="fill:#285245">得：持久化记忆、原子领活与交接</text>
+  <text class="muted" x="72" y="432" style="fill:#376456">消除多终端切换，人只面对总管或看板</text>
+  <rect x="320" y="390" width="250" height="56" rx="7" fill="#FBF0EC" stroke="#E6C2B5" stroke-width="1"/>
+  <text class="micro" x="330" y="410" style="fill:#8C3E24">失：维护成本重于重写（5 座烧毁）</text>
+  <text class="muted" x="330" y="432" style="fill:#9E4D31">高产迅速淹没评审、玩家与运营下游</text>
+
+  <!-- School C: Ambient Event Control Plane (y=472..624, h=152) -->
+  <g filter="url(#card-shadow)">
+    <rect x="44" y="472" width="538" height="152" rx="10" fill="#FBFBF9" stroke="#B9D3C7" stroke-width="1.4"/>
+    <rect x="44" y="472" width="6" height="152" rx="3" fill="#3A6B5C"/>
+  </g>
+  <text class="card-h" x="62" y="496" style="fill:#244B3F">流派 C · 环境事件控制面与决策收件箱</text>
+  <rect x="456" y="480" width="114" height="22" rx="11" fill="#E9F3EE" stroke="#B4D2C4" stroke-width="1"/>
+  <text class="pill-t mono" x="513" y="495" text-anchor="middle" style="fill:#285245">Ambient Plane</text>
+  <text class="body" x="62" y="521"><tspan font-weight="700" fill="#3A6B5C">代表：</tspan>Boris Auto Mode / Ship · Chase Ambient · Ramp Inspect · Dane 收件箱</text>
+  <text class="body" x="62" y="543"><tspan font-weight="700" fill="#3A6B5C">机制：</tspan>事件触发后台执行 + 分类器/策略自动审批 + 仅决策卡片上浮</text>
+  <rect x="62" y="556" width="248" height="56" rx="7" fill="#EDF4F0" stroke="#C3DCD0" stroke-width="1"/>
+  <text class="micro" x="72" y="576" style="fill:#285245">得：可承载 5–20 并发且不轰炸人</text>
+  <text class="muted" x="72" y="598" style="fill:#376456">把人从逐条点击审批撤到策略与决策层</text>
+  <rect x="320" y="556" width="250" height="56" rx="7" fill="#FBF0EC" stroke="#E6C2B5" stroke-width="1"/>
+  <text class="micro" x="330" y="576" style="fill:#8C3E24">失：审批压力后移至评审与责任门</text>
+  <text class="muted" x="330" y="598" style="fill:#9E4D31">须警惕橡皮图章与模型训练分布耦合</text>
+
+  <!-- Common Attention Bottleneck Strip (y=638..722, h=84) -->
+  <rect x="44" y="638" width="538" height="84" rx="10" fill="#F7EFE7" stroke="#CFA089" stroke-width="1.5"/>
+  <rect x="44" y="638" width="6" height="84" rx="3" fill="#9E4224"/>
+  <text class="card-h" x="62" y="662" style="fill:#7F331A">共同硬天花板：算力可横向扩容，人类注意力带宽恒定</text>
+  <text class="body" x="62" y="686" style="fill:#572A1B">• 续航拉长（Pi 报告 P90 <tspan class="mono" font-weight="700">2.5m→14m+</tspan>），人类日均有效指令停在 <tspan class="mono" font-weight="700">120–190</tspan></text>
+  <text class="body" x="62" y="708" style="fill:#572A1B">• 工厂提速后，未闭环工作全涌入三堆队列：<tspan font-weight="700">手敲运维 · 品味裁决 · 不可逆责任门</tspan></text>
+
+  <!-- ==================== CONVERGENCE CONNECTOR BRIDGE (x=598..640) ==================== -->
+  <path d="M 598,216 H 616 V 548 H 598" fill="none" stroke="#8C8375" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="598" y1="382" x2="636" y2="382" stroke="#1F1D1A" stroke-width="2.2" marker-end="url(#arr-ink)"/>
+
+  <!-- ==================== RIGHT PANEL: 5-LAYER CONVERGENT STACK (x=640..1252, y=86..736) ==================== -->
+  <g filter="url(#panel-shadow)">
+    <rect x="640" y="86" width="612" height="650" rx="14" fill="#FFFFFF" stroke="#DDD5C7" stroke-width="1.4"/>
+  </g>
+  <rect x="656" y="100" width="292" height="28" rx="14" fill="#3A6B5C"/>
+  <text class="sec-pill" x="802" y="119" text-anchor="middle">二、跨流派正在收敛的五层控制面栈</text>
+  <text class="muted" x="960" y="119">不选单一流派，而是分层组合</text>
+
+  <!-- Top Capstone: Human Attention Boundary (x=656..1142, y=140..192, h=52) -->
+  <g filter="url(#card-shadow)">
+    <rect x="656" y="140" width="486" height="52" rx="10" fill="#1F1D1A"/>
+  </g>
+  <text class="card-h" x="899" y="162" text-anchor="middle" style="fill:#FAF7F2">人类注意力顶层边界（只守不可外包的最终判断）</text>
+  <text class="muted" x="899" y="182" text-anchor="middle" style="fill:#D6CFC2">品味裁决 · 凭证边界 · P0 不可逆责任拍板 · 下游吞吐节奏控制</text>
+
+  <!-- Flow arrow between Human and L5 -->
+  <line x1="899" y1="192" x2="899" y2="207" stroke="#3A6B5C" stroke-width="2" marker-end="url(#arr-sage)"/>
+
+  <!-- Layer 5: Decision Inbox (y=210..298, h=88) -->
+  <g filter="url(#card-shadow)">
+    <rect x="656" y="210" width="486" height="88" rx="9" fill="#EEF5F1" stroke="#85B09E" stroke-width="1.5"/>
+  </g>
+  <rect x="668" y="220" width="38" height="22" rx="6" fill="#3A6B5C"/>
+  <text class="layer-num mono" x="687" y="235" text-anchor="middle">L5</text>
+  <text class="layer-h" x="716" y="236" style="fill:#1F4539">决策收件箱与单一人机界面</text>
+  <rect x="1012" y="220" width="118" height="22" rx="11" fill="#FFFFFF" stroke="#A6C8BA" stroke-width="1"/>
+  <text class="pill-t mono" x="1071" y="235" text-anchor="middle" style="fill:#2B5A4B">Decision Inbox</text>
+  <text class="body" x="670" y="263">• 全量留痕、极简上浮：完整 Transcript 留档，界面拒收刷屏流水账</text>
+  <text class="body" x="670" y="285">• 仅在需人决断时呈卡片（问题 + 上下文 + 选项 + 建议），答复回写</text>
+
+  <line x1="899" y1="298" x2="899" y2="312" stroke="#7A7265" stroke-width="1.8" marker-end="url(#arr-stone)"/>
+
+  <!-- Layer 4: Policy Delegation (y=315..403, h=88) -->
+  <g filter="url(#card-shadow)">
+    <rect x="656" y="315" width="486" height="88" rx="9" fill="#EEF3F7" stroke="#8EA8BE" stroke-width="1.5"/>
+  </g>
+  <rect x="668" y="325" width="38" height="22" rx="6" fill="#3D5A73"/>
+  <text class="layer-num mono" x="687" y="340" text-anchor="middle">L4</text>
+  <text class="layer-h" x="716" y="341" style="fill:#233B50">策略化放权与异常门禁</text>
+  <rect x="1012" y="325" width="118" height="22" rx="11" fill="#FFFFFF" stroke="#B0C4D4" stroke-width="1"/>
+  <text class="pill-t mono" x="1071" y="340" text-anchor="middle" style="fill:#2E4B63">Policy Gate</text>
+  <text class="body" x="670" y="368">• 分类器 / 无外网隔离沙盒 / 团队策略文件吃掉常规工具审批点击</text>
+  <text class="body" x="670" y="390">• 确定可逆的 P1 事务自动闭环，仅不可逆或低置信度红线升级叫人</text>
+
+  <line x1="899" y1="403" x2="899" y2="417" stroke="#7A7265" stroke-width="1.8" marker-end="url(#arr-stone)"/>
+
+  <!-- Layer 3: Work Ledger & Pacing (y=420..508, h=88) -->
+  <g filter="url(#card-shadow)">
+    <rect x="656" y="420" width="486" height="88" rx="9" fill="#FAF0EB" stroke="#CFA08D" stroke-width="1.5"/>
+  </g>
+  <rect x="668" y="430" width="38" height="22" rx="6" fill="#B85A3A"/>
+  <text class="layer-num mono" x="687" y="445" text-anchor="middle">L3</text>
+  <text class="layer-h" x="716" y="446" style="fill:#7A351D">跨任务工作账本与节奏控制</text>
+  <rect x="1012" y="430" width="118" height="22" rx="11" fill="#FFFFFF" stroke="#DFB7A7" stroke-width="1"/>
+  <text class="pill-t mono" x="1071" y="445" text-anchor="middle" style="fill:#8C3E24">Ledger &amp; Pace</text>
+  <text class="body" x="670" y="473">• Beads / 看板 / 事件总线承接原子领活、多会话归拢与「阻塞待人」</text>
+  <text class="body" x="670" y="495">• 按评审与业务下游的吸收速度反向限流，避免产出溢出拖垮质量</text>
+
+  <line x1="899" y1="508" x2="899" y2="522" stroke="#7A7265" stroke-width="1.8" marker-end="url(#arr-stone)"/>
+
+  <!-- Layer 2: Split Harness & Deterministic Verification (y=525..613, h=88) -->
+  <g filter="url(#card-shadow)">
+    <rect x="656" y="525" width="486" height="88" rx="9" fill="#F2F4F7" stroke="#9AA8B8" stroke-width="1.5"/>
+  </g>
+  <rect x="668" y="535" width="38" height="22" rx="6" fill="#4B5D70"/>
+  <text class="layer-num mono" x="687" y="550" text-anchor="middle">L2</text>
+  <text class="layer-h" x="716" y="551" style="fill:#2B3846">拆分 Harness 与确定性验证外框</text>
+  <rect x="1012" y="535" width="118" height="22" rx="11" fill="#FFFFFF" stroke="#BAC5D1" stroke-width="1"/>
+  <text class="pill-t mono" x="1071" y="550" text-anchor="middle" style="fill:#3C4D5E">Split Harness</text>
+  <text class="body" x="670" y="578">• 顺应实验室训练分布的底座协议；自持编排、Hooks、路由与反压</text>
+  <text class="body" x="670" y="600">• 以单测 / 带修复指引的 Linter / 可视化证据作停机条件，不信口头完成</text>
+
+  <line x1="899" y1="613" x2="899" y2="627" stroke="#7A7265" stroke-width="1.8" marker-end="url(#arr-stone)"/>
+
+  <!-- Layer 1: Restartable Small Context (y=630..718, h=88) -->
+  <g filter="url(#card-shadow)">
+    <rect x="656" y="630" width="486" height="88" rx="9" fill="#F6F2EA" stroke="#C4B9A6" stroke-width="1.5"/>
+  </g>
+  <rect x="668" y="640" width="38" height="22" rx="6" fill="#6F6556"/>
+  <text class="layer-num mono" x="687" y="655" text-anchor="middle">L1</text>
+  <text class="layer-h" x="716" y="656" style="fill:#3F382E">可重启小上下文执行单元</text>
+  <rect x="1012" y="640" width="118" height="22" rx="11" fill="#FFFFFF" stroke="#D1C7B6" stroke-width="1"/>
+  <text class="pill-t mono" x="1071" y="655" text-anchor="middle" style="fill:#595043">Smart Zone</text>
+  <text class="body" x="670" y="683">• 一任务一新鲜上下文（锚定 Smart Zone），主动压缩防静默退化</text>
+  <text class="body" x="670" y="705">• 进度与记忆外置至 Git、计划与日志文件，随时可清空或跨机续跑</text>
+
+  <!-- ==================== RIGHT-RAIL FEEDBACK LOOP: CORRECTION AS PATCH (x=1142..1242) ==================== -->
+  <!-- Spine path exiting L5 & L4, flowing down and entering L2 & L1 -->
+  <path d="M 1142,254 H 1164 V 674 H 1146" fill="none" stroke="#B85A3A" stroke-width="2.0" stroke-dasharray="5 3" marker-end="url(#arr-terra)"/>
+  <line x1="1142" y1="359" x2="1164" y2="359" stroke="#B85A3A" stroke-width="2.0" stroke-dasharray="5 3"/>
+  <line x1="1164" y1="569" x2="1146" y2="569" stroke="#B85A3A" stroke-width="2.0" stroke-dasharray="5 3" marker-end="url(#arr-terra)"/>
+
+  <!-- Editorial Vertical Callout Card for the Feedback Rail (x=1174..1240, y=354..574) -->
+  <g filter="url(#card-shadow)">
+    <rect x="1174" y="354" width="66" height="220" rx="9" fill="#FAF0EB" stroke="#CFA08D" stroke-width="1.4"/>
+  </g>
+  <rect x="1181" y="362" width="52" height="40" rx="6" fill="#B85A3A"/>
+  <text class="pill-t" x="1207" y="379" text-anchor="middle" style="fill:#FFFFFF">纠偏即</text>
+  <text class="pill-t" x="1207" y="396" text-anchor="middle" style="fill:#FFFFFF">补丁</text>
+  <text class="micro" x="1207" y="426" text-anchor="middle" style="fill:#7A351D">规则文件</text>
+  <text class="micro" x="1207" y="447" text-anchor="middle" style="fill:#7A351D">专用工具</text>
+  <text class="micro" x="1207" y="468" text-anchor="middle" style="fill:#7A351D">Linter</text>
+  <text class="micro" x="1207" y="486" text-anchor="middle" style="fill:#7A351D">修复指引</text>
+  <line x1="1186" y1="500" x2="1228" y2="500" stroke="#DFB7A7" stroke-width="1.2"/>
+  <text class="muted" x="1207" y="520" text-anchor="middle" style="fill:#8C3E24">错一次</text>
+  <text class="muted" x="1207" y="540" text-anchor="middle" style="fill:#8C3E24">改机制</text>
+  <text class="muted" x="1207" y="560" text-anchor="middle" style="fill:#8C3E24">不再打扰</text>
+</svg>

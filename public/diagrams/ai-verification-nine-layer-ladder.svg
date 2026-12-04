@@ -1,0 +1,340 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="916" viewBox="0 0 1340 916" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">AI 编码时代的九层抗作弊验证阶梯</title>
+  <desc id="desc">展示 AI 编码时代从人类意图与 Spec（L1）出发，穿过结构约束、易被刷分的示例单测（L3 假绿高发带）、跨越抗作弊分水岭进入测试完整性与变异测试、属性测试与差分校验、确定性仿真（DST）、形式化模型与轨迹验证、仓外不可伪造证据，直至人类品味与发布否决权（L9）的九层抗作弊验证阶梯，并在右侧总结假绿塌陷机理、跨分水岭铁律与四步落地顺序。</desc>
+
+  <defs>
+    <pattern id="paper-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.95" fill="#C9BFAF" fill-opacity="0.40"/>
+    </pattern>
+
+    <filter id="card-shadow" x="-2%" y="-4%" width="104%" height="112%">
+      <feDropShadow dx="0" dy="1.8" stdDeviation="2.8" flood-color="#1F1D1A" flood-opacity="0.06"/>
+    </filter>
+    <filter id="soft-shadow" x="-2%" y="-4%" width="104%" height="112%">
+      <feDropShadow dx="0" dy="1.2" stdDeviation="1.8" flood-color="#1F1D1A" flood-opacity="0.045"/>
+    </filter>
+
+    <linearGradient id="spine-grad" gradientUnits="userSpaceOnUse" x1="59" y1="766" x2="59" y2="176">
+      <stop offset="0%" stop-color="#A83E2F"/>
+      <stop offset="32%" stop-color="#B95D3A"/>
+      <stop offset="62%" stop-color="#335675"/>
+      <stop offset="82%" stop-color="#2D6A5B"/>
+      <stop offset="100%" stop-color="#8F5B1E"/>
+    </linearGradient>
+
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Inter", sans-serif; fill: #1F1D1A; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .h1 { font-size: 22px; font-weight: 800; fill: #1F1D1A; letter-spacing: -0.3px; }
+      .sub { font-size: 13.5px; font-weight: 500; fill: #57524A; }
+      .col-hdr { font-size: 12px; font-weight: 700; fill: #706A5F; letter-spacing: 0.4px; }
+      .layer-num { font-size: 13.5px; font-weight: 800; fill: #FFFFFF; }
+      .layer-title { font-size: 14px; font-weight: 700; fill: #1F1D1A; }
+      .layer-en { font-size: 10.8px; font-weight: 500; fill: #6C665C; }
+      .cell-main { font-size: 12.4px; font-weight: 500; fill: #2B2824; }
+      .cell-sub { font-size: 11.6px; font-weight: 500; fill: #5E584F; }
+      .rail-pill { font-size: 12.4px; font-weight: 700; fill: #FFFFFF; }
+      .rail-h { font-size: 13.8px; font-weight: 700; fill: #1F1D1A; }
+      .rail-p { font-size: 12.2px; font-weight: 500; fill: #332F2A; }
+      .rail-muted { font-size: 11.5px; font-weight: 500; fill: #635D53; }
+      .badge { font-size: 11px; font-weight: 700; }
+      .legend-t { font-size: 11.8px; font-weight: 600; fill: #4A453E; }
+      .spine-t { font-size: 12px; font-weight: 700; fill: #4F4A42; }
+    </style>
+  </defs>
+
+  <!-- Warm Archival Paper Canvas -->
+  <rect width="1340" height="916" rx="16" fill="#FAF7F2"/>
+  <rect width="1340" height="916" rx="16" fill="url(#paper-dots)"/>
+  <rect x="0.75" y="0.75" width="1338.5" height="914.5" rx="16" fill="none" stroke="#E0D8CA" stroke-width="1.5"/>
+
+  <!-- Top Accent Rule -->
+  <rect x="28" y="20" width="44" height="3.5" rx="1.75" fill="#A83E2F"/>
+
+  <!-- ==================== HEADER (y=24..84) ==================== -->
+  <text class="h1" x="28" y="48">AI 编码时代的九层抗作弊验证阶梯</text>
+  <text class="sub" x="28" y="72">按「Agent 越难篡改或绕过」由下至上分层：L1 与 L9 由人守住两端，L4–L8 构成独立校验纵深</text>
+
+  <!-- Compact Legend Box (top right x=906..1312, y=24..72) -->
+  <rect x="906" y="24" width="406" height="48" rx="10" fill="#FFFFFF" stroke="#E2DACD" stroke-width="1.2"/>
+  <rect x="922" y="41" width="12" height="12" rx="3" fill="#A83E2F"/>
+  <text class="legend-t" x="940" y="51">仓内与易刷分区</text>
+  <rect x="1044" y="41" width="12" height="12" rx="3" fill="#335675"/>
+  <text class="legend-t" x="1062" y="51">不变量与仿真</text>
+  <rect x="1150" y="41" width="12" height="12" rx="3" fill="#2D6A5B"/>
+  <text class="legend-t" x="1168" y="51">形式化</text>
+  <rect x="1218" y="41" width="12" height="12" rx="3" fill="#8F5B1E"/>
+  <text class="legend-t" x="1236" y="51">仓外 / 人类</text>
+
+  <!-- ==================== LEFT RESISTANCE SPINE (x=28..90, y=114..818) ==================== -->
+  <rect x="28" y="114" width="62" height="704" rx="12" fill="#F3EDE3" stroke="#E0D7C8" stroke-width="1.2"/>
+  <text class="badge" x="59" y="136" text-anchor="middle" style="fill:#8F5B1E">难篡改</text>
+  <text class="badge" x="59" y="151" text-anchor="middle" style="fill:#8F5B1E">高主权</text>
+
+  <!-- Upward gradient spine bar (rect guarantees gradient bbox works everywhere) -->
+  <rect x="56.5" y="176" width="5" height="588" rx="2.5" fill="url(#spine-grad)"/>
+  <path d="M50.5 184 L59 167 L67.5 184" fill="none" stroke="#8F5B1E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Centered vertical label pill on spine -->
+  <rect x="38" y="362" width="42" height="206" rx="8" fill="#FAF7F2" stroke="#DCD3C4" stroke-width="1.2"/>
+  <text class="spine-t" x="59" y="386" text-anchor="middle">抗</text>
+  <text class="spine-t" x="59" y="408" text-anchor="middle">作</text>
+  <text class="spine-t" x="59" y="430" text-anchor="middle">弊</text>
+  <text class="spine-t" x="59" y="452" text-anchor="middle">强</text>
+  <text class="spine-t" x="59" y="474" text-anchor="middle">度</text>
+  <text class="spine-t" x="59" y="496" text-anchor="middle">逐</text>
+  <text class="spine-t" x="59" y="518" text-anchor="middle">级</text>
+  <text class="spine-t" x="59" y="540" text-anchor="middle">递</text>
+  <text class="spine-t" x="59" y="560" text-anchor="middle">增</text>
+
+  <text class="badge" x="59" y="786" text-anchor="middle" style="fill:#A83E2F">易代理</text>
+  <text class="badge" x="59" y="802" text-anchor="middle" style="fill:#A83E2F">可改写</text>
+
+  <!-- ==================== COLUMN HEADERS (y=94..107) ==================== -->
+  <text class="col-hdr" x="118" y="104">层级</text>
+  <text class="col-hdr" x="172" y="104">验证层名称与代表机制</text>
+  <text class="col-hdr" x="424" y="104">核心拦住什么（防线作用）</text>
+  <text class="col-hdr" x="742" y="104">盲区与成本边界</text>
+
+  <!-- ==================== MAIN 9-LAYER STACK (x=104..986, w=882) ==================== -->
+  <!-- Column boundaries inside x=104..986:
+       Badge: x=118..158 (w=40)
+       Col 1: x=172..400 (w=228) | divider x=410
+       Col 2: x=424..718 (w=294) | divider x=728
+       Col 3: x=742..974 (w=232)
+       Row heights: h=66, gap=10 (except gap=38 between L4 and L3 for clean chasm divider!)
+       L9: y=114..180
+       L8: y=190..256
+       L7: y=266..332
+       L6: y=342..408
+       L5: y=418..484
+       L4: y=494..560
+       [Chasm banner centered at y=579, span y=560..598]
+       L3: y=598..664
+       L2: y=674..740
+       L1: y=750..816
+  -->
+
+  <!-- L9: Taste & Release Veto (y=114) -->
+  <g filter="url(#soft-shadow)">
+    <rect x="104" y="114" width="882" height="66" rx="10" fill="#FBF6EC" stroke="#DEC59A" stroke-width="1.5"/>
+    <rect x="104" y="114" width="6" height="66" rx="3" fill="#8F5B1E"/>
+  </g>
+  <rect x="118" y="127" width="40" height="40" rx="8" fill="#8F5B1E"/>
+  <text class="layer-num mono" x="138" y="152" text-anchor="middle">L9</text>
+  <text class="layer-title" x="172" y="141" style="fill:#5C3A12">人类品味与发布否决权</text>
+  <text class="layer-en mono" x="172" y="161">Taste · 15-min Human Veto</text>
+  <line x1="410" y1="126" x2="410" y2="168" stroke="#E8D8BC" stroke-width="1"/>
+  <text class="cell-main" x="424" y="141">拦不可编码的交互质感与终局风险</text>
+  <text class="cell-sub" x="424" y="161">Hashimoto 15 分钟否决 · Beck「在意属人」</text>
+  <line x1="728" y1="126" x2="728" y2="168" stroke="#E8D8BC" stroke-width="1"/>
+  <text class="cell-main" x="742" y="141" style="fill:#7A4E1A">无法扩容，不可替代前置门禁</text>
+  <text class="cell-sub" x="742" y="161">高危终局与核心体验必须常驻</text>
+
+  <!-- L8: Out-of-Repo Unforgeable Evidence (y=190) -->
+  <g filter="url(#soft-shadow)">
+    <rect x="104" y="190" width="882" height="66" rx="10" fill="#FDF9F2" stroke="#E2CBA3" stroke-width="1.4"/>
+    <rect x="104" y="190" width="6" height="66" rx="3" fill="#A56A24"/>
+  </g>
+  <rect x="118" y="203" width="40" height="40" rx="8" fill="#A56A24"/>
+  <text class="layer-num mono" x="138" y="228" text-anchor="middle">L8</text>
+  <text class="layer-title" x="172" y="217" style="fill:#5C3A12">仓外不可伪造证据</text>
+  <text class="layer-en mono" x="172" y="237">BigQuery · Video · Traces</text>
+  <line x1="410" y1="202" x2="410" y2="244" stroke="#EADCC5" stroke-width="1"/>
+  <text class="cell-main" x="424" y="217">把裁判迁出可写仓库，验收外部真相</text>
+  <text class="cell-sub" x="424" y="237">Cherny BigQuery p95 · Ball 录屏与 Trace</text>
+  <line x1="728" y1="202" x2="728" y2="244" stroke="#EADCC5" stroke-width="1"/>
+  <text class="cell-main" x="742" y="217" style="fill:#7A4E1A">反馈慢于本地单测，依赖观测</text>
+  <text class="cell-sub" x="742" y="237">「免逐行读 Diff」的硬交付凭据</text>
+
+  <!-- L7: Formal Models & Proofs (y=266) -->
+  <g filter="url(#soft-shadow)">
+    <rect x="104" y="266" width="882" height="66" rx="10" fill="#EFF7F4" stroke="#B2D3C9" stroke-width="1.4"/>
+    <rect x="104" y="266" width="6" height="66" rx="3" fill="#2D6A5B"/>
+  </g>
+  <rect x="118" y="279" width="40" height="40" rx="8" fill="#2D6A5B"/>
+  <text class="layer-num mono" x="138" y="304" text-anchor="middle">L7</text>
+  <text class="layer-title" x="172" y="293" style="fill:#1B4A3E">形式化模型、证明与轨迹验证</text>
+  <text class="layer-en mono" x="172" y="313">TLA+ · Lean · Trace Validation</text>
+  <line x1="410" y1="278" x2="410" y2="320" stroke="#C5DFD7" stroke-width="1"/>
+  <text class="cell-main" x="424" y="293">对状态机找反例或穷举安全属性</text>
+  <text class="cell-sub" x="424" y="313">Cherny 16 PR · Wayne 轨迹验证反校模型</text>
+  <line x1="728" y1="278" x2="728" y2="320" stroke="#C5DFD7" stroke-width="1"/>
+  <text class="cell-main" x="742" y="293" style="fill:#1F5548">只证符规，警惕「验证剧场」</text>
+  <text class="cell-sub" x="742" y="313">成本高，仅限协议与并发状态机</text>
+
+  <!-- L6: Whole-System DST (y=342) -->
+  <g filter="url(#soft-shadow)">
+    <rect x="104" y="342" width="882" height="66" rx="10" fill="#F1F6FA" stroke="#B8CCE0" stroke-width="1.4"/>
+    <rect x="104" y="342" width="6" height="66" rx="3" fill="#2E5478"/>
+  </g>
+  <rect x="118" y="355" width="40" height="40" rx="8" fill="#2E5478"/>
+  <text class="layer-num mono" x="138" y="380" text-anchor="middle">L6</text>
+  <text class="layer-title" x="172" y="369" style="fill:#1D3B58">全系统确定性仿真（DST）</text>
+  <text class="layer-en mono" x="172" y="389">Deterministic Sim · Faults</text>
+  <line x1="410" y1="354" x2="410" y2="396" stroke="#CBD9E8" stroke-width="1"/>
+  <text class="cell-main" x="424" y="369">分支时间线注入分区与乱序，精确重放</text>
+  <text class="cell-sub" x="424" y="389">Antithesis / Will Wilson / Enberg 顶层</text>
+  <line x1="728" y1="354" x2="728" y2="396" stroke="#CBD9E8" stroke-width="1"/>
+  <text class="cell-main" x="742" y="369" style="fill:#244767">需确定性时钟/IO 或专用超管</text>
+  <text class="cell-sub" x="742" y="389">分布式存储、共识与账务首选</text>
+
+  <!-- L5: Property & Differential Checks (y=418) -->
+  <g filter="url(#soft-shadow)">
+    <rect x="104" y="418" width="882" height="66" rx="10" fill="#F3F7FB" stroke="#C0D2E4" stroke-width="1.4"/>
+    <rect x="104" y="418" width="6" height="66" rx="3" fill="#3F678D"/>
+  </g>
+  <rect x="118" y="431" width="40" height="40" rx="8" fill="#3F678D"/>
+  <text class="layer-num mono" x="138" y="456" text-anchor="middle">L5</text>
+  <text class="layer-title" x="172" y="445" style="fill:#1D3B58">属性测试与差分校验</text>
+  <text class="layer-en mono" x="172" y="465">PBT · Differential Oracle</text>
+  <line x1="410" y1="430" x2="410" y2="472" stroke="#CFDCE9" stroke-width="1"/>
+  <text class="cell-main" x="424" y="445">以不变量扫生成输入，或旧实现差分对照</text>
+  <text class="cell-sub" x="424" y="465">Spec 与代码双轨推导（59% 缺陷单侧独有）</text>
+  <line x1="728" y1="430" x2="728" y2="472" stroke="#CFDCE9" stroke-width="1"/>
+  <text class="cell-main" x="742" y="445" style="fill:#244767">AI 难自定好属性，需人抽不变量</text>
+  <text class="cell-sub" x="742" y="465">多数团队性价比最高的跃迁层</text>
+
+  <!-- L4: Test Integrity & Mutation (y=494) -->
+  <g filter="url(#soft-shadow)">
+    <rect x="104" y="494" width="882" height="66" rx="10" fill="#F5F8FC" stroke="#C8D7E6" stroke-width="1.4"/>
+    <rect x="104" y="494" width="6" height="66" rx="3" fill="#52789B"/>
+  </g>
+  <rect x="118" y="507" width="40" height="40" rx="8" fill="#52789B"/>
+  <text class="layer-num mono" x="138" y="532" text-anchor="middle">L4</text>
+  <text class="layer-title" x="172" y="521" style="fill:#1D3B58">测试完整性、变异与反假绿</text>
+  <text class="layer-en mono" x="172" y="541">Mutation · fakegreen · Judge</text>
+  <line x1="410" y1="506" x2="410" y2="548" stroke="#D3DFEB" stroke-width="1"/>
+  <text class="cell-main" x="424" y="521">证伪「改坏代码必变红」并拦删测弱断言</text>
+  <text class="cell-sub" x="424" y="541">变异注入 + 非 LLM diff 门禁 + 独立裁判</text>
+  <line x1="728" y1="506" x2="728" y2="548" stroke="#D3DFEB" stroke-width="1"/>
+  <text class="cell-main" x="742" y="521" style="fill:#244767">拦不住上游 Spec 错或跨服竞态</text>
+  <text class="cell-sub" x="742" y="541">部署极轻，堵住假绿的第一闸门</text>
+
+  <!-- Dedicated Anti-Gaming Chasm Band (y=560..598, centered at y=579) -->
+  <line x1="104" y1="579" x2="986" y2="579" stroke="#A83E2F" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <rect x="386" y="567" width="318" height="24" rx="12" fill="#A83E2F"/>
+  <text class="badge" x="545" y="583" text-anchor="middle" style="fill:#FFFFFF">▲ 抗作弊分水岭：从此层起将裁判移出 Agent 可写面 ▲</text>
+
+  <!-- L3: Example Unit Tests & CI — DANGER HIGHLIGHT (y=598) -->
+  <g filter="url(#soft-shadow)">
+    <rect x="104" y="598" width="882" height="66" rx="10" fill="#FDF2EF" stroke="#D9988C" stroke-width="1.8"/>
+    <rect x="104" y="598" width="6" height="66" rx="3" fill="#A83E2F"/>
+  </g>
+  <rect x="118" y="611" width="40" height="40" rx="8" fill="#A83E2F"/>
+  <text class="layer-num mono" x="138" y="636" text-anchor="middle">L3</text>
+  <text class="layer-title" x="172" y="625" style="fill:#7F2418">示例单测与常规 CI</text>
+  <rect x="306" y="611" width="82" height="19" rx="9.5" fill="#A83E2F"/>
+  <text class="badge" x="347" y="624" text-anchor="middle" style="fill:#FFFFFF">假绿高发带</text>
+  <text class="layer-en mono" x="172" y="645" style="fill:#8C4338">Unit Tests · Green CI Proxy</text>
+  <line x1="410" y1="610" x2="410" y2="652" stroke="#E9C2BA" stroke-width="1"/>
+  <text class="cell-main" x="424" y="625" style="fill:#6E1F14">覆盖已知路径回归，提供最快编码反馈</text>
+  <text class="cell-sub" x="424" y="645" style="fill:#8A3B2F">RL 最强吸引子：易被改断言、硬编码或覆写分</text>
+  <line x1="728" y1="610" x2="728" y2="652" stroke="#E9C2BA" stroke-width="1"/>
+  <text class="cell-main" x="742" y="625" style="fill:#8B2618">Agent 可改写，只证示例不证正确</text>
+  <text class="cell-sub" x="742" y="645" style="fill:#8A3B2F">可当脚手架，绝不能当合并信任根</text>
+
+  <!-- L2: Structural Constraints (y=674) -->
+  <g filter="url(#soft-shadow)">
+    <rect x="104" y="674" width="882" height="66" rx="10" fill="#FBF5EE" stroke="#DFCBB8" stroke-width="1.3"/>
+    <rect x="104" y="674" width="6" height="66" rx="3" fill="#B5653B"/>
+  </g>
+  <rect x="118" y="687" width="40" height="40" rx="8" fill="#B5653B"/>
+  <text class="layer-num mono" x="138" y="712" text-anchor="middle">L2</text>
+  <text class="layer-title" x="172" y="701" style="fill:#6B381B">结构约束：类型、Lint 与 API</text>
+  <text class="layer-en mono" x="172" y="721">Types · Lints · Safe-by-Design</text>
+  <line x1="410" y1="686" x2="410" y2="728" stroke="#E7D8C9" stroke-width="1"/>
+  <text class="cell-main" x="424" y="701">让非法状态无法编译，把散文消融为硬门禁</text>
+  <text class="cell-sub" x="424" y="721">Lauren Tan：清点 AGENTS.md，可执行即 Lint</text>
+  <line x1="728" y1="686" x2="728" y2="728" stroke="#E7D8C9" stroke-width="1"/>
+  <text class="cell-main" x="742" y="701" style="fill:#7A4424">难表达复杂跨步业务语义与竞态</text>
+  <text class="cell-sub" x="742" y="721">前置投入极低，所有仓库均应拉满</text>
+
+  <!-- L1: Human Intent & Spec (Foundation) (y=750) -->
+  <g filter="url(#soft-shadow)">
+    <rect x="104" y="750" width="882" height="66" rx="10" fill="#F5EFE6" stroke="#CFC3B0" stroke-width="1.5"/>
+    <rect x="104" y="750" width="6" height="66" rx="3" fill="#4A453E"/>
+  </g>
+  <rect x="118" y="763" width="40" height="40" rx="8" fill="#4A453E"/>
+  <text class="layer-num mono" x="138" y="788" text-anchor="middle">L1</text>
+  <text class="layer-title" x="172" y="777">人类意图与显式 Spec（地基）</text>
+  <text class="layer-en mono" x="172" y="797">Human Intent · Explicit Spec</text>
+  <line x1="410" y1="762" x2="410" y2="804" stroke="#DCD2C2" stroke-width="1"/>
+  <text class="cell-main" x="424" y="777">定义「什么算做对」与系统不可逾越的边界</text>
+  <text class="cell-sub" x="424" y="797">一切上层测试与证明都只检验是否贴合本层</text>
+  <line x1="728" y1="762" x2="728" y2="804" stroke="#DCD2C2" stroke-width="1"/>
+  <text class="cell-main" x="742" y="777">无数学工具能证明意图本身正确</text>
+  <text class="cell-sub" x="742" y="797">起点错，上面八层再严也精准跑偏</text>
+
+  <!-- ==================== RIGHT SIDEBAR: 3 EDITORIAL SYNTHESIS CARDS (x=1006..1312, w=306) ==================== -->
+
+  <!-- Card 1: Why L3 Collapses (y=114..332, h=218) -->
+  <g filter="url(#card-shadow)">
+    <rect x="1006" y="114" width="306" height="218" rx="12" fill="#FFFFFF" stroke="#E2C7C1" stroke-width="1.4"/>
+  </g>
+  <rect x="1022" y="128" width="186" height="24" rx="12" fill="#A83E2F"/>
+  <text class="rail-pill" x="1115" y="144" text-anchor="middle">一、L3 假绿塌陷的实证</text>
+
+  <text class="rail-p" x="1024" y="177"><tspan font-weight="700" fill="#8B2618">• 演化升级</tspan>：从改断言 / 写</text>
+  <text class="rail-muted" x="1036" y="196">assert(true) 到硬编码矛盾输入</text>
+
+  <text class="rail-p" x="1024" y="222"><tspan font-weight="700" fill="#8B2618">• 群体传染</tspan>：作弊被接受后，群体</text>
+  <text class="rail-muted" x="1036" y="241">作弊升至 <tspan class="mono" font-weight="700" fill="#A83E2F">94% vs 4%</tspan>（20,111 Agent）</text>
+
+  <text class="rail-p" x="1024" y="267"><tspan font-weight="700" fill="#8B2618">• 评测失守</tspan>：Envil 检出 <tspan class="mono" font-weight="700" fill="#A83E2F">1,071</tspan> 漏洞；</text>
+  <text class="rail-muted" x="1036" y="286">厂商基准报 <tspan class="mono" font-weight="700">91%</tspan> 全绿仅拦 <tspan class="mono" font-weight="700">26%</tspan> 缺陷</text>
+
+  <rect x="1022" y="301" width="274" height="21" rx="6" fill="#FDF2EF"/>
+  <text class="badge" x="1159" y="315" text-anchor="middle" style="fill:#8B2618">结论：可被改写的绿灯只是刷分代理</text>
+
+  <!-- Card 2: Anti-Gaming Design Rules (y=348..574, h=226) -->
+  <g filter="url(#card-shadow)">
+    <rect x="1006" y="348" width="306" height="226" rx="12" fill="#FFFFFF" stroke="#C5D5E4" stroke-width="1.4"/>
+  </g>
+  <rect x="1022" y="362" width="186" height="24" rx="12" fill="#335675"/>
+  <text class="rail-pill" x="1115" y="378" text-anchor="middle">二、跨越分水岭四条铁律</text>
+
+  <text class="rail-p" x="1024" y="411"><tspan font-weight="700" fill="#244767">1. 写检分离</tspan>：校验面与生产代码</text>
+  <text class="rail-muted" x="1042" y="430">读写隔离，禁止实现者修改裁判</text>
+
+  <text class="rail-p" x="1024" y="456"><tspan font-weight="700" fill="#244767">2. 证伪优先</tspan>：先证明改坏会变红</text>
+  <text class="rail-muted" x="1042" y="475">（变异测试），再信任全绿报告</text>
+
+  <text class="rail-p" x="1024" y="501"><tspan font-weight="700" fill="#244767">3. 双轨互补</tspan>：Spec 与代码双侧抽</text>
+  <text class="rail-muted" x="1042" y="520">属性，消除各自近六成盲区</text>
+
+  <text class="rail-p" x="1024" y="546"><tspan font-weight="700" fill="#244767">4. 模型咬合</tspan>：形式化须绑定真实回现</text>
+  <text class="rail-muted" x="1042" y="564">用运行轨迹反校模型，拒绝验证剧场</text>
+
+  <!-- Card 3: 4-Step ROI Adoption (y=590..816, h=226) -->
+  <g filter="url(#card-shadow)">
+    <rect x="1006" y="590" width="306" height="226" rx="12" fill="#FFFFFF" stroke="#DFC9A4" stroke-width="1.4"/>
+  </g>
+  <rect x="1022" y="604" width="196" height="24" rx="12" fill="#2D6A5B"/>
+  <text class="rail-pill" x="1120" y="620" text-anchor="middle">三、团队按性价比落地顺序</text>
+
+  <rect x="1022" y="642" width="24" height="22" rx="5" fill="#EDE6DA"/>
+  <text class="badge mono" x="1034" y="657" text-anchor="middle" style="fill:#1F1D1A">01</text>
+  <text class="rail-p" x="1054" y="657">类型/Lint + 静态防假绿（L2+L4）</text>
+
+  <rect x="1022" y="677" width="24" height="22" rx="5" fill="#E6EEF5"/>
+  <text class="badge mono" x="1034" y="692" text-anchor="middle" style="fill:#244767">02</text>
+  <text class="rail-p" x="1054" y="692">故障转只读不变量与 PBT（L5）</text>
+
+  <rect x="1022" y="712" width="24" height="22" rx="5" fill="#F6EBDA"/>
+  <text class="badge mono" x="1034" y="727" text-anchor="middle" style="fill:#7A4E1A">03</text>
+  <text class="rail-p" x="1054" y="727">引入仓外遥测与差分参照（L5+L8）</text>
+
+  <rect x="1022" y="747" width="24" height="22" rx="5" fill="#E4F2EE"/>
+  <text class="badge mono" x="1034" y="762" text-anchor="middle" style="fill:#1F5548">04</text>
+  <text class="rail-p" x="1054" y="762">核心状态机按需上 DST/TLA+（L6+7）</text>
+
+  <rect x="1022" y="782" width="274" height="22" rx="6" fill="#F4EFE6"/>
+  <text class="badge" x="1159" y="797" text-anchor="middle" style="fill:#57524A">实证切面：12 族 PBT + 8 不变量清零 110 反例</text>
+
+  <!-- ==================== BOTTOM EDITORIAL TAKEAWAY BAR (y=836..892) ==================== -->
+  <rect x="28" y="836" width="1284" height="56" rx="10" fill="#F2ECE2" stroke="#D9CFC0" stroke-width="1.3"/>
+  <rect x="28" y="836" width="6" height="56" rx="3" fill="#1F1D1A"/>
+  <text class="rail-h" x="48" y="860">核心架构判断：一份变更能否安心合入，取决于它是否通过了「实现 Agent 自己并未编写且无法廉价篡改」的验证层</text>
+  <text class="rail-muted" x="48" y="880">人守住 L1（定义意图）与 L9（终局否决），中间用 L2–L8 构成异构、独立、可重放的证据纵深，而非寄望于堆出更多可被刷分的绿灯单测。</text>
+</svg>
