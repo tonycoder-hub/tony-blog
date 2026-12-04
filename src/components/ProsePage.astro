@@ -1,0 +1,31 @@
+---
+import { getEntry, render } from 'astro:content'
+import TOC from '@/components/Widgets/TOC.astro'
+import Layout from '@/layouts/Layout.astro'
+import { formatDateISO } from '@/utils/content'
+import { formatTitleHtml, stripTitleMarkup } from '@/utils/title'
+
+interface Props { slug: 'about' | 'now' | 'principles'; kicker: string; activeNav: string; updatedPrefix: string }
+const { slug, kicker, activeNav, updatedPrefix } = Astro.props
+const entry = await getEntry('pages', slug)
+if (!entry) throw new Error(`Missing src/content/pages/${slug}.md`)
+const { Content, headings } = await render(entry)
+const titlePlain = stripTitleMarkup(entry.data.title)
+const pageSubtitle = entry.data.subtitle || entry.data.description
+---
+
+<Layout title={titlePlain} description={entry.data.description} showProgress={true} showReadingControls={true} activeNav={activeNav}>
+  <article class="page-shell" data-pagefind-body>
+    <span hidden data-pagefind-meta="title">{titlePlain}</span>
+    <div class="prose-container">
+      <header class="page-header">
+        <div class="page-kicker">{kicker}</div>
+        <h1 class="page-title" set:html={formatTitleHtml(entry.data.title)} />
+        {pageSubtitle && <p class="page-subtitle">{pageSubtitle}</p>}
+        {entry.data.updated && <div class="page-updated">{updatedPrefix}{formatDateISO(entry.data.updated)}</div>}
+      </header>
+    </div>
+    <div class="article-body-stage"><TOC headings={headings} /><div class="editorial-prose"><Content /></div></div>
+    <slot name="footer" />
+  </article>
+</Layout>

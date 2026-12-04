@@ -1,12 +1,8 @@
 ---
 import type { MarkdownHeading } from 'astro'
 
-interface Props {
-  headings: MarkdownHeading[]
-}
-
-const { headings = [] } = Astro.props
-const tocHeadings = headings.filter(h => h.depth === 2 || h.depth === 3)
+interface Props { headings: MarkdownHeading[] }
+const tocHeadings = (Astro.props.headings ?? []).filter(h => h.depth === 2 || h.depth === 3)
 ---
 
 {tocHeadings.length > 0 && (
@@ -15,13 +11,7 @@ const tocHeadings = headings.filter(h => h.depth === 2 || h.depth === 3)
       <details>
         <summary>目录 · {tocHeadings.length} 节</summary>
         <ul>
-          {tocHeadings.map(heading => (
-            <li>
-              <a href={`#${heading.slug}`} data-depth={heading.depth}>
-                {heading.text}
-              </a>
-            </li>
-          ))}
+          {tocHeadings.map(h => <li><a href={`#${h.slug}`} data-depth={h.depth}>{h.text}</a></li>)}
         </ul>
       </details>
     </div>
@@ -29,17 +19,8 @@ const tocHeadings = headings.filter(h => h.depth === 2 || h.depth === 3)
     <aside id="toc-desktop" class="toc-desktop" aria-label="文章目录" data-pagefind-ignore>
       <p class="toc-heading">Contents</p>
       <ul class="toc-list">
-        {tocHeadings.map(heading => (
-          <li class="toc-item">
-            <a
-              href={`#${heading.slug}`}
-              class="toc-link"
-              data-toc-slug={heading.slug}
-              data-depth={heading.depth}
-            >
-              {heading.text}
-            </a>
-          </li>
+        {tocHeadings.map(h => (
+          <li class="toc-item"><a href={`#${h.slug}`} class="toc-link" data-toc-slug={h.slug} data-depth={h.depth}>{h.text}</a></li>
         ))}
       </ul>
     </aside>
@@ -47,85 +28,47 @@ const tocHeadings = headings.filter(h => h.depth === 2 || h.depth === 3)
     <script is:inline>
       (function () {
         function initToc() {
-          if (typeof window.__tonyTocCleanup === 'function') {
-            window.__tonyTocCleanup()
-            window.__tonyTocCleanup = null
-          }
-
+          window.__tonyTocCleanup?.()
+          window.__tonyTocCleanup = null
           const aside = document.getElementById('toc-desktop')
           if (!aside) return
-
           const links = [...aside.querySelectorAll('.toc-link')]
-          const slugs = links.map(a => a.getAttribute('data-toc-slug')).filter(Boolean)
-          const targets = slugs.map(id => document.getElementById(id)).filter(Boolean)
+          const targets = links.map(a => document.getElementById(a.dataset.tocSlug || '')).filter(Boolean)
           if (!targets.length) return
 
-          let currentSlug = slugs[0]
-
-          function setActive(slug) {
-            if (!slug) return
-            currentSlug = slug
-            links.forEach((link) => {
-              link.classList.toggle('is-active', link.getAttribute('data-toc-slug') === slug)
-            })
+          let current = '', ticking = false
+          const setActive = slug => {
+            if (!slug || slug === current) return
+            current = slug
+            links.forEach(l => l.classList.toggle('is-active', l.dataset.tocSlug === slug))
           }
-
-          let ticking = false
-          function updateActive() {
+          const update = () => {
             ticking = false
-            const offset = 128
             let active = targets[0].id
-            for (const el of targets) {
-              if (el.getBoundingClientRect().top <= offset) {
-                active = el.id
-              } else {
-                break
-              }
-            }
-            if (active !== currentSlug) setActive(active)
+            for (const el of targets) { if (el.getBoundingClientRect().top <= 128) active = el.id; else break }
+            setActive(active)
           }
+          const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update) } }
+          update()
+          addEventListener('scroll', onScroll, { passive: true })
 
-          function onScroll() {
-            if (!ticking) {
-              ticking = true
-              requestAnimationFrame(updateActive)
-            }
-          }
-
-          setActive(targets[0].id)
-          updateActive()
-          window.addEventListener('scroll', onScroll, { passive: true })
-
-          // Prevent TOC visual collision with wide breakout diagrams on 1280px-1539px screens
-          let diagramObserver = null
+          let obs = null
           const diagrams = [...document.querySelectorAll('.diagram-figure')]
           if (diagrams.length && 'IntersectionObserver' in window) {
-            const visibleDiagrams = new Set()
-            diagramObserver = new IntersectionObserver(
-              (entries) => {
-                for (const entry of entries) {
-                  if (entry.isIntersecting) visibleDiagrams.add(entry.target)
-                  else visibleDiagrams.delete(entry.target)
-                }
-                aside.classList.toggle('is-dimmed-by-diagram', visibleDiagrams.size > 0)
-              },
-              { rootMargin: '-12% 0px -35% 0px', threshold: 0.05 },
-            )
-            diagrams.forEach(d => diagramObserver.observe(d))
+            const visible = new Set()
+            obs = new IntersectionObserver((entries) => {
+              for (const e of entries) e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)
+              aside.classList.toggle('is-dimmed-by-diagram', visible.size > 0)
+            }, { rootMargin: '-12% 0px -35% 0px', threshold: 0.05 })
+            diagrams.forEach(d => obs.observe(d))
           }
-
-          window.__tonyTocCleanup = function () {
-            window.removeEventListener('scroll', onScroll)
-            if (diagramObserver) diagramObserver.disconnect()
-          }
+          window.__tonyTocCleanup = () => { removeEventListener('scroll', onScroll); obs?.disconnect() }
         }
-
         if (!window.__tonyTocBound) {
           window.__tonyTocBound = true
           document.addEventListener('astro:page-load', initToc)
           document.addEventListener('astro:after-swap', initToc)
         }
-
         initToc()
       })()
     </script>

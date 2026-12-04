@@ -8,51 +8,30 @@ const pageDescription = 'Tony 常读的同频工程师博客与独立站点友�
 <Layout title="友链" description={pageDescription} activeNav="/friends/">
   <div class="page-shell" data-pagefind-body>
     <span hidden data-pagefind-meta="title">友链 · 同频博客</span>
-
     <div class="prose-container">
       <header class="page-header">
         <div class="page-kicker">Blogroll · 友链与同频博客</div>
         <h1 class="page-title">友链</h1>
-        <p class="page-subtitle">
-          一些常看、写得实在的独立站点与同频工程师博客，慢慢往里收。
-        </p>
+        <p class="page-subtitle">一些常看、写得实在的独立站点与同频工程师博客，慢慢往里收。</p>
       </header>
-
       <section class="friends-list" aria-label="友链目录">
-        {FRIENDS.map(friend => (
-          <a
-            href={friend.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="friend-card"
-          >
+        {FRIENDS.map(f => (
+          <a href={f.url} target="_blank" rel="noopener noreferrer" class="friend-card">
             <div class="friend-card-head">
-              <h2 class="friend-name">{friend.name}</h2>
-              <span class="friend-domain">
-                <span>{friend.domain}</span>
-                <span class="arrow" aria-hidden="true">↗</span>
-              </span>
+              <h2 class="friend-name">{f.name}</h2>
+              <span class="friend-domain"><span>{f.domain}</span><span class="arrow" aria-hidden="true">↗</span></span>
             </div>
-            <p class="friend-desc">{friend.description}</p>
+            <p class="friend-desc">{f.description}</p>
           </a>
         ))}
       </section>
-
       <aside class="friends-exchange" aria-label="友链互换说明" data-pagefind-ignore>
         <p>
           如果你也在长期记录系统工程、AI 落地或一手实践笔记，欢迎在{' '}
-          <a
-            href={siteConfig.comments.discussionsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            GitHub Discussions ↗
-          </a>{' '}
+          <a href={siteConfig.comments.discussionsUrl} target="_blank" rel="noopener noreferrer">GitHub Discussions ↗</a>{' '}
           留个链接互换。
         </p>
-        <p class="friends-exchange-sub">
-          偏爱更新克制、有真实一手体感和踩坑记录的独立博客。
-        </p>
+        <p class="friends-exchange-sub">偏爱更新克制、有真实一手体感和踩坑记录的独立博客。</p>
       </aside>
     </div>
   </div>

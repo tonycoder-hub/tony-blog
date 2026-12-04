@@ -1,55 +1,10 @@
 ---
-import { getEntry, render } from 'astro:content'
-import TOC from '@/components/Widgets/TOC.astro'
-import Layout from '@/layouts/Layout.astro'
-import { formatDateISO } from '@/utils/content'
-import { formatTitleHtml, stripTitleMarkup } from '@/utils/title'
-
-const entry = await getEntry('pages', 'about')
-if (!entry) {
-  throw new Error('Missing src/content/pages/about.md')
-}
-
-const { Content, headings } = await render(entry)
-const titlePlain = stripTitleMarkup(entry.data.title)
-const titleHtml = formatTitleHtml(entry.data.title)
-const pageSubtitle = entry.data.subtitle || entry.data.description
+import ProsePage from '@/components/ProsePage.astro'
 ---
 
-<Layout title={titlePlain} description={entry.data.description} showProgress={true} showReadingControls={true} activeNav="/about/">
-  <article class="page-shell" data-pagefind-body>
-    <span hidden data-pagefind-meta="title">{titlePlain}</span>
-
-    <div class="prose-container">
-      <header class="page-header">
-        <div class="page-kicker">About · 关于</div>
-        <h1 class="page-title" set:html={titleHtml} />
-        {pageSubtitle && (
-          <p class="page-subtitle">{pageSubtitle}</p>
-        )}
-        {entry.data.updated && (
-          <div class="page-updated">更新于 {formatDateISO(entry.data.updated)}</div>
-        )}
-      </header>
-    </div>
-
-    <div class="article-body-stage">
-      <TOC headings={headings} />
-
-      <div class="editorial-prose">
-        <Content />
-      </div>
-    </div>
-
-    <nav class="page-foot-links" aria-label="延伸页面" data-pagefind-ignore>
-      <a href="/projects/" class="hero-link">
-        <span>公开折腾的作品</span>
-        <span class="arrow" aria-hidden="true">→</span>
-      </a>
-      <a href="/friends/" class="hero-link">
-        <span>友链与同频博客</span>
-        <span class="arrow" aria-hidden="true">→</span>
-      </a>
-    </nav>
-  </article>
-</Layout>
+<ProsePage slug="about" kicker="About · 关于" activeNav="/about/" updatedPrefix="更新于 ">
+  <nav slot="footer" class="page-foot-links" aria-label="延伸页面" data-pagefind-ignore>
+    <a href="/projects/" class="hero-link"><span>公开折腾的作品</span><span class="arrow" aria-hidden="true">→</span></a>
+    <a href="/friends/" class="hero-link"><span>友链与同频博客</span><span class="arrow" aria-hidden="true">→</span></a>
+  </nav>
+</ProsePage>

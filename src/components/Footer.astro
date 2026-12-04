@@ -1,26 +1,15 @@
 ---
 import { siteConfig } from '@/config'
 
-const currentYear = new Date().getFullYear()
-const yearLabel = currentYear > siteConfig.startYear
-  ? `${siteConfig.startYear}–${currentYear}`
-  : String(siteConfig.startYear)
+const now = new Date().getFullYear()
+const yearLabel = now > siteConfig.startYear ? `${siteConfig.startYear}–${now}` : String(siteConfig.startYear)
 ---
 
 <footer class="site-footer" data-pagefind-ignore>
   <div class="site-footer-inner">
-    <div class="tabular-nums">
-      © {yearLabel} {siteConfig.author} · {siteConfig.title}
-      <span aria-hidden="true"> · </span>
-      <span>Built with Astro &amp; Retypeset</span>
-    </div>
-
+    <div class="tabular-nums">© {yearLabel} {siteConfig.author} · {siteConfig.title}<span aria-hidden="true"> · </span><span>Built with Astro &amp; Retypeset</span></div>
     <div class="footer-links">
-      <a href="/friends/">友链</a>
-      <a href="/rss.xml">RSS</a>
-      <a href="/feed.xml">Feed</a>
-      <a href="/atom.xml">Atom</a>
-      <a href="/sitemap-index.xml">Sitemap</a>
+      <a href="/friends/">友链</a><a href="/rss.xml">RSS</a><a href="/feed.xml">Feed</a><a href="/atom.xml">Atom</a><a href="/sitemap-index.xml">Sitemap</a>
     </div>
   </div>
 </footer>

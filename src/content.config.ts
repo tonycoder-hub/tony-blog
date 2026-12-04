@@ -2,10 +2,7 @@ import { glob } from 'astro/loaders'
 import { z } from 'astro/zod'
 import { defineCollection } from 'astro:content'
 
-const optionalDate = z.preprocess(
-  val => (val === '' || val === null ? undefined : val),
-  z.coerce.date().optional(),
-)
+const optionalDate = z.preprocess(v => (v === '' || v === null ? undefined : v), z.coerce.date().optional())
 
 const posts = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/posts' }),
@@ -25,12 +22,7 @@ const posts = defineCollection({
 
 const pages = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/pages' }),
-  schema: z.object({
-    title: z.string(),
-    subtitle: z.string().optional().default(''),
-    description: z.string().default(''),
-    updated: optionalDate,
-  }),
+  schema: z.object({ title: z.string(), subtitle: z.string().optional().default(''), description: z.string().default(''), updated: optionalDate }),
 })
 
 export const collections = { posts, pages }

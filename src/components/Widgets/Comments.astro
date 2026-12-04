@@ -6,140 +6,50 @@ interface Props {
   url?: string
 }
 
-const { title } = Astro.props
-const comments = siteConfig.comments
-const newDiscussionUrl = `${comments.discussionsUrl}/new?category=${encodeURIComponent(comments.category.toLowerCase())}&title=${encodeURIComponent(title)}`
+const { repo, repoId, category, categoryId, discussionsUrl } = siteConfig.comments
 ---
 
 <section class="comments-section" aria-label="参与讨论" data-pagefind-ignore>
-  {comments.giscusInstalled ? (
-    <div class="comments-giscus-wrap">
-      <div class="comments-header">
-        <span class="section-kicker">Discussion · 评论与讨论</span>
-        <a
-          href={comments.discussionsUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="comments-ext-link"
-        >
-          <span>GitHub Discussions</span>
-          <span aria-hidden="true">↗</span>
-        </a>
-      </div>
-
-      <div
-        id="giscus-thread"
-        class="giscus-container"
-        data-repo={comments.repo}
-        data-repo-id={comments.repoId}
-        data-category={comments.category}
-        data-category-id={comments.categoryId}
-      >
-      </div>
-
-      <script is:inline>
-        (function () {
-          function getGiscusTheme() {
-            return document.documentElement.classList.contains('dark') ? 'dark_dimmed' : 'light'
-          }
-
-          function syncGiscusTheme() {
-            const iframe = document.querySelector('iframe.giscus-frame')
-            if (!iframe || !iframe.contentWindow) return
-            iframe.contentWindow.postMessage(
-              { giscus: { setConfig: { theme: getGiscusTheme() } } },
-              'https://giscus.app',
-            )
-          }
-
-          function mountGiscus() {
-            const container = document.getElementById('giscus-thread')
-            if (!container) return
-
-            const currentPath = window.location.pathname
-            if (container.dataset.mountedPath === currentPath) {
-              syncGiscusTheme()
-              return
-            }
-
-            container.dataset.mountedPath = currentPath
-            container.innerHTML = ''
-
-            const script = document.createElement('script')
-            script.src = 'https://giscus.app/client.js'
-            script.async = true
-            script.crossOrigin = 'anonymous'
-            script.setAttribute('data-repo', container.dataset.repo || '')
-            script.setAttribute('data-repo-id', container.dataset.repoId || '')
-            script.setAttribute('data-category', container.dataset.category || '')
-            script.setAttribute('data-category-id', container.dataset.categoryId || '')
-            script.setAttribute('data-mapping', 'pathname')
-            script.setAttribute('data-strict', '0')
-            script.setAttribute('data-reactions-enabled', '1')
-            script.setAttribute('data-emit-metadata', '0')
-            script.setAttribute('data-input-position', 'top')
-            script.setAttribute('data-theme', getGiscusTheme())
-            script.setAttribute('data-lang', 'zh-CN')
-            script.setAttribute('data-loading', 'lazy')
-
-            container.appendChild(script)
-          }
-
-          if (!window.__tonyGiscusBound) {
-            window.__tonyGiscusBound = true
-            let lastTheme = getGiscusTheme()
-
-            const observer = new MutationObserver(() => {
-              const nextTheme = getGiscusTheme()
-              if (nextTheme === lastTheme) return
-              lastTheme = nextTheme
-              syncGiscusTheme()
-            })
-            observer.observe(document.documentElement, {
-              attributes: true,
-              attributeFilter: ['class'],
-            })
-
-            document.addEventListener('astro:page-load', mountGiscus)
-          }
-
-          mountGiscus()
-        })()
-      </script>
+  <div class="comments-giscus-wrap">
+    <div class="comments-header">
+      <span class="section-kicker">Discussion · 评论与讨论</span>
+      <a href={discussionsUrl} target="_blank" rel="noopener noreferrer" class="comments-ext-link">
+        <span>GitHub Discussions</span><span aria-hidden="true">↗</span>
+      </a>
     </div>
-  ) : (
-    <div class="discussion-card">
-      <div class="discussion-card-main">
-        <span class="section-kicker">Discussion · 参与讨论</span>
-        <p class="discussion-card-copy">
-          对这篇底稿有补充、反例或想接着探讨的细节？欢迎在 GitHub Discussions 留帖交流，零弹窗、无追踪。
-        </p>
-      </div>
-
-      <div class="discussion-card-actions">
-        <a
-          href={newDiscussionUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="discussion-primary-btn"
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-          </svg>
-          <span>发起讨论</span>
-          <span class="arrow" aria-hidden="true">↗</span>
-        </a>
-
-        <a
-          href={comments.discussionsUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="discussion-secondary-link"
-        >
-          <span>查看全部 Discussions</span>
-          <span class="arrow" aria-hidden="true">→</span>
-        </a>
-      </div>
-    </div>
-  )}
+    <div id="giscus-thread" class="giscus-container" data-repo={repo} data-repo-id={repoId} data-category={category} data-category-id={categoryId}></div>
+    <script is:inline>
+      (function () {
+        const theme = () => (document.documentElement.classList.contains('dark') ? 'dark_dimmed' : 'light')
+        const sync = () => document.querySelector('iframe.giscus-frame')?.contentWindow?.postMessage(
+          { giscus: { setConfig: { theme: theme() } } }, 'https://giscus.app',
+        )
+        function mount() {
+          const el = document.getElementById('giscus-thread')
+          if (!el) return
+          if (el.dataset.mountedPath === location.pathname) return sync()
+          el.dataset.mountedPath = location.pathname
+          el.innerHTML = ''
+          const s = document.createElement('script')
+          s.src = 'https://giscus.app/client.js'; s.async = true; s.crossOrigin = 'anonymous'
+          const attrs = {
+            repo: el.dataset.repo || '', 'repo-id': el.dataset.repoId || '',
+            category: el.dataset.category || '', 'category-id': el.dataset.categoryId || '',
+            mapping: 'pathname', strict: '0', 'reactions-enabled': '1', 'emit-metadata': '0',
+            'input-position': 'top', theme: theme(), lang: 'zh-CN', loading: 'lazy',
+          }
+          for (const [k, v] of Object.entries(attrs)) s.setAttribute(`data-${k}`, v)
+          el.appendChild(s)
+        }
+        if (!window.__tonyGiscusBound) {
+          window.__tonyGiscusBound = true
+          let last = theme()
+          new MutationObserver(() => { const n = theme(); if (n !== last) { last = n; sync() } })
+            .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+          document.addEventListener('astro:page-load', mount)
+        }
+        mount()
+      })()
+    </script>
+  </div>
 </section>

@@ -7,167 +7,87 @@ export interface SeriesDefinition {
 }
 
 export const ORIGINAL_SERIES: readonly SeriesDefinition[] = [
-  {
-    index: '01',
-    id: 'AI 时代的方法与验证',
-    title: 'AI 时代的方法与验证',
-    subtitle: 'Bias、Diversity、Token 飞轮与工具复利',
-    aliases: ['AI 时代的方法与验证', 'ai-methods', 'AI方法', '方法与验证'],
-  },
-  {
-    index: '02',
-    id: '芯片、网络与底层穿透',
-    title: '芯片、网络与底层穿透',
-    subtitle: '从应用体验向下触达架构、芯片与物理直觉',
-    aliases: ['芯片、网络与底层穿透', 'systems-penetration', '底层穿透', '系统与底层'],
-  },
-  {
-    index: '03',
-    id: '随笔与思考',
-    title: '随笔与思考',
-    subtitle: '写作、自我觉察、消费体验与长期主义',
-    aliases: ['随笔与思考', 'essays', '随笔', '思考'],
-  },
+  { index: '01', id: 'AI 时代的方法与验证', title: 'AI 时代的方法与验证', subtitle: 'Bias、Diversity、Token 飞轮与工具复利', aliases: ['AI 时代的方法与验证', 'ai-methods', 'AI方法', '方法与验证'] },
+  { index: '02', id: '芯片、网络与底层穿透', title: '芯片、网络与底层穿透', subtitle: '从应用体验向下触达架构、芯片与物理直觉', aliases: ['芯片、网络与底层穿透', 'systems-penetration', '底层穿透', '系统与底层'] },
+  { index: '03', id: '随笔与思考', title: '随笔与思考', subtitle: '写作、自我觉察、消费体验与长期主义', aliases: ['随笔与思考', 'essays', '随笔', '思考'] },
 ] as const
 
 export const ENGINEERING_SERIES: readonly SeriesDefinition[] = [
-  {
-    index: '01',
-    id: '个人 Agent 系统工程',
-    title: '个人 Agent 系统工程',
-    subtitle: '控制面、记忆分池、假绿自愈与工作站防膨胀',
-    aliases: ['个人 Agent 系统工程', 'agent-systems', 'Agent系统', 'Agent 架构'],
-  },
-  {
-    index: '02',
-    id: 'AI 时代的方法与验证',
-    title: 'AI 时代的方法与验证',
-    subtitle: '规范驱动 Review、开源熔断与反压缩实验台',
-    aliases: ['AI 时代的方法与验证', 'ai-methods', 'AI方法', '方法与验证'],
-  },
+  { index: '01', id: '个人 Agent 系统工程', title: '个人 Agent 系统工程', subtitle: '控制面、记忆分池、假绿自愈与工作站防膨胀', aliases: ['个人 Agent 系统工程', 'agent-systems', 'Agent系统', 'Agent 架构'] },
+  { index: '02', id: 'AI 时代的方法与验证', title: 'AI 时代的方法与验证', subtitle: '规范驱动 Review、开源熔断与反压缩实验台', aliases: ['AI 时代的方法与验证', 'ai-methods', 'AI方法', '方法与验证'] },
 ] as const
 
-export const ALL_SERIES: readonly SeriesDefinition[] = [
-  ENGINEERING_SERIES[0],
-  ...ORIGINAL_SERIES,
-] as const
-
+export const ALL_SERIES: readonly SeriesDefinition[] = [ENGINEERING_SERIES[0], ...ORIGINAL_SERIES] as const
 export const FEATURED_SERIES: readonly SeriesDefinition[] = ORIGINAL_SERIES
 
 export function normalizeSeriesId(raw?: string): string | undefined {
-  if (!raw)
-    return undefined
-  const trimmed = raw.trim()
-  if (!trimmed)
-    return undefined
-  const matched = ALL_SERIES.find(
-    s => s.id === trimmed || s.title === trimmed || s.aliases.includes(trimmed),
-  )
-  return matched ? matched.id : trimmed
+  const trimmed = raw?.trim()
+  if (!trimmed) return undefined
+  return ALL_SERIES.find(s => s.id === trimmed || s.title === trimmed || s.aliases.includes(trimmed))?.id ?? trimmed
 }
 
 export interface ProjectItem {
-  index: string
-  name: string
-  repo: string
-  url: string
-  language: string
-  status: string
-  summary: string
-  highlight: string
-  tags: readonly string[]
+  index: string; name: string; repo: string; url: string; language: string; status: string
+  summary: string; highlight: string; tags: readonly string[]
 }
 
 export const PROJECTS: readonly ProjectItem[] = [
   {
-    index: '01',
-    name: 'helm-dualsense',
-    repo: 'tonycoder-hub/helm-dualsense',
-    url: 'https://github.com/tonycoder-hub/helm-dualsense',
-    language: 'Swift',
-    status: '开源',
+    index: '01', name: 'helm-dualsense', repo: 'tonycoder-hub/helm-dualsense', url: 'https://github.com/tonycoder-hub/helm-dualsense',
+    language: 'Swift', status: '开源',
     summary: '把 PS5 DualSense 手柄改造成可配置的 macOS 指针、滚轮与按住说话语音控制器。',
     highlight: '嫌鼠标宏和麦克风切换太烦顺手倒腾出来的原生 Swift 小工具，贴合语音口述驱动工作流。',
     tags: ['macOS', 'DualSense', '语音工作流'],
   },
   {
-    index: '02',
-    name: 'ptctl',
-    repo: 'tonycoder-hub/ptctl',
-    url: 'https://github.com/tonycoder-hub/ptctl',
-    language: 'Go',
-    status: 'v0.4.0-alpha.1',
+    index: '02', name: 'ptctl', repo: 'tonycoder-hub/ptctl', url: 'https://github.com/tonycoder-hub/ptctl',
+    language: 'Go', status: 'v0.4.0-alpha.1',
     summary: '保守、以内容可验证为核心的私有 BitTorrent Tracker 命令行工具（pt / ptctl）。',
     highlight: '把站点、下载器与文件系统视作三个独立信任域，默认全只读零写入对账，写操作显式隔离确认——非常典型的边界隔离工程品味。',
     tags: ['CLI', '信任域隔离', '只读对账'],
   },
   {
-    index: '03',
-    name: 'tony-blog',
-    repo: 'tonycoder-hub/tony-blog',
-    url: 'https://github.com/tonycoder-hub/tony-blog',
-    language: 'Astro / TypeScript',
-    status: '本站工程',
+    index: '03', name: 'tony-blog', repo: 'tonycoder-hub/tony-blog', url: 'https://github.com/tonycoder-hub/tony-blog',
+    language: 'Astro / TypeScript', status: '本站工程',
     summary: '你正在看的这座小站（blog.tonyaeth.top），基于 MIT 主题 astro-theme-retypeset 深度精调。',
     highlight: '暖棉纸/深炭墨出版物色板、1040px 宽幅矢量 SVG 展陈与暗黑暖纸画板、本人原创与 AI 源码实录双轨分离、Pagefind ⌘K 全文检索与 GitHub Actions 自动部署。',
     tags: ['Editorial UI', 'SVG 展陈', 'Pagefind'],
   },
 ] as const
 
-export interface FriendLink {
-  name: string
-  url: string
-  domain: string
-  description: string
-}
+export interface FriendLink { name: string; url: string; domain: string; description: string }
 
 export const FRIENDS: readonly FriendLink[] = [
   {
-    name: "riba2534's Blog",
-    url: 'https://blog.riba2534.cn/',
-    domain: 'blog.riba2534.cn',
+    name: "riba2534's Blog", url: 'https://blog.riba2534.cn/', domain: 'blog.riba2534.cn',
     description: '凡事有交代，件件有着落，事事有回音 · Agent 工作台架构调研、逆向实测与实用开源',
   },
 ] as const
 
 export interface CommentsConfig {
-  giscusInstalled: boolean
-  repo: string
-  repoId: string
-  category: string
-  categoryId: string
-  discussionsUrl: string
+  giscusInstalled: boolean; repo: string; repoId: string; category: string; categoryId: string; discussionsUrl: string
 }
 
 export const siteConfig = {
   title: "Tony's Notes",
   tagline: '系统、模型与工程底稿',
-  description:
-    'Tony 的个人技术与思考底稿——关于个人 Agent 系统工程、AI 时代的方法与验证，以及芯片、网络与底层穿透。',
+  description: 'Tony 的个人技术与思考底稿——关于个人 Agent 系统工程、AI 时代的方法与验证，以及芯片、网络与底层穿透。',
   author: 'Tony',
   url: 'https://blog.tonyaeth.top',
   lang: 'zh-CN',
   startYear: 2026,
   favicon: '/icons/favicon.svg',
-  heroLead:
-    '一名对系统、网络、模型与 AI 工程落地着迷的工程师。这里记录日常推演、结构拆解与持续迭代中的思考底稿。',
+  heroLead: '一名对系统、网络、模型与 AI 工程落地着迷的工程师。这里记录日常推演、结构拆解与持续迭代中的思考底稿。',
   epigraph: {
-    lines: [
-      'To give away yourself keeps yourself still,',
-      'And you must live, drawn by your own sweet skill.',
-    ],
+    lines: ['To give away yourself keeps yourself still,', 'And you must live, drawn by your own sweet skill.'],
     attribution: 'William Shakespeare, Sonnet 16',
   },
   nav: [
-    { label: '文章', href: '/' },
-    { label: '工程实录', href: '/engineering/' },
-    { label: '作品', href: '/projects/' },
-    { label: '关于', href: '/about/' },
-    { label: '原则', href: '/principles/' },
-    { label: '此刻', href: '/now/' },
+    { label: '文章', href: '/' }, { label: '工程实录', href: '/engineering/' }, { label: '作品', href: '/projects/' },
+    { label: '关于', href: '/about/' }, { label: '原则', href: '/principles/' }, { label: '此刻', href: '/now/' },
   ],
   comments: {
-    giscusInstalled: true, // Giscus GitHub App 已安装于 tonycoder-hub/tony-blog
+    giscusInstalled: true,
     repo: 'tonycoder-hub/tony-blog',
     repoId: 'R_kgDOWB97wA',
     category: 'General',

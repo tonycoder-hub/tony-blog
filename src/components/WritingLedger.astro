@@ -1,0 +1,130 @@
+---
+import type { YearGroup } from '@/utils/content'
+
+interface Props {
+  id: string; sectionClass: string; ariaLabel: string; kicker: string; totalCount: number
+  seriesFilters: Array<{ id: string, title: string, count?: number }>; showSeriesCounts?: boolean; seriesAriaLabel: string
+  allTags: Array<{ tag: string, count: number }>; tagsAriaLabel: string; yearGroups: YearGroup[]
+  showDuration?: boolean; emptyText: string; resetLabel: string
+}
+
+const {
+  id, sectionClass, ariaLabel, kicker, totalCount, seriesFilters, showSeriesCounts = false,
+  seriesAriaLabel, allTags, tagsAriaLabel, yearGroups, showDuration = false, emptyText, resetLabel,
+} = Astro.props
+---
+
+<section id={id} class={sectionClass} aria-label={ariaLabel} data-ledger-root>
+  <div class="section-header-row">
+    <span class="section-kicker">{kicker}</span>
+    <span class="filter-status" data-filter-status>共 {totalCount} 篇</span>
+  </div>
+
+  <div class="filter-bar">
+    {seriesFilters.length > 0 && (
+      <div class="filter-pills" role="group" aria-label={seriesAriaLabel}>
+        <button type="button" class="filter-pill is-active" data-filter-reset>全部</button>
+        {seriesFilters.map(s => (
+          <button type="button" class="filter-pill" data-series-pill={s.id}>
+            <span>{s.title}</span>{showSeriesCounts && s.count !== undefined && <span class="filter-pill-count">{s.count}</span>}
+          </button>
+        ))}
+      </div>
+    )}
+    {allTags.length > 0 && (
+      <details class="tag-drawer">
+        <summary class="tag-drawer-toggle"><span>按标签筛选</span><span class="tag-drawer-count">{allTags.length}</span></summary>
+        <div class="tag-drawer-panel" role="group" aria-label={tagsAriaLabel}>
+          {allTags.map(({ tag }) => <button type="button" class="filter-pill filter-pill-sm" data-tag-pill={tag}>#{tag}</button>)}
+        </div>
+      </details>
+    )}
+  </div>
+
+  <div class="year-ledger" data-year-ledger>
+    {yearGroups.map(yg => (
+      <div class="year-group" data-year-group={yg.year}>
+        <div class="year-rail"><h2 class="year-anchor">{yg.year}</h2></div>
+        <div class="month-groups">
+          {yg.months.map(mg => (
+            <div class="month-block" data-month-block={`${yg.year}-${mg.month}`}>
+              <div class="month-divider"><span class="month-label">{mg.monthLabel}</span><span class="month-rule" aria-hidden="true"></span></div>
+              <ul class="post-index-list">
+                {mg.posts.map(post => (
+                  <li class="post-row" data-post-row data-series={post.series ?? ''} data-tags={post.tags.join('|')}>
+                    <a href={post.url} class="post-row-link">
+                      <div class="post-row-main">
+                        <h3 class="post-row-title" set:html={post.titleHtml} />
+                        {post.description && <p class="post-row-desc">{post.description}</p>}
+                      </div>
+                      <div class="post-row-meta">
+                        {post.diagramBadge && (
+                          <span class="diagram-badge" title={`本文包含 ${post.diagramCount} 张矢量图解`}>
+                            <span class="diagram-badge-dot" aria-hidden="true"></span><span>{post.diagramBadge}</span>
+                          </span>
+                        )}
+                        {showDuration && <span class="post-row-duration">约 {post.readingMinutes} 分钟</span>}
+                        <time class="post-row-date" datetime={post.dateISO}>{post.dateISO}</time>
+                      </div>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <div class="index-empty" data-index-empty hidden><p>{emptyText}</p><button type="button" data-filter-reset>{resetLabel}</button></div>
+</section>
+
+<script is:inline>
+  (function () {
+    function init() {
+      const root = document.querySelector('[data-ledger-root]')
+      if (!root) return
+      const q = (sel, el = root) => [...el.querySelectorAll(sel)]
+      const cards = q('[data-series-card]', document), sPills = q('[data-series-pill]'), tPills = q('[data-tag-pill]')
+      const resets = q('[data-filter-reset]'), rows = q('[data-post-row]'), blocks = q('[data-month-block]'), groups = q('[data-year-group]')
+      const status = root.querySelector('[data-filter-status]'), empty = root.querySelector('[data-index-empty]'), drawer = root.querySelector('.tag-drawer')
+      let activeSeries = '', activeTag = ''
+
+      function apply(syncUrl) {
+        let count = 0
+        for (const row of rows) {
+          const ok = (!activeSeries || row.dataset.series === activeSeries) && (!activeTag || (row.dataset.tags || '').split('|').includes(activeTag))
+          row.hidden = !ok; if (ok) count++
+        }
+        for (const el of [...blocks, ...groups]) el.hidden = !el.querySelector('[data-post-row]:not([hidden])')
+        for (const c of cards) { const on = Boolean(activeSeries && c.dataset.seriesCard === activeSeries); c.classList.toggle('is-active', on); c.setAttribute('aria-pressed', String(on)) }
+        for (const p of sPills) p.classList.toggle('is-active', Boolean(activeSeries && p.dataset.seriesPill === activeSeries))
+        for (const p of tPills) p.classList.toggle('is-active', Boolean(activeTag && p.dataset.tagPill === activeTag))
+        if (activeTag && drawer) drawer.open = true
+        for (const b of resets) if (b.classList.contains('filter-pill')) b.classList.toggle('is-active', !activeSeries && !activeTag)
+        if (status) status.textContent = activeSeries ? `${activeSeries} · ${count} 篇` : activeTag ? `#${activeTag} · ${count} 篇` : `共 ${count} 篇`
+        if (empty) empty.hidden = count > 0
+        if (syncUrl) {
+          const u = new URL(location.href)
+          activeSeries ? u.searchParams.set('series', activeSeries) : u.searchParams.delete('series')
+          activeTag ? u.searchParams.set('tag', activeTag) : u.searchParams.delete('tag')
+          history.replaceState({}, '', u.pathname + u.search)
+        }
+      }
+
+      const qp = new URLSearchParams(location.search)
+      activeSeries = qp.get('series') || ''; activeTag = qp.get('tag') || ''; apply(false)
+      for (const c of cards) c.onclick = () => { activeSeries = activeSeries === c.dataset.seriesCard ? '' : (c.dataset.seriesCard || ''); activeTag = ''; apply(true); if (activeSeries) root.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
+      for (const p of sPills) p.onclick = () => { activeSeries = activeSeries === p.dataset.seriesPill ? '' : (p.dataset.seriesPill || ''); activeTag = ''; apply(true) }
+      for (const p of tPills) p.onclick = () => { activeTag = activeTag === p.dataset.tagPill ? '' : (p.dataset.tagPill || ''); activeSeries = ''; apply(true) }
+      for (const b of resets) b.onclick = () => { activeSeries = ''; activeTag = ''; apply(true) }
+    }
+    if (!window.__tonyLedgerBound) {
+      window.__tonyLedgerBound = true
+      document.addEventListener('astro:page-load', init)
+      document.addEventListener('astro:after-swap', init)
+    }
+    init()
+  })()
+</script>

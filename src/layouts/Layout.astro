@@ -6,7 +6,6 @@ import '@fontsource/jetbrains-mono/latin-500.css'
 import '@/styles/font.css'
 import '@/styles/global.css'
 import '@/styles/markdown.css'
-import '@/styles/transition.css'
 
 import Footer from '@/components/Footer.astro'
 import TopBar from '@/components/TopBar.astro'
@@ -28,41 +27,20 @@ interface Props {
   activeNav?: string
 }
 
-const {
-  title,
-  description,
-  type = 'website',
-  publishedTime,
-  updatedTime,
-  showProgress = false,
-  showReadingControls = false,
-  activeNav,
-} = Astro.props
+const { title, description, type = 'website', publishedTime, updatedTime, showProgress = false, showReadingControls = false, activeNav } = Astro.props
 ---
 
 <!doctype html>
 <html lang={siteConfig.lang}>
-  <Head
-    title={title}
-    description={description}
-    type={type}
-    publishedTime={publishedTime}
-    updatedTime={updatedTime}
-  />
-
+  <Head {title} {description} {type} {publishedTime} {updatedTime} />
   <body>
     {showProgress && (
       <div class="reading-progress-track" aria-hidden="true" data-pagefind-ignore>
         <div id="reading-progress-bar" class="reading-progress-bar"></div>
       </div>
     )}
-
     <TopBar activeNav={activeNav} />
-
-    <main class="site-main" transition:name="main-content">
-      <slot />
-    </main>
-
+    <main class="site-main" transition:name="main-content"><slot /></main>
     <Footer />
     <SearchModal />
     <DiagramLightbox />
@@ -71,68 +49,41 @@ const {
 
     <script is:inline>
       (function () {
-        const STORAGE_KEY = 'tony-theme'
-        const LIGHT_COLOR = '#FAF8F5'
-        const DARK_COLOR = '#121211'
-
         function toggleTheme() {
           const isDark = !document.documentElement.classList.contains('dark')
           document.documentElement.classList.toggle('dark', isDark)
           document.documentElement.dataset.theme = isDark ? 'dark' : 'light'
           const meta = document.head.querySelector('meta[name="theme-color"]')
-          if (meta) meta.setAttribute('content', isDark ? DARK_COLOR : LIGHT_COLOR)
-          try {
-            localStorage.setItem(STORAGE_KEY, isDark ? 'dark' : 'light')
-          } catch {}
+          if (meta) meta.setAttribute('content', isDark ? '#121211' : '#FAF8F5')
+          try { localStorage.setItem('tony-theme', isDark ? 'dark' : 'light') } catch {}
         }
 
-        function setupReadingProgress() {
-          if (typeof window.__tonyProgressCleanup === 'function') {
-            window.__tonyProgressCleanup()
-            window.__tonyProgressCleanup = null
-          }
-
+        function setupProgress() {
+          window.__tonyProgressCleanup?.()
+          window.__tonyProgressCleanup = null
           const bar = document.getElementById('reading-progress-bar')
           if (!bar) return
-
           let ticking = false
-          function update() {
+          const update = () => {
             ticking = false
-            const docEl = document.documentElement
-            const scrollTop = window.scrollY || docEl.scrollTop
-            const scrollable = docEl.scrollHeight - window.innerHeight
-            const ratio = scrollable > 0 ? Math.min(1, Math.max(0, scrollTop / scrollable)) : 0
-            bar.style.transform = `scaleX(${ratio})`
+            const d = document.documentElement
+            const max = d.scrollHeight - innerHeight
+            bar.style.transform = `scaleX(${max > 0 ? Math.min(1, Math.max(0, (scrollY || d.scrollTop) / max)) : 0})`
           }
-
-          function onScroll() {
-            if (!ticking) {
-              ticking = true
-              requestAnimationFrame(update)
-            }
-          }
-
+          const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update) } }
           update()
-          window.addEventListener('scroll', onScroll, { passive: true })
-          window.addEventListener('resize', onScroll, { passive: true })
-
-          window.__tonyProgressCleanup = function () {
-            window.removeEventListener('scroll', onScroll)
-            window.removeEventListener('resize', onScroll)
-          }
+          addEventListener('scroll', onScroll, { passive: true })
+          addEventListener('resize', onScroll, { passive: true })
+          window.__tonyProgressCleanup = () => { removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll) }
         }
 
         if (!window.__tonyLayoutBound) {
           window.__tonyLayoutBound = true
-          document.addEventListener('click', function (ev) {
-            const btn = ev.target instanceof Element ? ev.target.closest('[data-theme-toggle]') : null
-            if (btn) toggleTheme()
-          })
-          document.addEventListener('astro:page-load', setupReadingProgress)
-          document.addEventListener('astro:after-swap', setupReadingProgress)
+          document.addEventListener('click', ev => { if (ev.target instanceof Element && ev.target.closest('[data-theme-toggle]')) toggleTheme() })
+          document.addEventListener('astro:page-load', setupProgress)
+          document.addEventListener('astro:after-swap', setupProgress)
         }
-
-        setupReadingProgress()
+        setupProgress()
       })()
     </script>
   </body>

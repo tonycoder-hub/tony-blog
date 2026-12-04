@@ -8,29 +8,15 @@ import Layout from '@/layouts/Layout.astro'
 import { formatDateISO, getCompiledPosts, getOriginalPosts } from '@/utils/content'
 
 export async function getStaticPaths() {
-  const [originalPosts, compiledPosts] = await Promise.all([
-    getOriginalPosts(),
-    getCompiledPosts(),
-  ])
-
-  const buildPaths = (list: EnrichedPost[]) =>
-    list.map((post, index) => ({
-      params: { slug: post.slug },
-      props: {
-        post,
-        prevPost: index < list.length - 1 ? list[index + 1] : null,
-        nextPost: index > 0 ? list[index - 1] : null,
-      },
-    }))
-
-  return [...buildPaths(originalPosts), ...buildPaths(compiledPosts)]
+  const [originalPosts, compiledPosts] = await Promise.all([getOriginalPosts(), getCompiledPosts()])
+  const build = (list: EnrichedPost[]) => list.map((post, i) => ({
+    params: { slug: post.slug },
+    props: { post, prevPost: list[i + 1] ?? null, nextPost: list[i - 1] ?? null },
+  }))
+  return [...build(originalPosts), ...build(compiledPosts)]
 }
 
-interface Props {
-  post: EnrichedPost
-  prevPost: EnrichedPost | null
-  nextPost: EnrichedPost | null
-}
+interface Props { post: EnrichedPost, prevPost: EnrichedPost | null, nextPost: EnrichedPost | null }
 
 const { post, prevPost, nextPost } = Astro.props
 const { Content, headings, remarkPluginFrontmatter } = await render(post.entry)
@@ -40,132 +26,62 @@ const indexBasePath = isCompiled ? '/engineering/' : '/'
 const canonicalPostUrl = new URL(post.url, siteConfig.url).toString()
 ---
 
-<Layout
-  title={post.titlePlain}
-  description={post.description}
-  type="article"
-  publishedTime={post.published}
-  updatedTime={post.updated}
-  showProgress={true}
-  showReadingControls={true}
-  activeNav={indexBasePath}
->
+<Layout title={post.titlePlain} description={post.description} type="article" publishedTime={post.published} updatedTime={post.updated} showProgress={true} showReadingControls={true} activeNav={indexBasePath}>
   <article class="article-shell" data-pagefind-body>
     <span hidden data-pagefind-meta="title">{post.titlePlain}</span>
     <span hidden data-pagefind-meta="source">{isCompiled ? '工程实录' : '原创'}</span>
 
     <header class="article-header">
       <div class="article-kicker-row" data-pagefind-ignore>
-        <a href={indexBasePath} class="back-index-link">
-          <span aria-hidden="true">←</span>
-          <span>{isCompiled ? '返回工程实录' : '返回文章索引'}</span>
-        </a>
-
-        {post.series && (
-          <a
-            href={`${indexBasePath}?series=${encodeURIComponent(post.series)}`}
-            class="article-series-pill"
-          >
-            {post.series}
-          </a>
-        )}
-
+        <a href={indexBasePath} class="back-index-link"><span aria-hidden="true">←</span><span>{isCompiled ? '返回工程实录' : '返回文章索引'}</span></a>
+        {post.series && <a href={`${indexBasePath}?series=${encodeURIComponent(post.series)}`} class="article-series-pill">{post.series}</a>}
         {isCompiled && (
-          <span
-            class="article-source-badge"
-            title="本文由 AI 基于真实工程源码、压测记录与排障日志脱敏拆解整理"
-          >
-            <span class="source-badge-dot" aria-hidden="true"></span>
-            <span>AI 整理 · 源码与日志脱敏拆解</span>
+          <span class="article-source-badge" title="本文由 AI 基于真实工程源码、压测记录与排障日志脱敏拆解整理">
+            <span class="source-badge-dot" aria-hidden="true"></span><span>AI 整理 · 源码与日志脱敏拆解</span>
           </span>
         )}
       </div>
 
       <h1 class="article-title" set:html={post.titleHtml} />
-
-      {post.description && (
-        <p class="article-deck">{post.description}</p>
-      )}
+      {post.description && <p class="article-deck">{post.description}</p>}
 
       <div class="article-meta" data-pagefind-ignore>
         <time datetime={post.dateISO}>{post.dateISO}</time>
-        {post.updated && (
-          <>
-            <span class="article-meta-sep" aria-hidden="true">·</span>
-            <span>更新于 {formatDateISO(post.updated)}</span>
-          </>
-        )}
-        <span class="article-meta-sep" aria-hidden="true">·</span>
-        <span>约 {minutes} 分钟阅读</span>
-        {post.diagramBadge && (
-          <>
-            <span class="article-meta-sep" aria-hidden="true">·</span>
-            <span class="diagram-badge">
-              <span class="diagram-badge-dot" aria-hidden="true"></span>
-              <span>{post.diagramBadge}</span>
-            </span>
-          </>
-        )}
+        {post.updated && <><span class="article-meta-sep" aria-hidden="true">·</span><span>更新于 {formatDateISO(post.updated)}</span></>}
+        <span class="article-meta-sep" aria-hidden="true">·</span><span>约 {minutes} 分钟阅读</span>
+        {post.diagramBadge && <><span class="article-meta-sep" aria-hidden="true">·</span><span class="diagram-badge"><span class="diagram-badge-dot" aria-hidden="true"></span><span>{post.diagramBadge}</span></span></>}
       </div>
 
       {post.tags.length > 0 && (
         <div class="article-tags" data-pagefind-ignore>
-          {post.tags.map(tag => (
-            <a href={`${indexBasePath}?tag=${encodeURIComponent(tag)}`} class="tag-chip">
-              #{tag}
-            </a>
-          ))}
+          {post.tags.map(tag => <a href={`${indexBasePath}?tag=${encodeURIComponent(tag)}`} class="tag-chip">#{tag}</a>)}
         </div>
       )}
     </header>
 
     <TOC headings={headings} />
-
-    <div class="editorial-prose">
-      <Content />
-    </div>
+    <div class="editorial-prose"><Content /></div>
 
     <footer class="post-colophon" aria-label="文章元信息与许可协议" data-pagefind-ignore>
       <div class="post-colophon-meta tabular-nums">
         <span>发布于 <time datetime={post.dateISO}>{post.dateISO}</time></span>
-        {post.updated && (
-          <>
-            <span class="article-meta-sep" aria-hidden="true">·</span>
-            <span>最后修改于 <time datetime={formatDateISO(post.updated)}>{formatDateISO(post.updated)}</time></span>
-          </>
-        )}
-        <span class="article-meta-sep" aria-hidden="true">·</span>
-        <span>{isCompiled ? 'AI 源码与日志脱敏拆解' : '本人原创'}</span>
+        {post.updated && <><span class="article-meta-sep" aria-hidden="true">·</span><span>最后修改于 <time datetime={formatDateISO(post.updated)}>{formatDateISO(post.updated)}</time></span></>}
+        <span class="article-meta-sep" aria-hidden="true">·</span><span>{isCompiled ? 'AI 源码与日志脱敏拆解' : '本人原创'}</span>
       </div>
-
-      <a
-        href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="post-license-link"
-        title="知识共享 署名-非商业性使用-相同方式共享 4.0 国际许可协议"
-      >
-        <span class="post-license-code">CC BY-NC-SA 4.0</span>
-        <span class="post-license-label">非商业署名共享</span>
+      <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener noreferrer" class="post-license-link" title="知识共享 署名-非商业性使用-相同方式共享 4.0 国际许可协议">
+        <span class="post-license-code">CC BY-NC-SA 4.0</span><span class="post-license-label">非商业署名共享</span>
       </a>
     </footer>
 
     {(prevPost || nextPost) && (
-      <nav
-        class="post-footer-nav"
-        aria-label={isCompiled ? '相邻工程实录' : '相邻文章'}
-        data-pagefind-ignore
-      >
+      <nav class="post-footer-nav" aria-label={isCompiled ? '相邻工程实录' : '相邻文章'} data-pagefind-ignore>
         <div class="post-neighbors">
           {prevPost ? (
             <a href={prevPost.url} class="neighbor-card is-prev">
               <span class="neighbor-label">{isCompiled ? '← 上一篇实录' : '← 上一篇'}</span>
               <span class="neighbor-title" set:html={prevPost.titleHtml} />
             </a>
-          ) : (
-            <div></div>
-          )}
-
+          ) : <div></div>}
           {nextPost && (
             <a href={nextPost.url} class="neighbor-card is-next">
               <span class="neighbor-label">{isCompiled ? '下一篇实录 →' : '下一篇 →'}</span>

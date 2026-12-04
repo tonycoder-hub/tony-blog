@@ -4,7 +4,6 @@
       <span id="lightbox-caption" class="lightbox-caption">图解预览</span>
       <span id="lightbox-zoom" class="lightbox-zoom-readout">100%</span>
     </div>
-
     <div class="lightbox-controls">
       <button type="button" class="lb-btn" data-lb-action="zoom-out" title="缩小 (-)">−</button>
       <button type="button" class="lb-btn" data-lb-action="reset" title="复位 (0)">1:1</button>
@@ -14,209 +13,94 @@
       <button type="button" class="lb-btn" data-lb-action="close" title="关闭 (Esc)">关闭</button>
     </div>
   </div>
-
-  <div id="lightbox-viewport" class="lightbox-viewport">
-    <div id="lightbox-mat" class="lightbox-mat">
-      <img id="lightbox-img" src="" alt="" />
-    </div>
-  </div>
-
-  <div class="lightbox-hint-bar">
-    滚轮缩放 (1x–4x) · 拖拽平移 · 双击缩放/复位 · ESC 关闭
-  </div>
+  <div id="lightbox-viewport" class="lightbox-viewport"><div id="lightbox-mat" class="lightbox-mat"><img id="lightbox-img" src="" alt="" /></div></div>
+  <div class="lightbox-hint-bar">滚轮缩放 (1x–4x) · 拖拽平移 · 双击缩放/复位 · ESC 关闭</div>
 </dialog>
 
 <script is:inline>
   (function () {
-    const MIN_SCALE = 1
-    const MAX_SCALE = 4
-    let scale = 1
-    let tx = 0
-    let ty = 0
-    let dragging = false
-    let startX = 0
-    let startY = 0
-    let originTx = 0
-    let originTy = 0
-
-    function getEls() {
-      return {
-        dialog: document.getElementById('diagram-lightbox'),
-        viewport: document.getElementById('lightbox-viewport'),
-        mat: document.getElementById('lightbox-mat'),
-        img: document.getElementById('lightbox-img'),
-        caption: document.getElementById('lightbox-caption'),
-        zoom: document.getElementById('lightbox-zoom'),
-        rawLink: document.getElementById('lightbox-raw-link'),
-      }
-    }
-
-    function applyTransform() {
-      const { mat, zoom } = getEls()
-      if (!mat) return
-      mat.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`
+    if (window.__tonyLightboxBound) return
+    window.__tonyLightboxBound = true
+    let scale = 1, tx = 0, ty = 0, dragging = false, sx = 0, sy = 0, otx = 0, oty = 0
+    const $ = id => document.getElementById(id)
+    const render = () => {
+      const mat = $('lightbox-mat'), zoom = $('lightbox-zoom')
+      if (mat) mat.style.transform = `translate3d(${tx}px,${ty}px,0) scale(${scale})`
       if (zoom) zoom.textContent = `${Math.round(scale * 100)}%`
     }
-
-    function resetTransform() {
-      scale = 1
-      tx = 0
-      ty = 0
-      applyTransform()
+    const reset = () => { scale = 1; tx = ty = 0; render() }
+    const setScale = next => {
+      scale = Math.min(4, Math.max(1, Math.round(next * 100) / 100))
+      if (scale <= 1.01) return reset()
+      render()
     }
-
-    function clampScale(next) {
-      return Math.min(MAX_SCALE, Math.max(MIN_SCALE, Math.round(next * 100) / 100))
-    }
-
-    function setScale(next) {
-      scale = clampScale(next)
-      if (scale <= 1.01) {
-        scale = 1
-        tx = 0
-        ty = 0
-      }
-      applyTransform()
-    }
-
-    function openLightbox(trigger) {
-      const { dialog, img, caption, rawLink } = getEls()
-      if (!dialog || !img) return
-
-      const src = trigger.getAttribute('data-lightbox-src') || ''
+    const open = trigger => {
+      const dlg = $('diagram-lightbox'), img = $('lightbox-img'), src = trigger.getAttribute('data-lightbox-src') || ''
+      if (!dlg || !img || !src) return
       const cap = trigger.getAttribute('data-lightbox-caption') || '图解预览'
-      if (!src) return
-
-      img.src = src
-      img.alt = cap
-      if (caption) caption.textContent = cap
-      if (rawLink) rawLink.href = src
-
-      const isDark = document.documentElement.classList.contains('dark')
-      dialog.dataset.mat = isDark ? 'warm' : 'light'
-
-      resetTransform()
-      if (!dialog.open) dialog.showModal()
+      img.src = src; img.alt = cap
+      const capEl = $('lightbox-caption'), raw = $('lightbox-raw-link')
+      if (capEl) capEl.textContent = cap
+      if (raw) raw.href = src
+      dlg.dataset.mat = document.documentElement.classList.contains('dark') ? 'warm' : 'light'
+      reset()
+      if (!dlg.open) dlg.showModal()
+    }
+    const close = () => { const dlg = $('diagram-lightbox'); if (dlg?.open) dlg.close() }
+    const inViewport = ev => {
+      const dlg = $('diagram-lightbox'), vp = $('lightbox-viewport')
+      return dlg?.open && vp && ev.target instanceof Node && vp.contains(ev.target) ? vp : null
     }
 
-    function closeLightbox() {
-      const { dialog } = getEls()
-      if (dialog && dialog.open) dialog.close()
-    }
+    document.addEventListener('click', (ev) => {
+      if (!(ev.target instanceof Element)) return
+      const trig = ev.target.closest('[data-lightbox-trigger]')
+      if (trig) { ev.preventDefault(); return open(trig) }
+      const btn = ev.target.closest('[data-lb-action]')
+      if (btn) {
+        const a = btn.getAttribute('data-lb-action'), dlg = $('diagram-lightbox')
+        if (a === 'zoom-in') setScale(scale + 0.45)
+        else if (a === 'zoom-out') setScale(scale - 0.45)
+        else if (a === 'reset') reset()
+        else if (a === 'close') close()
+        else if (a === 'toggle-mat' && dlg) dlg.dataset.mat = dlg.dataset.mat === 'warm' ? 'light' : 'warm'
+        return
+      }
+      const dlg = $('diagram-lightbox'), vp = $('lightbox-viewport')
+      if (dlg?.open && !dragging && (ev.target === dlg || ev.target === vp)) close()
+    })
 
-    if (!window.__tonyLightboxBound) {
-      window.__tonyLightboxBound = true
+    document.addEventListener('keydown', (ev) => {
+      if ((ev.key === 'Enter' || ev.key === ' ') && ev.target instanceof Element && ev.target.matches('[data-lightbox-trigger]')) {
+        ev.preventDefault(); return open(ev.target)
+      }
+      if (!$('diagram-lightbox')?.open) return
+      if (ev.key === '+' || ev.key === '=') { ev.preventDefault(); setScale(scale + 0.35) }
+      else if (ev.key === '-' || ev.key === '_') { ev.preventDefault(); setScale(scale - 0.35) }
+      else if (ev.key === '0') { ev.preventDefault(); reset() }
+    })
 
-      document.addEventListener('click', (ev) => {
-        const target = ev.target
-        if (!(target instanceof Element)) return
+    document.addEventListener('wheel', (ev) => {
+      if (!inViewport(ev)) return
+      ev.preventDefault()
+      setScale(scale + (ev.deltaY < 0 ? 0.22 : -0.22))
+    }, { passive: false })
 
-        const trigger = target.closest('[data-lightbox-trigger]')
-        if (trigger) {
-          ev.preventDefault()
-          openLightbox(trigger)
-          return
-        }
+    document.addEventListener('dblclick', (ev) => {
+      if (inViewport(ev)) scale > 1.05 ? reset() : setScale(2.1)
+    })
 
-        const actionBtn = target.closest('[data-lb-action]')
-        if (actionBtn) {
-          const action = actionBtn.getAttribute('data-lb-action')
-          if (action === 'zoom-in') setScale(scale + 0.45)
-          else if (action === 'zoom-out') setScale(scale - 0.45)
-          else if (action === 'reset') resetTransform()
-          else if (action === 'close') closeLightbox()
-          else if (action === 'toggle-mat') {
-            const { dialog } = getEls()
-            if (dialog) {
-              dialog.dataset.mat = dialog.dataset.mat === 'warm' ? 'light' : 'warm'
-            }
-          }
-          return
-        }
-
-        const { dialog, viewport } = getEls()
-        if (dialog && dialog.open && (target === dialog || target === viewport)) {
-          if (!dragging) closeLightbox()
-        }
-      })
-
-      document.addEventListener('keydown', (ev) => {
-        const target = ev.target
-        if (
-          (ev.key === 'Enter' || ev.key === ' ') &&
-          target instanceof Element &&
-          target.matches('[data-lightbox-trigger]')
-        ) {
-          ev.preventDefault()
-          openLightbox(target)
-          return
-        }
-
-        const { dialog } = getEls()
-        if (!dialog || !dialog.open) return
-
-        if (ev.key === '+' || ev.key === '=') {
-          ev.preventDefault()
-          setScale(scale + 0.35)
-        } else if (ev.key === '-' || ev.key === '_') {
-          ev.preventDefault()
-          setScale(scale - 0.35)
-        } else if (ev.key === '0') {
-          ev.preventDefault()
-          resetTransform()
-        }
-      })
-
-      document.addEventListener(
-        'wheel',
-        (ev) => {
-          const { dialog, viewport } = getEls()
-          if (!dialog || !dialog.open || !viewport) return
-          if (!(ev.target instanceof Node) || !viewport.contains(ev.target)) return
-          ev.preventDefault()
-          const delta = ev.deltaY < 0 ? 0.22 : -0.22
-          setScale(scale + delta)
-        },
-        { passive: false },
-      )
-
-      document.addEventListener('dblclick', (ev) => {
-        const { dialog, viewport } = getEls()
-        if (!dialog || !dialog.open || !viewport) return
-        if (!(ev.target instanceof Node) || !viewport.contains(ev.target)) return
-        if (scale > 1.05) resetTransform()
-        else setScale(2.1)
-      })
-
-      document.addEventListener('pointerdown', (ev) => {
-        const { dialog, viewport } = getEls()
-        if (!dialog || !dialog.open || !viewport) return
-        if (!(ev.target instanceof Node) || !viewport.contains(ev.target)) return
-        if (ev.button !== 0) return
-
-        dragging = true
-        startX = ev.clientX
-        startY = ev.clientY
-        originTx = tx
-        originTy = ty
-        viewport.classList.add('is-dragging')
-      })
-
-      window.addEventListener('pointermove', (ev) => {
-        if (!dragging) return
-        tx = originTx + (ev.clientX - startX)
-        ty = originTy + (ev.clientY - startY)
-        applyTransform()
-      })
-
-      window.addEventListener('pointerup', () => {
-        if (!dragging) return
-        const { viewport } = getEls()
-        if (viewport) viewport.classList.remove('is-dragging')
-        setTimeout(() => {
-          dragging = false
-        }, 20)
-      })
-    }
+    document.addEventListener('pointerdown', (ev) => {
+      const vp = ev.button === 0 ? inViewport(ev) : null
+      if (!vp) return
+      dragging = true; sx = ev.clientX; sy = ev.clientY; otx = tx; oty = ty
+      vp.classList.add('is-dragging')
+    })
+    addEventListener('pointermove', (ev) => { if (dragging) { tx = otx + ev.clientX - sx; ty = oty + ev.clientY - sy; render() } })
+    addEventListener('pointerup', () => {
+      if (!dragging) return
+      $('lightbox-viewport')?.classList.remove('is-dragging')
+      setTimeout(() => { dragging = false }, 20)
+    })
   })()
 </script>
