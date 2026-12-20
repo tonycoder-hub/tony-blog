@@ -1,0 +1,332 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">多 Agent 系统的热力学反弹、假自动化与五层反熵免疫架构</title>
+  <desc id="desc">左侧展示多 Agent 环境在一次性大扫除后因新增速率大于回收速率触发的热力学反弹机制示意，以及表面绿灯背后隐藏的四类假自动化（F1 调度失约、F2 工作集落空、F3 规则空置、F4 结果落空）与四值判定铁律；右侧展示 L1 至 L5 五层反熵免疫架构与贯穿全栈的独立零 LLM 零触发失联保护反馈轨，回连 L1 限流准入，底部收束为结果兑现与资源归还双回执。</desc>
+
+  <defs>
+    <pattern id="paper-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.95" fill="#C9C0B1" fill-opacity="0.40"/>
+    </pattern>
+
+    <filter id="panel-shadow" x="-2%" y="-2%" width="104%" height="106%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3.5" flood-color="#1F1D1A" flood-opacity="0.06"/>
+    </filter>
+    <filter id="card-shadow" x="-2%" y="-3%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#1F1D1A" flood-opacity="0.045"/>
+    </filter>
+
+    <marker id="arr-ink" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1.5 1.5L8.5 5L1.5 8.5" fill="none" stroke="#1F1D1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-terra" markerWidth="9" markerHeight="9" refX="7.4" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1.5 1.4L7.8 4.5L1.5 7.6" fill="none" stroke="#A83E2F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-slate" markerWidth="9" markerHeight="9" refX="7.4" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1.5 1.4L7.8 4.5L1.5 7.6" fill="none" stroke="#3B556E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-stone" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1.4 1.3L6.8 4L1.4 6.7" fill="none" stroke="#7A7265" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-axis" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1.5 1.4L6.8 4L1.5 6.6" fill="none" stroke="#78716C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+
+    <style>
+      text { font-family: "PingFang SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, "Noto Sans SC", "Inter", sans-serif; fill: #1F1D1A; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .h1 { font-size: 21.5px; font-weight: 800; fill: #1F1D1A; letter-spacing: -0.3px; }
+      .sub { font-size: 13px; font-weight: 500; fill: #5C564D; }
+      .stamp { font-size: 11px; font-weight: 700; fill: #7D7467; letter-spacing: 0.7px; }
+      .sec-pill { font-size: 12.8px; font-weight: 700; fill: #FAF7F2; }
+      .card-h { font-size: 13.4px; font-weight: 800; fill: #1F1D1A; }
+      .layer-h { font-size: 13.6px; font-weight: 800; fill: #1F1D1A; }
+      .body { font-size: 11.9px; font-weight: 500; fill: #2E2A25; }
+      .muted { font-size: 11.4px; font-weight: 500; fill: #5E574D; }
+      .micro { font-size: 10.8px; font-weight: 600; fill: #6B6359; }
+      .pill-t { font-size: 11.2px; font-weight: 700; }
+      .layer-num { font-size: 11.8px; font-weight: 800; fill: #FFFFFF; }
+    </style>
+  </defs>
+
+  <!-- Warm Archival Paper Canvas -->
+  <rect width="1280" height="760" rx="16" fill="#FAF7F2"/>
+  <rect width="1280" height="760" rx="16" fill="url(#paper-dots)"/>
+  <rect x="0.75" y="0.75" width="1278.5" height="758.5" rx="16" fill="none" stroke="#DDD5C7" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="32" y="22" width="4.5" height="46" rx="2.2" fill="#A83E2F"/>
+  <text class="h1" x="48" y="42">多 Agent 系统的热力学反弹、假自动化与五层反熵免疫架构</text>
+  <text class="sub" x="48" y="65">自主开工已普及，自主收尾仍稀缺：每次运行须留下独立可验的「结果兑现 + 资源归还」双回执</text>
+  <rect x="1068" y="23" width="180" height="24" rx="12" fill="#F1EBE0" stroke="#DDD5C7" stroke-width="1"/>
+  <text class="stamp mono" x="1158" y="39" text-anchor="middle">2026.12 · SURVEY MAP</text>
+  <line x1="32" y1="82" x2="1248" y2="82" stroke="#E5DEC9" stroke-width="1.2"/>
+
+  <!-- ==================== LEFT PANEL: REBOUND + 4 PHANTOM MODES (x=32..578, y=96..668) ==================== -->
+  <g filter="url(#panel-shadow)">
+    <rect x="32" y="96" width="546" height="572" rx="13" fill="#FFFFFF" stroke="#DDD5C7" stroke-width="1.5"/>
+  </g>
+  <rect x="48" y="110" width="252" height="28" rx="14" fill="#A83E2F"/>
+  <text class="sec-pill" x="174" y="129" text-anchor="middle">一、热力学反弹与假自动化陷阱</text>
+  <text class="muted" x="312" y="129">资源失控与绿灯静默源于同一收尾缺口</text>
+
+  <!-- Upper Chart Box: Thermodynamic Rebound Mechanism (x=48..562, y=148..356, h=208) -->
+  <rect x="48" y="148" width="514" height="208" rx="10" fill="#FCFBF8" stroke="#E6DFD3" stroke-width="1.2"/>
+  <text class="card-h" x="62" y="170" style="fill:#8C3124">清理后存量反弹机制（新增速率 λ &gt; 回收速率 μ）</text>
+  <rect x="444" y="155" width="106" height="20" rx="10" fill="#F6DFDA" stroke="#E4BEB6" stroke-width="1"/>
+  <text class="micro" x="497" y="169" text-anchor="middle" style="fill:#8C3124">机制示意 · 非实测</text>
+
+  <!-- Axes -->
+  <line x1="116" y1="310" x2="116" y2="188" stroke="#78716C" stroke-width="1.5" marker-end="url(#arr-axis)"/>
+  <line x1="116" y1="310" x2="542" y2="310" stroke="#78716C" stroke-width="1.5" marker-end="url(#arr-axis)"/>
+  <text class="micro" x="124" y="196" style="fill:#5E574D">资源存量 <tspan class="mono">S(t)</tspan></text>
+
+  <!-- Reference levels: B, Midpoint, A -->
+  <line x1="116" y1="212" x2="528" y2="212" stroke="#DECBC6" stroke-width="1.1" stroke-dasharray="4 4"/>
+  <text class="micro" x="108" y="216" text-anchor="end" style="fill:#8C3124"><tspan class="mono">B</tspan> 清理前</text>
+
+  <line x1="116" y1="254" x2="528" y2="254" stroke="#D9BA82" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text class="micro" x="108" y="258" text-anchor="end" style="fill:#9A6324">½ 红利线</text>
+
+  <line x1="116" y1="296" x2="528" y2="296" stroke="#D8D2C6" stroke-width="1" stroke-dasharray="3 3"/>
+  <text class="micro" x="108" y="300" text-anchor="end" style="fill:#2E6A56"><tspan class="mono">A</tspan> 清理后</text>
+
+  <!-- Curves -->
+  <!-- Pre-cleanup stock -->
+  <path d="M 118,212 H 154" fill="none" stroke="#8C3124" stroke-width="2.4"/>
+  <!-- One-shot cleanup drop -->
+  <path d="M 154,212 L 170,296" fill="none" stroke="#2E6A56" stroke-width="2.6"/>
+  <circle cx="154" cy="212" r="3.6" fill="#8C3124"/>
+  <circle cx="170" cy="296" r="3.8" fill="#2E6A56"/>
+
+  <!-- Rebound curve (dashed terracotta) crossing y=254 near x=350 -->
+  <path d="M 170,296 C 246,292 296,277 350,254 C 406,230 460,218 522,213" fill="none" stroke="#A83E2F" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arr-terra)"/>
+  <!-- Half-life intersection marker -->
+  <line x1="350" y1="254" x2="350" y2="310" stroke="#9A6324" stroke-width="1.3" stroke-dasharray="3 3"/>
+  <circle cx="350" cy="254" r="4" fill="#FDF8EE" stroke="#9A6324" stroke-width="2"/>
+
+  <!-- Controlled baseline (dotted sage) -->
+  <path d="M 170,296 C 264,295 392,294 524,292" fill="none" stroke="#2E6A56" stroke-width="1.9" stroke-dasharray="3 3"/>
+  <text class="micro" x="522" y="285" text-anchor="end" style="fill:#2E6A56">持续免疫稳态（λ ≤ μ）</text>
+
+  <!-- Chart annotations -->
+  <rect x="236" y="183" width="268" height="20" rx="5" fill="#FDF3F0" stroke="#E5BFB7" stroke-width="1"/>
+  <text class="micro" x="370" y="197" text-anchor="middle" style="fill:#8C3124">并行复制 + 宿主机放大 + 自维持空转</text>
+
+  <text class="micro" x="178" y="229" style="fill:#2E6A56">集中清理</text>
+  <text class="micro" x="178" y="244" style="fill:#5E574D">仅压低初值 A</text>
+
+  <!-- X-axis labels -->
+  <text class="micro mono" x="170" y="325" text-anchor="middle">D0 清理</text>
+  <text class="micro mono" x="350" y="325" text-anchor="middle" style="fill:#9A6324;font-weight:700">T½ 清理红利半衰</text>
+  <text class="micro mono" x="508" y="325" text-anchor="middle" style="fill:#8C3124">持续回弹 (λ &gt; μ)</text>
+
+  <!-- Equation footer inside chart -->
+  <text class="micro mono" x="62" y="346" style="fill:#5E574D">dS/dt = λ(新增) − μ(回收) · T½ = inf{ t &gt; 0 : S(t) ≥ A + (B−A)/2 }</text>
+
+  <!-- Lower Section A2: Four Modes of Vacuous / Phantom Automation (x=48..562, y=368..654) -->
+  <text class="card-h" x="48" y="385">假自动化的「四种零」：面板全绿，执行链却已静默断裂</text>
+  <circle cx="428" cy="381" r="4.2" fill="#2E9E5B"/>
+  <text class="micro" x="437" y="385" style="fill:#285245">表面绿灯</text>
+  <circle cx="500" cy="381" r="4.2" fill="#A83E2F"/>
+  <text class="micro" x="509" y="385" style="fill:#8C3124">真实为零</text>
+
+  <!-- Card F1 (Top-Left: x=48..298, y=396..496, w=250, h=100) -->
+  <g filter="url(#card-shadow)">
+    <rect x="48" y="396" width="250" height="100" rx="9" fill="#FDF7F5" stroke="#DFB4AC" stroke-width="1.3"/>
+    <rect x="48" y="396" width="5" height="100" rx="2.5" fill="#A83E2F"/>
+  </g>
+  <circle cx="65" cy="415" r="4.5" fill="#2E9E5B"/>
+  <text class="card-h" x="76" y="420" style="fill:#8C3124">F1 · 调度失约</text>
+  <rect x="232" y="405" width="56" height="20" rx="10" fill="#F6DFDA"/>
+  <text class="pill-t" x="260" y="419" text-anchor="middle" style="fill:#8C3124">零启动</text>
+  <text class="body" x="62" y="444">表面：配置启用 / 模型口头承诺</text>
+  <text class="muted" x="62" y="464">实质：到期从未触发或升级丢失</text>
+  <text class="micro mono" x="62" y="485" style="fill:#3B556E">证伪：实启 / 外部日历应启</text>
+
+  <!-- Card F2 (Top-Right: x=312..562, y=396..496, w=250, h=100) -->
+  <g filter="url(#card-shadow)">
+    <rect x="312" y="396" width="250" height="100" rx="9" fill="#FDF8EE" stroke="#DFC592" stroke-width="1.3"/>
+    <rect x="312" y="396" width="5" height="100" rx="2.5" fill="#B86B1A"/>
+  </g>
+  <circle cx="329" cy="415" r="4.5" fill="#2E9E5B"/>
+  <text class="card-h" x="340" y="420" style="fill:#7C4A03">F2 · 工作集落空</text>
+  <rect x="496" y="405" width="56" height="20" rx="10" fill="#F5E7C8"/>
+  <text class="pill-t" x="524" y="419" text-anchor="middle" style="fill:#7C4A03">零发现</text>
+  <text class="body" x="326" y="444">表面：进程 exit 0 / 告警数下降</text>
+  <text class="muted" x="326" y="464">实质：0 测试或被抑制规则清空</text>
+  <text class="micro mono" x="326" y="485" style="fill:#3B556E">证伪：实处理 / 独立清单应发现</text>
+
+  <!-- Card F3 (Bottom-Left: x=48..298, y=506..606, w=250, h=100) -->
+  <g filter="url(#card-shadow)">
+    <rect x="48" y="506" width="250" height="100" rx="9" fill="#FDF8EE" stroke="#DFC592" stroke-width="1.3"/>
+    <rect x="48" y="506" width="5" height="100" rx="2.5" fill="#9A6324"/>
+  </g>
+  <circle cx="65" cy="525" r="4.5" fill="#2E9E5B"/>
+  <text class="card-h" x="76" y="530" style="fill:#7C4A03">F3 · 规则空置</text>
+  <rect x="232" y="515" width="56" height="20" rx="10" fill="#F5E7C8"/>
+  <text class="pill-t" x="260" y="529" text-anchor="middle" style="fill:#7C4A03">零触发</text>
+  <text class="body" x="62" y="554">表面：护栏在线 / 路由零报错</text>
+  <text class="muted" x="62" y="574">实质：分数拥挤或错配，正例不响</text>
+  <text class="micro mono" x="62" y="595" style="fill:#3B556E">证伪：正例命中 / 独立应命中数</text>
+
+  <!-- Card F4 (Bottom-Right: x=312..562, y=506..606, w=250, h=100) -->
+  <g filter="url(#card-shadow)">
+    <rect x="312" y="506" width="250" height="100" rx="9" fill="#FDF7F5" stroke="#DFB4AC" stroke-width="1.3"/>
+    <rect x="312" y="506" width="5" height="100" rx="2.5" fill="#A83E2F"/>
+  </g>
+  <circle cx="329" cy="525" r="4.5" fill="#2E9E5B"/>
+  <text class="card-h" x="340" y="530" style="fill:#8C3124">F4 · 结果落空</text>
+  <rect x="496" y="515" width="56" height="20" rx="10" fill="#F6DFDA"/>
+  <text class="pill-t" x="524" y="529" text-anchor="middle" style="fill:#8C3124">零交付</text>
+  <text class="body" x="326" y="554">表面：HTTP 200 / 模型自报完成</text>
+  <text class="muted" x="326" y="574">实质：目标未变或误改生产数据</text>
+  <text class="micro mono" x="326" y="595" style="fill:#3B556E">证伪：外部终态验收 / 应交付数</text>
+
+  <!-- Four-Value Judgment Bar (x=48..562, y=616..654, h=38) -->
+  <rect x="48" y="616" width="514" height="38" rx="8" fill="#F7EFE7" stroke="#D8B3A0" stroke-width="1.2"/>
+  <text class="pill-t" x="305" y="639" text-anchor="middle" style="fill:#7A351D">四值铁律：无机会 = N/A · 有机会未动 = FAIL · 无法证有无 = UNKNOWN · 独立验收 = PASS</text>
+
+  <!-- ==================== BRIDGE CONNECTOR (x=578..614) ==================== -->
+  <path d="M 578,252 H 593 V 502 H 578" fill="none" stroke="#8C8375" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="593" y1="382" x2="610" y2="382" stroke="#1F1D1A" stroke-width="2.2" marker-end="url(#arr-ink)"/>
+
+  <!-- ==================== RIGHT PANEL: 5-LAYER IMMUNE STACK + RAIL (x=614..1248, y=96..668) ==================== -->
+  <g filter="url(#panel-shadow)">
+    <rect x="614" y="96" width="634" height="572" rx="13" fill="#FFFFFF" stroke="#2E6A56" stroke-width="1.6"/>
+  </g>
+  <rect x="630" y="110" width="286" height="28" rx="14" fill="#2E6A56"/>
+  <text class="sec-pill" x="773" y="129" text-anchor="middle">二、五层反熵免疫架构与独立反馈轨</text>
+  <text class="muted" x="928" y="129">用确定性闭环取代周期人工扫除</text>
+
+  <!-- L1 Card (x=630..1074, w=444, y=148..238, h=90) -->
+  <g filter="url(#card-shadow)">
+    <rect x="630" y="148" width="444" height="90" rx="9" fill="#EAF3EF" stroke="#7FB09C" stroke-width="1.5"/>
+  </g>
+  <rect x="642" y="158" width="34" height="22" rx="5.5" fill="#2E6A56"/>
+  <text class="layer-num mono" x="659" y="173" text-anchor="middle">L1</text>
+  <text class="layer-h" x="684" y="174" style="fill:#1B4739">资源生命周期与一次性沙盒</text>
+  <rect x="978" y="158" width="84" height="22" rx="11" fill="#FFFFFF" stroke="#A6C8BA" stroke-width="1"/>
+  <text class="pill-t mono" x="1020" y="173" text-anchor="middle" style="fill:#285245">Lifecycle</text>
+  <text class="body" x="644" y="202">• 建时绑定所有者、租约 TTL 与预算，异常退出按租约回收</text>
+  <text class="body" x="644" y="224">• Harness 一次性目录交付即整树销毁 + CoW 共享块工作树</text>
+
+  <line x1="852" y1="238" x2="852" y2="249" stroke="#7A7265" stroke-width="1.7" marker-end="url(#arr-stone)"/>
+
+  <!-- L2 Card (x=630..1074, w=444, y=251..341, h=90) -->
+  <g filter="url(#card-shadow)">
+    <rect x="630" y="251" width="444" height="90" rx="9" fill="#EEF3F7" stroke="#8EA8BE" stroke-width="1.5"/>
+  </g>
+  <rect x="642" y="261" width="34" height="22" rx="5.5" fill="#3B556E"/>
+  <text class="layer-num mono" x="659" y="276" text-anchor="middle">L2</text>
+  <text class="layer-h" x="684" y="277" style="fill:#233B50">宿主机隔离与写入预算</text>
+  <rect x="978" y="261" width="84" height="22" rx="11" fill="#FFFFFF" stroke="#B0C4D4" stroke-width="1"/>
+  <text class="pill-t mono" x="1020" y="276" text-anchor="middle" style="fill:#2E4B63">Host Guard</text>
+  <text class="body" x="644" y="305">• 隔离高频写入目录与索引范围，限制缓存与日志写入配额</text>
+  <text class="body" x="644" y="327">• 客户端指数退避 + 重试上限 + 仓库外运行时只读安全审计</text>
+
+  <line x1="852" y1="341" x2="852" y2="352" stroke="#7A7265" stroke-width="1.7" marker-end="url(#arr-stone)"/>
+
+  <!-- L3 Card (x=630..1074, w=444, y=354..444, h=90) -->
+  <g filter="url(#card-shadow)">
+    <rect x="630" y="354" width="444" height="90" rx="9" fill="#F6F2EA" stroke="#C4B8A4" stroke-width="1.5"/>
+  </g>
+  <rect x="642" y="364" width="34" height="22" rx="5.5" fill="#6F6454"/>
+  <text class="layer-num mono" x="659" y="379" text-anchor="middle">L3</text>
+  <text class="layer-h" x="684" y="380" style="fill:#3F382E">独立时钟、零 LLM 心跳与覆盖核对</text>
+  <rect x="978" y="364" width="84" height="22" rx="11" fill="#FFFFFF" stroke="#D1C7B6" stroke-width="1"/>
+  <text class="pill-t mono" x="1020" y="379" text-anchor="middle" style="fill:#595043">Clock</text>
+  <text class="body" x="644" y="408">• 外部日历预登记应执行清单；零 LLM 定时心跳与内存哨兵</text>
+  <text class="body" x="644" y="430">• 心跳与告警解耦（连漏两次告警）；拒收「0 测试」假绿</text>
+
+  <line x1="852" y1="444" x2="852" y2="455" stroke="#7A7265" stroke-width="1.7" marker-end="url(#arr-stone)"/>
+
+  <!-- L4 Card (x=630..1074, w=444, y=457..547, h=90) -->
+  <g filter="url(#card-shadow)">
+    <rect x="630" y="457" width="444" height="90" rx="9" fill="#FDF8EE" stroke="#D4B475" stroke-width="1.5"/>
+  </g>
+  <rect x="642" y="467" width="34" height="22" rx="5.5" fill="#9A6324"/>
+  <text class="layer-num mono" x="659" y="482" text-anchor="middle">L4</text>
+  <text class="layer-h" x="684" y="483" style="fill:#7C4A03">进度指纹、正例演练与写前模拟</text>
+  <rect x="978" y="467" width="84" height="22" rx="11" fill="#FFFFFF" stroke="#E0C896" stroke-width="1"/>
+  <text class="pill-t mono" x="1020" y="482" text-anchor="middle" style="fill:#7C4A03">Progress</text>
+  <text class="body" x="644" y="511">• 锚定完成条件的进度熔断；只读预演 + 事务内影响行数回滚</text>
+  <text class="body" x="644" y="533">• 追踪规则命中率与条件间隔；定期注入合成正例与假故障</text>
+
+  <line x1="852" y1="547" x2="852" y2="558" stroke="#7A7265" stroke-width="1.7" marker-end="url(#arr-stone)"/>
+
+  <!-- L5 Card (x=630..1074, w=444, y=560..650, h=90) -->
+  <g filter="url(#card-shadow)">
+    <rect x="630" y="560" width="444" height="90" rx="9" fill="#EEF5F1" stroke="#6CA18B" stroke-width="1.5"/>
+  </g>
+  <rect x="642" y="570" width="34" height="22" rx="5.5" fill="#245444"/>
+  <text class="layer-num mono" x="659" y="585" text-anchor="middle">L5</text>
+  <text class="layer-h" x="684" y="586" style="fill:#1B4739">终态验收、写入门禁与持续漂移治理</text>
+  <rect x="978" y="570" width="84" height="22" rx="11" fill="#FFFFFF" stroke="#A6C8BA" stroke-width="1"/>
+  <text class="pill-t mono" x="1020" y="585" text-anchor="middle" style="fill:#245444">Outcome</text>
+  <text class="body" x="644" y="614">• 非 LLM 写入验收阻断；外部目标终态回读 + pass^k 评估</text>
+  <text class="body" x="644" y="636">• 固定模型版本 + 窄判分器巡检 + 周度事故转永久不变量</text>
+
+  <!-- ==================== INDEPENDENT ZERO-LLM FEEDBACK RAIL (x=1074..1234) ==================== -->
+  <!-- Spine connecting L5, L4, L3 up to L1 admission throttle -->
+  <path d="M 1074,605 H 1094 V 193 H 1078" fill="none" stroke="#3B556E" stroke-width="2.1" stroke-dasharray="5 3" marker-end="url(#arr-terra)"/>
+  <line x1="1074" y1="502" x2="1094" y2="502" stroke="#3B556E" stroke-width="2.1" stroke-dasharray="5 3"/>
+  <line x1="1074" y1="399" x2="1094" y2="399" stroke="#3B556E" stroke-width="2.1" stroke-dasharray="5 3"/>
+  <circle cx="1094" cy="502" r="3.2" fill="#3B556E"/>
+  <circle cx="1094" cy="399" r="3.2" fill="#3B556E"/>
+  <circle cx="1094" cy="605" r="3.2" fill="#3B556E"/>
+
+  <!-- Rail Callout Card (x=1108..1234, w=126, y=150..648, h=498) -->
+  <g filter="url(#card-shadow)">
+    <rect x="1108" y="150" width="126" height="498" rx="10" fill="#F2F5F8" stroke="#7B93AA" stroke-width="1.5"/>
+  </g>
+  <!-- Top Throttle Action Box -->
+  <rect x="1116" y="158" width="110" height="44" rx="7" fill="#A83E2F"/>
+  <text class="pill-t" x="1171" y="177" text-anchor="middle" style="fill:#FFFFFF">回连 L1 限流</text>
+  <text class="micro" x="1171" y="194" text-anchor="middle" style="fill:#FCEBE8">冻结同类新增</text>
+
+  <!-- Upward connector arrow inside card -->
+  <line x1="1171" y1="222" x2="1171" y2="207" stroke="#A83E2F" stroke-width="1.8" marker-end="url(#arr-terra)"/>
+
+  <!-- Rail Title Box -->
+  <rect x="1116" y="226" width="110" height="46" rx="7" fill="#3B556E"/>
+  <text class="pill-t" x="1171" y="246" text-anchor="middle" style="fill:#FFFFFF">零触发</text>
+  <text class="pill-t" x="1171" y="264" text-anchor="middle" style="fill:#FFFFFF">失联保护轨</text>
+
+  <text class="micro mono" x="1171" y="291" text-anchor="middle" style="fill:#3B556E">Zero-LLM Rail</text>
+  <text class="micro" x="1171" y="308" text-anchor="middle" style="fill:#5E574D">独立时钟故障域</text>
+  <line x1="1122" y1="320" x2="1220" y2="320" stroke="#C4D2DE" stroke-width="1.2"/>
+
+  <text class="pill-t" x="1171" y="340" text-anchor="middle" style="fill:#1F1D1A">四大负向哨兵</text>
+
+  <!-- 4 Sentinel Chips -->
+  <rect x="1118" y="350" width="106" height="40" rx="6" fill="#FFFFFF" stroke="#C4D2DE" stroke-width="1"/>
+  <text class="pill-t" x="1171" y="367" text-anchor="middle" style="fill:#8C3124">① 应跑未跑</text>
+  <text class="micro" x="1171" y="383" text-anchor="middle">外部日历逾期</text>
+
+  <rect x="1118" y="398" width="106" height="40" rx="6" fill="#FFFFFF" stroke="#C4D2DE" stroke-width="1"/>
+  <text class="pill-t" x="1171" y="415" text-anchor="middle" style="fill:#7C4A03">② 应触未触</text>
+  <text class="micro" x="1171" y="431" text-anchor="middle">正例零命中</text>
+
+  <rect x="1118" y="446" width="106" height="40" rx="6" fill="#FFFFFF" stroke="#C4D2DE" stroke-width="1"/>
+  <text class="pill-t" x="1171" y="463" text-anchor="middle" style="fill:#8C3124">③ 有跑无果</text>
+  <text class="micro" x="1171" y="479" text-anchor="middle">终态未兑现</text>
+
+  <rect x="1118" y="494" width="106" height="40" rx="6" fill="#FFFFFF" stroke="#C4D2DE" stroke-width="1"/>
+  <text class="pill-t" x="1171" y="511" text-anchor="middle" style="fill:#3B556E">④ 已完未收</text>
+  <text class="micro" x="1171" y="527" text-anchor="middle">租约后仍残留</text>
+
+  <line x1="1122" y1="548" x2="1220" y2="548" stroke="#C4D2DE" stroke-width="1.2"/>
+  <text class="pill-t" x="1171" y="568" text-anchor="middle" style="fill:#2E6A56">恢复前必验</text>
+  <text class="micro" x="1171" y="588" text-anchor="middle" style="fill:#2E2A25">保留资源释放通道</text>
+  <text class="micro" x="1171" y="607" text-anchor="middle" style="fill:#2E2A25">注入隔离合成正例</text>
+  <text class="micro" x="1171" y="626" text-anchor="middle" style="fill:#2E2A25">确认告警链路可达</text>
+
+  <!-- ==================== BOTTOM DUAL-RECEIPT BANNER (x=32..1248, y=684..740) ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="32" y="684" width="1216" height="56" rx="11" fill="#1E463A"/>
+  </g>
+  <rect x="48" y="698" width="132" height="28" rx="6" fill="#2E6A56"/>
+  <text class="sec-pill" x="114" y="717" text-anchor="middle">自主收尾双回执</text>
+  <text class="card-h" x="206" y="717" style="fill:#FAF7F2;font-weight:700">① 目标系统独立确认：到期承诺的结果已真实兑现</text>
+  <line x1="704" y1="697" x2="704" y2="727" stroke="#538B78" stroke-width="1.4"/>
+  <text class="card-h" x="730" y="717" style="fill:#FAF7F2;font-weight:700">② 宿主环境独立确认：运行派生的资源已彻底归还</text>
+</svg>

@@ -1,0 +1,316 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="872" viewBox="0 0 1340 872" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">编码 Agent 本地路由：三类架构的语义责任与 HTTP 200/529 提交边界</title>
+  <desc id="desc">上层对比多协议翻译网关、极简透明本地路由与客户端直连单端点三类路径的语义责任及字节保真边界；下层展示以 HTTP 200 响应头提交边界为不可逆分水岭的故障处理时间线：提交前按 RFC 9209 分类并在有界策略下返回 Anthropic JSON 529 overloaded_error 交由 Agent 自主发起 fallbackModel 新请求；提交后仅透传上游 event: error 或通过断连/RST_STREAM 干净中止流，严禁合成 tool_result 或跨模型续接字节。</desc>
+
+  <defs>
+    <pattern id="paper-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.95" fill="#C9BFAF" fill-opacity="0.40"/>
+    </pattern>
+
+    <filter id="panel-shadow" x="-2%" y="-2%" width="104%" height="106%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3.2" flood-color="#1F1D1A" flood-opacity="0.055"/>
+    </filter>
+    <filter id="card-shadow" x="-2%" y="-3%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="1.4" stdDeviation="2" flood-color="#1F1D1A" flood-opacity="0.045"/>
+    </filter>
+
+    <marker id="arr-ink" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1.5 1.5L7.8 4.5L1.5 7.5" fill="none" stroke="#1F1D1A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-slate" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1.5 1.5L7.8 4.5L1.5 7.5" fill="none" stroke="#335675" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-sage" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1.5 1.5L7.8 4.5L1.5 7.5" fill="none" stroke="#2D6A5B" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-ochre" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1.5 1.5L7.8 4.5L1.5 7.5" fill="none" stroke="#8F5B1E" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-terra" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1.5 1.5L7.8 4.5L1.5 7.5" fill="none" stroke="#A83E2F" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-stone" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1.5 1.5L7.8 4.5L1.5 7.5" fill="none" stroke="#6F6556" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+
+    <style>
+      text { font-family: "PingFang SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, "Noto Sans SC", "Inter", sans-serif; fill: #1F1D1A; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .h1 { font-size: 21.5px; font-weight: 800; fill: #1F1D1A; letter-spacing: -0.3px; }
+      .sub { font-size: 13px; font-weight: 500; fill: #57524A; }
+      .stamp { font-size: 11px; font-weight: 700; fill: #8C8375; letter-spacing: 0.7px; }
+      .sec-pill { font-size: 12.6px; font-weight: 700; fill: #FAF7F2; }
+      .lane-h { font-size: 13.6px; font-weight: 800; fill: #1F1D1A; }
+      .node-h { font-size: 12.6px; font-weight: 700; fill: #1F1D1A; }
+      .body { font-size: 11.7px; font-weight: 500; fill: #2E2A25; }
+      .muted { font-size: 11.2px; font-weight: 500; fill: #5E574D; }
+      .micro { font-size: 10.5px; font-weight: 600; fill: #5E574D; }
+      .nano { font-size: 9.8px; font-weight: 600; fill: #5E574D; }
+      .pill-t { font-size: 11.1px; font-weight: 700; }
+      .zone-h { font-size: 12.8px; font-weight: 800; }
+      .takeaway { font-size: 13.6px; font-weight: 700; fill: #1F1D1A; }
+    </style>
+  </defs>
+
+  <!-- Warm Archival Paper Canvas -->
+  <rect width="1340" height="872" rx="16" fill="#FAF7F2"/>
+  <rect width="1340" height="872" rx="16" fill="url(#paper-dots)"/>
+  <rect x="0.75" y="0.75" width="1338.5" height="870.5" rx="16" fill="none" stroke="#DDD5C7" stroke-width="1.5"/>
+
+  <!-- ==================== HEADER (y=18..82) ==================== -->
+  <rect x="28" y="21" width="4.5" height="47" rx="2.2" fill="#A83E2F"/>
+  <text class="h1" x="44" y="42">编码 Agent 本地路由：三类架构的语义责任与 HTTP 200/529 提交边界</text>
+  <text class="sub" x="44" y="65">协议趋同后，透明分流用极小可信计算基守住字节保真与凭据隔离；响应头一经提交，任何代理都无法撤回已交付的生成过程</text>
+  <rect x="1126" y="21" width="186" height="24" rx="12" fill="#F1EBE0" stroke="#DDD5C7" stroke-width="1"/>
+  <text class="stamp mono" x="1219" y="37" text-anchor="middle">2026.12 · ROUTING MAP</text>
+  <line x1="28" y1="81" x2="1312" y2="81" stroke="#E5DEC9" stroke-width="1.2"/>
+
+  <!-- ==================== UPPER PANEL: 3 ARCHITECTURES (x=28..1312, y=93..372, h=279) ==================== -->
+  <g filter="url(#panel-shadow)">
+    <rect x="28" y="93" width="1284" height="279" rx="13" fill="#FFFFFF" stroke="#DDD5C7" stroke-width="1.4"/>
+  </g>
+  <rect x="44" y="106" width="270" height="26" rx="13" fill="#1F1D1A"/>
+  <text class="sec-pill" x="179" y="123" text-anchor="middle">一、三类路由路径的语义责任对比</text>
+  <text class="muted" x="328" y="123">真正分水岭不在 Go/Rust 或 Python，而在中间层是否解析、转换并改写应用层消息体（同一产品可提供 A/B 双轨）</text>
+
+  <!-- Lane A: Multi-Protocol Translating Gateway (y=142..206, h=64) -->
+  <g filter="url(#card-shadow)">
+    <rect x="44" y="142" width="1252" height="64" rx="9" fill="#F4F7FA" stroke="#B8CBE0" stroke-width="1.3"/>
+    <rect x="44" y="142" width="6" height="64" rx="3" fill="#335675"/>
+  </g>
+  <text class="lane-h" x="62" y="168" style="fill:#1D3B58">A · 多协议翻译网关</text>
+  <text class="micro mono" x="62" y="188" style="fill:#526C85">LiteLLM / Bifrost(翻译态)</text>
+
+  <rect x="242" y="154" width="74" height="40" rx="7" fill="#FFFFFF" stroke="#8EA8BE" stroke-width="1.2"/>
+  <text class="node-h" x="279" y="178" text-anchor="middle">Agent</text>
+  <line x1="316" y1="174" x2="342" y2="174" stroke="#335675" stroke-width="1.9" marker-end="url(#arr-slate)"/>
+
+  <rect x="346" y="150" width="306" height="48" rx="7" fill="#FFFFFF" stroke="#335675" stroke-width="1.4"/>
+  <text class="node-h" x="499" y="170" text-anchor="middle" style="fill:#1D3B58">反序列化 ⇄ 统一 IR ⇄ 白名单重建</text>
+  <text class="micro" x="499" y="188" text-anchor="middle" style="fill:#526C85">映射 beta 头 · effort/thinking · cache_control</text>
+  <line x1="652" y1="174" x2="678" y2="174" stroke="#335675" stroke-width="1.9" marker-end="url(#arr-slate)"/>
+
+  <rect x="682" y="152" width="174" height="44" rx="7" fill="#FFFFFF" stroke="#8EA8BE" stroke-width="1.2"/>
+  <text class="node-h" x="769" y="170" text-anchor="middle">异构上游</text>
+  <text class="nano mono" x="769" y="187" text-anchor="middle">OpenAI · Bedrock · Gemini</text>
+
+  <rect x="868" y="150" width="414" height="48" rx="7" fill="#FDF2EF" stroke="#E4BEB6" stroke-width="1.1"/>
+  <text class="body" x="880" y="170" style="fill:#285245"><tspan font-weight="700">得：</tspan>跨协议兼容、集中分账与内容级 DLP</text>
+  <text class="body" x="880" y="189" style="fill:#8B2618"><tspan font-weight="700">失：</tspan>协议演进滞后、HTTP 200 缓存击穿、凭据单点汇聚</text>
+
+  <!-- Lane B: Minimal Transparent Local Router (y=216..294, h=78) -->
+  <g filter="url(#card-shadow)">
+    <rect x="44" y="216" width="1252" height="78" rx="9" fill="#EEF6F2" stroke="#2D6A5B" stroke-width="1.7"/>
+    <rect x="44" y="216" width="6" height="78" rx="3" fill="#2D6A5B"/>
+  </g>
+  <text class="lane-h" x="62" y="246" style="fill:#1B4A3E">B · 极简透明本地路由</text>
+  <rect x="62" y="256" width="156" height="22" rx="11" fill="#2D6A5B"/>
+  <text class="pill-t" x="140" y="271" text-anchor="middle" style="fill:#FFFFFF">同协议零改写字节保真</text>
+
+  <rect x="242" y="232" width="74" height="46" rx="7" fill="#FFFFFF" stroke="#2D6A5B" stroke-width="1.3"/>
+  <text class="node-h" x="279" y="252" text-anchor="middle">Agent</text>
+  <text class="micro" x="279" y="268" text-anchor="middle" style="fill:#5E574D">占位符密钥</text>
+
+  <line x1="316" y1="255" x2="332" y2="255" stroke="#2D6A5B" stroke-width="2" marker-end="url(#arr-sage)"/>
+
+  <!-- JSON Payload Chip 1 -->
+  <rect x="336" y="236" width="80" height="38" rx="6" fill="#FFFFFF" stroke="#2D6A5B" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <text class="micro mono" x="376" y="252" text-anchor="middle" style="fill:#1B4A3E">JSON 原体</text>
+  <text class="nano mono" x="376" y="267" text-anchor="middle" style="fill:#2D6A5B">sha:A9F3</text>
+
+  <line x1="416" y1="255" x2="432" y2="255" stroke="#2D6A5B" stroke-width="2" marker-end="url(#arr-sage)"/>
+
+  <!-- Transparent Router Core Box -->
+  <rect x="436" y="226" width="218" height="58" rx="8" fill="#FFFFFF" stroke="#2D6A5B" stroke-width="1.7"/>
+  <text class="node-h" x="545" y="245" text-anchor="middle" style="fill:#1B4A3E">有界窥探 model + 凭据隔离</text>
+  <text class="nano" x="545" y="262" text-anchor="middle" style="fill:#2D6A5B">剥离入站鉴权 → 按上游重注独立密钥</text>
+  <text class="nano mono" x="545" y="277" text-anchor="middle" style="fill:#5E574D">127.0.0.1 · 禁代理继承 · 零响应体日志</text>
+
+  <line x1="654" y1="255" x2="670" y2="255" stroke="#2D6A5B" stroke-width="2" marker-end="url(#arr-sage)"/>
+
+  <!-- JSON Payload Chip 2 -->
+  <rect x="674" y="236" width="86" height="38" rx="6" fill="#DFF0E8" stroke="#2D6A5B" stroke-width="1.3"/>
+  <text class="micro mono" x="717" y="252" text-anchor="middle" style="fill:#1B4A3E">字节一致 ✓</text>
+  <text class="nano mono" x="717" y="267" text-anchor="middle" style="fill:#2D6A5B">sha:A9F3</text>
+
+  <line x1="760" y1="255" x2="776" y2="255" stroke="#2D6A5B" stroke-width="2" marker-end="url(#arr-sage)"/>
+
+  <rect x="780" y="231" width="174" height="48" rx="7" fill="#FFFFFF" stroke="#2D6A5B" stroke-width="1.3"/>
+  <text class="node-h" x="867" y="251" text-anchor="middle" style="fill:#1B4A3E">兼容 /v1/messages</text>
+  <text class="nano mono" x="867" y="269" text-anchor="middle">云端 · llama.cpp · vLLM</text>
+
+  <rect x="966" y="226" width="316" height="58" rx="7" fill="#FFFFFF" stroke="#97C2B4" stroke-width="1.2"/>
+  <text class="body" x="978" y="245" style="fill:#1B4A3E"><tspan font-weight="700">得：</tspan>零翻译税、保 KV/Prompt 缓存、小 TCB</text>
+  <text class="body" x="978" y="262" style="fill:#1B4A3E"><tspan font-weight="700">　　</tspan>跨云/本地混跑严隔密钥与出境策略</text>
+  <text class="micro" x="978" y="279" style="fill:#6E4B1A"><tspan font-weight="700">界：</tspan>依赖上游原生兼容；零改写下不可改别名</text>
+
+  <!-- Lane C: Direct Client SDK (y=304..360, h=56) -->
+  <g filter="url(#card-shadow)">
+    <rect x="44" y="304" width="1252" height="56" rx="9" fill="#F7F3EC" stroke="#CFC3B0" stroke-width="1.3"/>
+    <rect x="44" y="304" width="6" height="56" rx="3" fill="#6F6556"/>
+  </g>
+  <text class="lane-h" x="62" y="328" style="fill:#3F382E">C · 客户端直连单端点</text>
+  <text class="micro mono" x="62" y="346" style="fill:#6F6556">ANTHROPIC_BASE_URL 直连</text>
+
+  <rect x="242" y="313" width="74" height="38" rx="7" fill="#FFFFFF" stroke="#BFB29E" stroke-width="1.2"/>
+  <text class="node-h" x="279" y="336" text-anchor="middle">Agent</text>
+  <line x1="316" y1="332" x2="678" y2="332" stroke="#6F6556" stroke-width="1.8" marker-end="url(#arr-stone)"/>
+  <rect x="406" y="320" width="186" height="24" rx="12" fill="#FFFFFF" stroke="#CFC3B0" stroke-width="1"/>
+  <text class="micro" x="499" y="336" text-anchor="middle" style="fill:#4A453E">零中间层 · 直接 TLS / 回环连接</text>
+
+  <rect x="682" y="313" width="174" height="38" rx="7" fill="#FFFFFF" stroke="#BFB29E" stroke-width="1.2"/>
+  <text class="node-h" x="769" y="336" text-anchor="middle">单一兼容端点</text>
+
+  <rect x="868" y="312" width="414" height="40" rx="7" fill="#FFFFFF" stroke="#D5CBB8" stroke-width="1.1"/>
+  <text class="body" x="880" y="329" style="fill:#3F382E"><tspan font-weight="700">得：</tspan>中间故障点最少，官方新特性支持最直接</text>
+  <text class="micro" x="880" y="345" style="fill:#7A4E1A"><tspan font-weight="700">失：</tspan>单端点单密钥，多云与本地混用易串钥且缺策略隔离</text>
+
+  <!-- ==================== LOWER PANEL: PROTOCOL TIMELINE (x=28..1312, y=384..798, h=414) ==================== -->
+  <g filter="url(#panel-shadow)">
+    <rect x="28" y="384" width="1284" height="414" rx="13" fill="#FFFFFF" stroke="#DDD5C7" stroke-width="1.4"/>
+  </g>
+  <rect x="44" y="397" width="430" height="26" rx="13" fill="#A83E2F"/>
+  <text class="sec-pill" x="259" y="414" text-anchor="middle">二、不可逆协议时间线：HTTP 200 提交边界与 529 语义降级</text>
+
+  <rect x="854" y="399" width="210" height="22" rx="11" fill="#FDF8EE" stroke="#DEC59A" stroke-width="1"/>
+  <text class="micro" x="959" y="414" text-anchor="middle" style="fill:#7A4E1A">左侧：提交前可表达有界 529 信号</text>
+  <rect x="1074" y="399" width="222" height="22" rx="11" fill="#FDF2EF" stroke="#D9988C" stroke-width="1"/>
+  <text class="micro" x="1185" y="414" text-anchor="middle" style="fill:#8B2618">右侧：提交后仅透传或干净中止流</text>
+
+  <!-- LEFT HALF: PRE-COMMIT ZONE (x=44..646, y=448..784) -->
+  <rect x="44" y="448" width="602" height="336" rx="10" fill="#FDFBF6" stroke="#E2D3B8" stroke-width="1.3"/>
+  <text class="zone-h" x="60" y="472" style="fill:#7A4E1A">响应头未提交（Pre-Commit）· 可选择响应状态，换模权归 Agent</text>
+
+  <!-- Node 1: Coding Agent (x=58..168, y=488..546) -->
+  <g filter="url(#card-shadow)">
+    <rect x="58" y="488" width="110" height="58" rx="8" fill="#FFFFFF" stroke="#335675" stroke-width="1.6"/>
+  </g>
+  <text class="node-h" x="113" y="512" text-anchor="middle" style="fill:#1D3B58">编码 Agent</text>
+  <text class="micro" x="113" y="531" text-anchor="middle" style="fill:#526C85">持有主/备模型链</text>
+
+  <!-- Arrow 1: Agent -> Router -->
+  <line x1="168" y1="517" x2="214" y2="517" stroke="#1F1D1A" stroke-width="1.9" marker-end="url(#arr-ink)"/>
+  <text class="micro" x="191" y="509" text-anchor="middle">① 主请求</text>
+
+  <!-- Node 2: Transparent Router (x=218..354, y=488..546) -->
+  <g filter="url(#card-shadow)">
+    <rect x="218" y="488" width="136" height="58" rx="8" fill="#EAF3EF" stroke="#2D6A5B" stroke-width="1.6"/>
+  </g>
+  <text class="node-h" x="286" y="512" text-anchor="middle" style="fill:#1B4A3E">透明本地路由</text>
+  <text class="micro" x="286" y="531" text-anchor="middle" style="fill:#2D6A5B">RFC 9209 故障分类</text>
+
+  <!-- Arrow 2: Router -> Upstream Fault -->
+  <line x1="354" y1="517" x2="402" y2="517" stroke="#A83E2F" stroke-width="1.9" marker-end="url(#arr-terra)"/>
+  <text class="micro" x="378" y="509" text-anchor="middle" style="fill:#8B2618">② 拨号</text>
+
+  <!-- Node 3: Pre-header Upstream Failure (x=406..632, y=488..546) -->
+  <rect x="406" y="488" width="226" height="58" rx="8" fill="#FDF2EF" stroke="#D9988C" stroke-width="1.5"/>
+  <text class="node-h" x="519" y="511" text-anchor="middle" style="fill:#7F2418">主/本地上游未回首字节即故障</text>
+  <text class="nano mono" x="519" y="531" text-anchor="middle" style="fill:#8A3B2F">ECONNREFUSED · OOM · 模型池耗尽</text>
+
+  <!-- Clean short vertical drop from Router into Anti-pattern / 529 comparison -->
+  <line x1="286" y1="546" x2="286" y2="561" stroke="#A83E2F" stroke-width="1.6" stroke-dasharray="3 2"/>
+
+  <!-- Anti-pattern branch (y=562..604) -->
+  <rect x="218" y="562" width="414" height="42" rx="7" fill="#FDF2EF" stroke="#D9988C" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text class="body" x="230" y="580" style="fill:#7F2418"><tspan font-weight="700">✕ 原始 HTML 502 / 传输断连：</tspan>易落入普通 5xx 或传输错路径，</text>
+  <text class="micro" x="247" y="597" style="fill:#8A3B2F">不触发客户端 fallbackModel，直接打断当前编码轮次</text>
+
+  <!-- Bounded 529 Semantic Signal Box (y=618..680) -->
+  <g filter="url(#card-shadow)">
+    <rect x="218" y="618" width="414" height="62" rx="8" fill="#FDF8EE" stroke="#8F5B1E" stroke-width="1.7"/>
+  </g>
+  <text class="node-h" x="230" y="638" style="fill:#7A4E1A">✓ 有界策略合成 Anthropic JSON 529 overloaded_error</text>
+  <text class="nano mono" x="230" y="656" style="fill:#57524A;font-size:9.3px">{"type":"error","error":{"type":"overloaded_error"}} + 独立 request_id</text>
+  <text class="micro" x="230" y="672" style="fill:#7A4E1A">注：x-should-retry:false 仅表「停重试」，不保证跨版本立即换模</text>
+
+  <!-- CRITICAL LOOP-BACK ARROW: 529 box -> LEFT -> UP back to Coding Agent (NO router->fallback shortcut!) -->
+  <path d="M 218,649 H 134 V 550" fill="none" stroke="#8F5B1E" stroke-width="2.1" stroke-dasharray="5 3" marker-end="url(#arr-ochre)"/>
+  <rect x="139" y="576" width="72" height="22" rx="6" fill="#FDF8EE" stroke="#DEC59A" stroke-width="1"/>
+  <text class="micro" x="175" y="591" text-anchor="middle" style="fill:#7A4E1A">③ 回传 529</text>
+
+  <!-- Agent-Initiated Fallback Request Arrow (disjoint lane x=88, down from Agent to Row 4) -->
+  <path d="M 88,546 V 694" fill="none" stroke="#335675" stroke-width="2.1" marker-end="url(#arr-slate)"/>
+  <rect x="54" y="608" width="68" height="22" rx="6" fill="#EEF4FA" stroke="#B4C8DC" stroke-width="1"/>
+  <text class="micro" x="88" y="623" text-anchor="middle" style="fill:#1D3B58">④ 自主换模</text>
+
+  <!-- Bottom Row Left: Agent Fresh Request to fallbackModel (x=58..364, y=698..770) -->
+  <g filter="url(#card-shadow)">
+    <rect x="58" y="698" width="306" height="72" rx="8" fill="#EEF4FA" stroke="#335675" stroke-width="1.5"/>
+  </g>
+  <text class="node-h" x="70" y="719" style="fill:#1D3B58">Agent 自主发起新请求 → fallbackModel</text>
+  <text class="micro" x="70" y="738" style="fill:#335675">• 主会话单轮生效（下轮再试主模型，需权衡冷缓存）</text>
+  <text class="micro" x="70" y="756" style="fill:#335675">• 仅 Agent 知晓上下文窗口、工具能力与压缩边界</text>
+
+  <!-- Bottom Row Right: Strict Non-529 Prohibition Card (x=376..632, y=698..770) -->
+  <rect x="376" y="698" width="256" height="72" rx="8" fill="#FDF2EF" stroke="#A83E2F" stroke-width="1.4"/>
+  <text class="node-h" x="388" y="719" style="fill:#8B2618">严禁伪装 529 的故障红线</text>
+  <text class="micro" x="388" y="738" style="fill:#6E1F14">• 缺本地密钥(500) · DNS/TLS 校验失败</text>
+  <text class="micro" x="388" y="756" style="fill:#6E1F14">• 400/401/403/413/429 须保留原错误体</text>
+
+  <!-- RIGHT HALF: POST-COMMIT ZONE (x=692..1296, y=448..784) -->
+  <rect x="692" y="448" width="604" height="336" rx="10" fill="#FAFBFD" stroke="#CAD8E5" stroke-width="1.3"/>
+  <text class="zone-h" x="708" y="472" style="fill:#8B2618">HTTP 200 已提交（Post-Commit）· 状态码锁死，严禁回退或篡改流</text>
+
+  <!-- Live SSE Stream Pipeline Bar (x=708..1280, y=488..546) -->
+  <g filter="url(#card-shadow)">
+    <rect x="708" y="488" width="572" height="58" rx="8" fill="#FFFFFF" stroke="#2D6A5B" stroke-width="1.5"/>
+  </g>
+  <rect x="720" y="503" width="174" height="28" rx="6" fill="#2D6A5B"/>
+  <text class="pill-t mono" x="807" y="521" text-anchor="middle" style="fill:#FFFFFF">200 text/event-stream</text>
+  <line x1="894" y1="517" x2="916" y2="517" stroke="#2D6A5B" stroke-width="1.9" marker-end="url(#arr-sage)"/>
+
+  <rect x="920" y="503" width="110" height="28" rx="6" fill="#EAF3EF" stroke="#97C2B4" stroke-width="1.1"/>
+  <text class="micro mono" x="975" y="521" text-anchor="middle" style="fill:#1B4A3E">message_start</text>
+  <line x1="1030" y1="517" x2="1052" y2="517" stroke="#2D6A5B" stroke-width="1.9" marker-end="url(#arr-sage)"/>
+
+  <rect x="1056" y="498" width="212" height="38" rx="6" fill="#EAF3EF" stroke="#97C2B4" stroke-width="1.1"/>
+  <text class="micro mono" x="1162" y="514" text-anchor="middle" style="fill:#1B4A3E">content_block_delta</text>
+  <text class="nano mono" x="1162" y="529" text-anchor="middle" style="fill:#2D6A5B">input_json_delta (工具参数流)</text>
+
+  <!-- Outcome 1: Clean completion (y=560..600) -->
+  <rect x="708" y="560" width="572" height="40" rx="7" fill="#EAF3EF" stroke="#97C2B4" stroke-width="1.2"/>
+  <rect x="718" y="569" width="184" height="22" rx="5" fill="#2D6A5B"/>
+  <text class="pill-t" x="810" y="584" text-anchor="middle" style="fill:#FFFFFF">① 正常结束 message_stop</text>
+  <text class="body" x="912" y="584" style="fill:#1B4A3E">原样即时刷新；漏发终帧则交由客户端判定</text>
+
+  <!-- Outcome 2: Upstream SSE event: error (y=610..650) -->
+  <rect x="708" y="610" width="572" height="40" rx="7" fill="#FDF8EE" stroke="#DEC59A" stroke-width="1.2"/>
+  <rect x="718" y="619" width="184" height="22" rx="5" fill="#8F5B1E"/>
+  <text class="pill-t" x="810" y="634" text-anchor="middle" style="fill:#FFFFFF">② 上游 SSE event: error</text>
+  <text class="body" x="912" y="634" style="fill:#5C3A12">原样及时转发（状态仍 200；SDK 不自动重试）</text>
+
+  <!-- Outcome 3: Mid-stream crash / stall (y=660..700) -->
+  <rect x="708" y="660" width="572" height="40" rx="7" fill="#FDF2EF" stroke="#D9988C" stroke-width="1.2"/>
+  <rect x="718" y="669" width="184" height="22" rx="5" fill="#A83E2F"/>
+  <text class="pill-t" x="810" y="684" text-anchor="middle" style="fill:#FFFFFF">③ 半截崩溃 / 读取超时</text>
+  <text class="body" x="912" y="684" style="fill:#7F2418">取消上游并中止下游（H1 断连 / H2 RST_STREAM）</text>
+
+  <!-- Post-Commit Hard Prohibition Card (y=712..770) -->
+  <rect x="708" y="712" width="572" height="58" rx="8" fill="#FDF2EF" stroke="#A83E2F" stroke-width="1.6"/>
+  <rect x="708" y="712" width="6" height="58" rx="3" fill="#A83E2F"/>
+  <text class="node-h" x="726" y="734" style="fill:#8B2618">✕ 提交线右侧绝对禁令（禁止任何回指备用模型的续接路径）：</text>
+  <text class="body" x="726" y="756" style="fill:#6E1F14">严禁合成 tool_result、伪造 message_stop 或跨模型续接字节（防非法半截 JSON 与重复副作用）</text>
+
+  <!-- ==================== VERTICAL IRREVERSIBLE HTTP 200 COMMIT LINE (RENDERED ON TOP!) ==================== -->
+  <line x1="669" y1="436" x2="669" y2="784" stroke="#A83E2F" stroke-width="2.6" stroke-dasharray="7 5"/>
+  <!-- Top Badge cleanly centered above the gap at y=418..442 -->
+  <g filter="url(#card-shadow)">
+    <rect x="598" y="418" width="142" height="24" rx="12" fill="#A83E2F"/>
+  </g>
+  <text class="pill-t mono" x="669" y="434" text-anchor="middle" style="fill:#FFFFFF">HTTP 200 提交线</text>
+  <!-- Vertical Spine Label centered cleanly in the x=646..692 corridor -->
+  <g filter="url(#card-shadow)">
+    <rect x="651" y="566" width="36" height="106" rx="8" fill="#A83E2F"/>
+  </g>
+  <text class="pill-t" x="669" y="586" text-anchor="middle" style="fill:#FFFFFF">不</text>
+  <text class="pill-t" x="669" y="606" text-anchor="middle" style="fill:#FFFFFF">可</text>
+  <text class="pill-t" x="669" y="626" text-anchor="middle" style="fill:#FFFFFF">逆</text>
+  <text class="pill-t" x="669" y="646" text-anchor="middle" style="fill:#FFFFFF">边</text>
+  <text class="pill-t" x="669" y="664" text-anchor="middle" style="fill:#FFFFFF">界</text>
+
+  <!-- ==================== BOTTOM EDITORIAL TAKEAWAY BAR (x=28..1312, y=810..856, h=46) ==================== -->
+  <rect x="28" y="810" width="1284" height="46" rx="9" fill="#F2ECE2" stroke="#D9CFC0" stroke-width="1.3"/>
+  <rect x="28" y="810" width="6" height="46" rx="3" fill="#1F1D1A"/>
+  <text class="takeaway" x="48" y="838">核心架构判断：路由器可以选择上游，可以在响应提交前表达故障，但无法撤回已经交付的生成过程。</text>
+</svg>
