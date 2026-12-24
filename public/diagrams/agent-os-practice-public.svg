@@ -294,7 +294,7 @@
     <rect x="1456" y="0" width="352" height="122" rx="12" fill="#FFFBEB" stroke="#FDE68A"/>
     <text x="1472" y="28" class="law-amber">5. 史官法印证 + 物理隔带宽</text>
     <text x="1472" y="54" class="body">AI 只负责拉基线、列事件与核验问题，</text>
-    <text x="1472" y="76" class="body">杜绝脑补；副业务独立静音硬件隔离，</text>
+    <text x="1472" y="76" class="body">杜绝脑补；外部沙盒实验独立静音硬件隔离，</text>
     <text x="1472" y="98" class="body">把稀缺注意力留给高价值决策。</text>
   </g>
 </svg>
