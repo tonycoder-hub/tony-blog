@@ -1,0 +1,2084 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2027 GPU 自建 vs API 推理 TCO 盈亏平衡计算器</title>
+<style>
+  :root {
+    --bg: #faf9f6;
+    --surface: #ffffff;
+    --surface-subtle: #f3f1ec;
+    --border: #e5e1d8;
+    --border-strong: #d4cfc3;
+    --text: #18181b;
+    --text-muted: #52525b;
+    --text-faint: #71717a;
+    --api: #2563eb;
+    --api-soft: rgba(37, 99, 235, 0.10);
+    --self: #d97706;
+    --self-soft: rgba(217, 119, 6, 0.11);
+    --win: #059669;
+    --win-soft: rgba(5, 150, 105, 0.10);
+    --warn: #dc2626;
+    --warn-soft: rgba(220, 38, 38, 0.09);
+    --naive: #94a3b8;
+    --shadow: 0 1px 2px rgba(24, 24, 27, 0.05), 0 4px 14px rgba(24, 24, 27, 0.04);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+    --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0e1116;
+    --surface: #161b22;
+    --surface-subtle: #1d232d;
+    --border: #2a313c;
+    --border-strong: #394251;
+    --text: #f3f4f6;
+    --text-muted: #a1a1aa;
+    --text-faint: #71717a;
+    --api: #60a5fa;
+    --api-soft: rgba(96, 165, 250, 0.15);
+    --self: #f59e0b;
+    --self-soft: rgba(245, 158, 11, 0.16);
+    --win: #34d399;
+    --win-soft: rgba(52, 211, 153, 0.14);
+    --warn: #f87171;
+    --warn-soft: rgba(248, 113, 113, 0.14);
+    --naive: #64748b;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.25);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wrap {
+    max-width: 1340px;
+    margin: 0 auto;
+    padding: 24px 20px 56px;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 18px;
+  }
+
+  .title-block h1 {
+    font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  .title-block .subtitle {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-top: 6px;
+    max-width: 720px;
+  }
+
+  .badge-clean {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    vertical-align: middle;
+    margin-left: 8px;
+  }
+
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 500;
+    padding: 7px 13px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s, border-color 0.15s, transform 0.08s;
+  }
+
+  .btn:hover { background: var(--surface-subtle); }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+  .btn-primary:hover { opacity: 0.88; background: var(--text); }
+
+  /* Presets bar */
+  .presets-bar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .preset-btn {
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 11px 13px;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    color: var(--text);
+    font-family: var(--font-sans);
+  }
+
+  .preset-btn:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow);
+  }
+
+  .preset-btn.active {
+    border-color: var(--api);
+    background: var(--api-soft);
+  }
+
+  .preset-btn .p-title {
+    font-size: 0.86rem;
+    font-weight: 600;
+    display: block;
+  }
+
+  .preset-btn .p-meta {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    display: block;
+    margin-top: 3px;
+  }
+
+  /* Main 2-column layout */
+  .grid-main {
+    display: grid;
+    grid-template-columns: minmax(340px, 420px) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  /* Left Control Panel */
+  .controls-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .ctrl-section {
+    padding: 16px 18px;
+  }
+
+  .ctrl-section h2 {
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .ctrl-section h2 .num {
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .field {
+    margin-bottom: 13px;
+  }
+
+  .field:last-child { margin-bottom: 0; }
+
+  .field-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+  }
+
+  .field-head label {
+    font-size: 0.83rem;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .field-val {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .field-hint {
+    font-size: 0.73rem;
+    color: var(--text-faint);
+    margin-top: 3px;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--border);
+    outline: none;
+    accent-color: var(--api);
+    cursor: pointer;
+  }
+
+  input[type="number"], select {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 4px 7px;
+  }
+
+  select {
+    font-family: var(--font-sans);
+    width: 100%;
+    padding: 7px 9px;
+    cursor: pointer;
+  }
+
+  .mini-num {
+    width: 82px;
+    text-align: right;
+  }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .chip {
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+
+  .chip:hover { border-color: var(--border-strong); color: var(--text); }
+  .chip.active {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+
+  .seg-group {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+
+  .seg-btn {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    padding: 6px 4px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--text-muted);
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .seg-btn.active {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+    font-weight: 600;
+  }
+
+  .tier-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .tier-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--text);
+    border-radius: 7px;
+    padding: 7px 6px;
+    cursor: pointer;
+    text-align: center;
+    font-family: var(--font-sans);
+  }
+
+  .tier-btn strong { display: block; font-size: 0.8rem; }
+  .tier-btn span { display: block; font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono); }
+  .tier-btn.active {
+    border-color: var(--api);
+    background: var(--api-soft);
+  }
+
+  .price-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .price-cell label {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+  }
+
+  .price-cell input {
+    width: 100%;
+    text-align: right;
+  }
+
+  /* Toggle switch */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 11px;
+    background: var(--surface-subtle);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+
+  .toggle-row .t-title { font-size: 0.82rem; font-weight: 600; display: block; }
+  .toggle-row .t-sub { font-size: 0.72rem; color: var(--text-muted); display: block; }
+
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 40px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider-sw {
+    position: absolute;
+    inset: 0;
+    background: var(--border-strong);
+    border-radius: 999px;
+    transition: background 0.18s;
+    cursor: pointer;
+  }
+  .slider-sw::before {
+    content: "";
+    position: absolute;
+    height: 16px;
+    width: 16px;
+    left: 3px;
+    bottom: 3px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.18s;
+  }
+  .switch input:checked + .slider-sw { background: var(--api); }
+  .switch input:checked + .slider-sw::before { transform: translateX(18px); }
+
+  /* Right Output Column */
+  .output-col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Verdict Banner */
+  .verdict-banner {
+    padding: 16px 20px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .verdict-banner.v-api {
+    background: var(--api-soft);
+    border-color: rgba(37, 99, 235, 0.30);
+  }
+
+  .verdict-banner.v-self {
+    background: var(--win-soft);
+    border-color: rgba(5, 150, 105, 0.32);
+  }
+
+  .verdict-banner.v-never {
+    background: var(--warn-soft);
+    border-color: rgba(220, 38, 38, 0.28);
+  }
+
+  .verdict-pill {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .v-api .verdict-pill { background: var(--api); color: #fff; }
+  .v-self .verdict-pill { background: var(--win); color: #fff; }
+  .v-never .verdict-pill { background: var(--warn); color: #fff; }
+
+  .verdict-text {
+    font-size: 0.94rem;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  .verdict-text strong { font-weight: 700; }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .kpi-card {
+    padding: 14px 16px;
+  }
+
+  .kpi-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+
+  .kpi-main {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  .kpi-pair {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .kpi-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 0.85rem;
+  }
+
+  .kpi-row .dot-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .kpi-sub {
+    font-size: 0.73rem;
+    color: var(--text-faint);
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+
+  /* Chart Card */
+  .chart-card {
+    padding: 18px 20px 14px;
+  }
+
+  .chart-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .chart-title {
+    font-size: 0.96rem;
+    font-weight: 700;
+  }
+
+  .chart-sub {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .chart-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .mode-tabs {
+    display: inline-flex;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 2px;
+  }
+
+  .mode-tab {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+
+  .mode-tab.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  }
+
+  .naive-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .svg-container {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .svg-container svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-top: 10px;
+    margin-top: 6px;
+    border-top: 1px solid var(--border);
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+
+  .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .leg-swatch {
+    width: 18px;
+    height: 3px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  .leg-swatch.dashed {
+    background: none !important;
+    border-top: 2px dashed var(--naive);
+    height: 0;
+  }
+
+  /* Cost Breakdown Card */
+  .breakdown-card {
+    padding: 16px 20px;
+  }
+
+  .breakdown-card h3 {
+    font-size: 0.88rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .bar-group {
+    margin-bottom: 12px;
+  }
+
+  .bar-group:last-child { margin-bottom: 0; }
+
+  .bar-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    margin-bottom: 5px;
+  }
+
+  .stacked-bar {
+    height: 16px;
+    background: var(--surface-subtle);
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+    border: 1px solid var(--border);
+  }
+
+  .bar-seg {
+    height: 100%;
+    transition: width 0.2s ease;
+  }
+
+  .bar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 6px;
+    font-size: 0.74rem;
+    color: var(--text-muted);
+  }
+
+  /* Audit Drawer */
+  details.audit-card {
+    padding: 14px 18px;
+  }
+
+  details.audit-card summary {
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  details.audit-card summary::after {
+    content: "展开公式与公开基准假设 ▾";
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  details.audit-card[open] summary::after {
+    content: "收起 ▴";
+  }
+
+  .audit-body {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .formula-box {
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    line-height: 1.6;
+    color: var(--text);
+    overflow-x: auto;
+    white-space: pre-wrap;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    background: var(--text);
+    color: var(--bg);
+    padding: 9px 15px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 999;
+  }
+
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  footer {
+    margin-top: 26px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 0.76rem;
+    color: var(--text-faint);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  @media (max-width: 1060px) {
+    .grid-main { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .presets-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .audit-body { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 560px) {
+    .kpi-grid { grid-template-columns: 1fr; }
+    .presets-bar { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title-block">
+      <h1>2027 GPU 自建 vs API 推理 TCO 盈亏平衡计算器 <span class="badge-clean">Zero-CDN · Clean-Room</span></h1>
+      <p class="subtitle">基于公开云/硬件参考区间与生产级 SLA 物理约束（昼夜峰谷比、N+1 高可用、长上下文 KV-Cache 吞吐衰减、Prefix Cache 折扣与真实 MLOps 人力），实时测算自建推理何时真正回本。</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn" id="btnTheme" type="button" title="切换浅色/深色主题">浅/深色</button>
+      <button class="btn" id="btnReset" type="button">重置默认</button>
+      <button class="btn btn-primary" id="btnShare" type="button">复制当前参数链接</button>
+    </div>
+  </header>
+
+  <section class="presets-bar" aria-label="快捷业务场景预设">
+    <button class="preset-btn" data-preset="startup_50m" type="button">
+      <span class="p-title">初创团队 · 50M/天</span>
+      <span class="p-meta">H100 云租用 · Mid API · 8k · 20% 缓存</span>
+    </button>
+    <button class="preset-btn active" data-preset="mid_300m_peak3x" type="button">
+      <span class="p-title">中型业务 · 300M/天 · 峰谷 3x</span>
+      <span class="p-meta">H100 云租用 · Mid API · 8k · 30% 缓存</span>
+    </button>
+    <button class="preset-btn" data-preset="long_ctx_agent_64k" type="button">
+      <span class="p-title">长上下文 Agent · 64k · 高缓存 70%</span>
+      <span class="p-meta">H100 云租用 · Frontier API · 9:1 输入输出</span>
+    </button>
+    <button class="preset-btn" data-preset="heavy_selfhost_2b" type="button">
+      <span class="p-title">重度自建候选 · 2B/天</span>
+      <span class="p-meta">H100 3年自购+托管 · 2.5x 峰谷 · 1.0 FTE</span>
+    </button>
+  </section>
+
+  <main class="grid-main">
+    <!-- LEFT: CONTROLS -->
+    <div class="controls-col">
+      <!-- 1. Traffic -->
+      <section class="card ctrl-section">
+        <h2><span>01 · 流量与上下文特征</span><span class="num" id="lblMonthlyVol">9.0B / 月</span></h2>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="inDailyNum">日均总 Token 量（输入+输出）</label>
+            <span class="field-val"><input class="mini-num" id="inDailyNum" type="number" min="1" max="20000" step="10" value="300"> <span class="num">M/天</span></span>
+          </div>
+          <input id="inDailyRange" type="range" min="0.7" max="3.7" step="0.005" value="2.477">
+          <div class="chip-row" data-target="daily">
+            <button class="chip" data-val="10" type="button">10M</button>
+            <button class="chip" data-val="50" type="button">50M</button>
+            <button class="chip" data-val="100" type="button">100M</button>
+            <button class="chip" data-val="300" type="button">300M</button>
+            <button class="chip" data-val="1000" type="button">1B</button>
+            <button class="chip" data-val="3000" type="button">3B</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="inInputRatio">输入 : 输出比例</label>
+            <span class="field-val num" id="lblInputRatio">80% : 20% (4.0:1)</span>
+          </div>
+          <input id="inInputRatio" type="range" min="50" max="95" step="1" value="80">
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="inCacheRate">Prefix Cache 命中率（占输入）</label>
+            <span class="field-val num" id="lblCacheRate">30%</span>
+          </div>
+          <input id="inCacheRate" type="range" min="0" max="90" step="5" value="30">
+          <div class="field-hint">API 直接按缓存折后价计费；自建跳过预填充算力但仍占用 KV 显存。</div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="inCtxK">平均上下文长度 (Prompt + KV)</label>
+            <span class="field-val num" id="lblCtxK">8k</span>
+          </div>
+          <input id="inCtxK" type="range" min="2" max="128" step="2" value="8">
+          <div class="chip-row" data-target="ctx">
+            <button class="chip" data-val="4" type="button">4k</button>
+            <button class="chip" data-val="8" type="button">8k</button>
+            <button class="chip" data-val="16" type="button">16k</button>
+            <button class="chip" data-val="32" type="button">32k</button>
+            <button class="chip" data-val="64" type="button">64k</button>
+            <button class="chip" data-val="128" type="button">128k</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="inPeak">昼夜峰谷比 (Peak / 24h Avg)</label>
+            <span class="field-val num" id="lblPeak">3.0x</span>
+          </div>
+          <input id="inPeak" type="range" min="1.0" max="6.0" step="0.1" value="3.0">
+          <div class="field-hint">生产容量必须按高峰 QPS 规划；3x 峰谷天然锁死 24h 均值利用率 ≤ 33.3%。</div>
+        </div>
+      </section>
+
+      <!-- 2. GPU & HA -->
+      <section class="card ctrl-section">
+        <h2><span>02 · GPU 算力与高可用</span><span class="num" id="lblEffTps">1,200 tok/s/卡</span></h2>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="selGpuPreset">公开 GPU 硬件与采购模式参考</label>
+          </div>
+          <select id="selGpuPreset">
+            <option value="h100_rental">H100 SXM 80GB · 云租用 (~$2,200/月)</option>
+            <option value="h100_capex">H100 SXM 80GB · 3年自购+托管 (~$1,250/月)</option>
+            <option value="h200_rental">H200 SXM 141GB · 云租用 (~$2,850/月)</option>
+            <option value="h200_capex">H200 SXM 141GB · 3年自购+托管 (~$1,550/月)</option>
+            <option value="l40s_rental">L40S 48GB · 云租用 (~$950/月)</option>
+            <option value="l40s_capex">L40S 48GB · 3年自购+托管 (~$520/月)</option>
+            <option value="custom">自定义 GPU 参数</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="inGpuCostNum">单卡月均全包成本 (USD)</label>
+            <span class="field-val">$<input class="mini-num" id="inGpuCostNum" type="number" min="100" max="10000" step="50" value="2200"></span>
+          </div>
+          <input id="inGpuCostRange" type="range" min="300" max="5000" step="50" value="2200">
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="inBaseTpsNum">单卡基线持续吞吐 (8k, 4:1, SLO)</label>
+            <span class="field-val"><input class="mini-num" id="inBaseTpsNum" type="number" min="100" max="6000" step="50" value="1200"> <span class="num">tok/s</span></span>
+          </div>
+          <input id="inBaseTpsRange" type="range" min="200" max="3000" step="50" value="1200">
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label>单推理副本张量并行卡数 (TP / Replica)</label>
+            <span class="field-val num" id="lblGpr">2 卡/副本</span>
+          </div>
+          <div class="seg-group" id="segGpr">
+            <button class="seg-btn" data-gpr="1" type="button">1 卡</button>
+            <button class="seg-btn active" data-gpr="2" type="button">2 卡</button>
+            <button class="seg-btn" data-gpr="4" type="button">4 卡</button>
+            <button class="seg-btn" data-gpr="8" type="button">8 卡</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="toggle-row">
+            <div>
+              <span class="t-title">生产级高可用 (N+1 冗余，至少 2 副本)</span>
+              <span class="t-sub">容忍单节点故障与滚动升级，避免高峰雪崩</span>
+            </div>
+            <label class="switch">
+              <input id="chkHa" type="checkbox" checked>
+              <span class="slider-sw"></span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Ops FTE -->
+      <section class="card ctrl-section">
+        <h2><span>03 · MLOps / 基础设施人力</span><span class="num" id="lblOpsMonthly">$7,500 / 月</span></h2>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="inOpsFte">分摊至推理集群的工程师人力</label>
+            <span class="field-val num" id="lblOpsFte">0.5 FTE</span>
+          </div>
+          <input id="inOpsFte" type="range" min="0" max="3.0" step="0.1" value="0.5">
+          <div class="chip-row" data-target="fte">
+            <button class="chip" data-val="0" type="button">0 (天真)</button>
+            <button class="chip" data-val="0.5" type="button">0.5 FTE</button>
+            <button class="chip" data-val="1.0" type="button">1.0 FTE</button>
+            <button class="chip" data-val="1.5" type="button">1.5 FTE</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="inFteAnnual">单名资深工程师全包年成本 (USD)</label>
+            <span class="field-val num" id="lblFteAnnual">$180,000 / 年</span>
+          </div>
+          <input id="inFteAnnual" type="range" min="60000" max="360000" step="10000" value="180000">
+        </div>
+      </section>
+
+      <!-- 4. API Pricing -->
+      <section class="card ctrl-section">
+        <h2><span>04 · 公有云 API 参考价 ($/1M tok)</span><span class="num" id="lblApiBlended">$2.11 / 1M</span></h2>
+
+        <div class="tier-row" id="tierBtns">
+          <button class="tier-btn" data-tier="fast" type="button">
+            <strong>Fast / Mini</strong>
+            <span>$0.25 / $2.00</span>
+          </button>
+          <button class="tier-btn active" data-tier="mid" type="button">
+            <strong>Mid 主力档</strong>
+            <span>$1.50 / $6.00</span>
+          </button>
+          <button class="tier-btn" data-tier="frontier" type="button">
+            <strong>Frontier 旗舰</strong>
+            <span>$3.00 / $15.00</span>
+          </button>
+        </div>
+
+        <div class="price-grid">
+          <div class="price-cell">
+            <label for="inApiIn">未缓存输入</label>
+            <input id="inApiIn" type="number" min="0" max="100" step="0.05" value="1.50">
+          </div>
+          <div class="price-cell">
+            <label for="inApiCached">缓存命中输入</label>
+            <input id="inApiCached" type="number" min="0" max="100" step="0.01" value="0.30">
+          </div>
+          <div class="price-cell">
+            <label for="inApiOut">输出 Output</label>
+            <input id="inApiOut" type="number" min="0" max="200" step="0.10" value="6.00">
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT: KPIs + CHART + BREAKDOWN -->
+    <div class="output-col">
+      <!-- Verdict -->
+      <div class="verdict-banner v-api" id="verdictBanner">
+        <span class="verdict-pill" id="verdictPill">建议用 API</span>
+        <div class="verdict-text" id="verdictText">计算中...</div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="kpi-grid">
+        <div class="card kpi-card">
+          <div class="kpi-label">月度总支出对比</div>
+          <div class="kpi-pair">
+            <div class="kpi-row">
+              <span class="dot-tag"><span class="dot" style="background:var(--api)"></span>API 账单</span>
+              <strong class="num" id="kpiApiMo">$0</strong>
+            </div>
+            <div class="kpi-row">
+              <span class="dot-tag"><span class="dot" style="background:var(--self)"></span>自建总计</span>
+              <strong class="num" id="kpiSelfMo">$0</strong>
+            </div>
+          </div>
+          <div class="kpi-sub num" id="kpiMoDiff">—</div>
+        </div>
+
+        <div class="card kpi-card">
+          <div class="kpi-label">真实综合单价 ($/1M tok)</div>
+          <div class="kpi-pair">
+            <div class="kpi-row">
+              <span class="dot-tag"><span class="dot" style="background:var(--api)"></span>API 综合</span>
+              <strong class="num" id="kpiApiUnit">$0.00</strong>
+            </div>
+            <div class="kpi-row">
+              <span class="dot-tag"><span class="dot" style="background:var(--self)"></span>自建综合</span>
+              <strong class="num" id="kpiSelfUnit">$0.00</strong>
+            </div>
+          </div>
+          <div class="kpi-sub num" id="kpiFloor">自建无限规模边际底价: $0.00/1M</div>
+        </div>
+
+        <div class="card kpi-card">
+          <div class="kpi-label">GPU 集群规模与利用率</div>
+          <div class="kpi-main num" id="kpiGpus">0 张卡</div>
+          <div class="kpi-sub num" id="kpiUtil">24h 平均利用率 0% · 峰值 0%</div>
+        </div>
+
+        <div class="card kpi-card">
+          <div class="kpi-label">持续盈亏平衡拐点</div>
+          <div class="kpi-main num" id="kpiBreakeven">—</div>
+          <div class="kpi-sub num" id="kpiNaiveCompare">对比天真测算: —</div>
+        </div>
+      </div>
+
+      <!-- Live SVG Break-Even Curve -->
+      <section class="card chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">实时盈亏平衡曲线（对数流量轴）</div>
+            <div class="chart-sub" id="chartSub">横轴为日均总 Token 量（M/天），随左侧任意参数实时重绘；鼠标悬停可查任意流量点明细</div>
+          </div>
+          <div class="chart-controls">
+            <label class="naive-check">
+              <input id="chkShowNaive" type="checkbox" checked>
+              <span>叠加「天真测算」(0 FTE / 1x / 无HA)</span>
+            </label>
+            <div class="mode-tabs" role="tablist">
+              <button class="mode-tab active" data-view="unit" type="button">综合单价 $/1M</button>
+              <button class="mode-tab" data-view="monthly" type="button">月度总成本 $/月</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="svg-container">
+          <svg id="tcoSvg" viewBox="0 0 820 380" role="img" aria-label="GPU 自建与 API 盈亏平衡曲线"></svg>
+        </div>
+
+        <div class="chart-legend">
+          <span class="leg-item"><span class="leg-swatch" style="background:var(--api)"></span>当前 API 综合成本</span>
+          <span class="leg-item"><span class="leg-swatch" style="background:var(--self)"></span>当前自建总成本（含峰谷/HA/人力）</span>
+          <span class="leg-item" id="legNaive"><span class="leg-swatch dashed"></span>天真测算（0 FTE · 1x均值 · 无HA）</span>
+          <span class="leg-item"><span class="dot" style="background:var(--win)"></span>持续盈亏拐点</span>
+          <span class="leg-item"><span class="dot" style="background:var(--text)"></span>当前业务位置</span>
+        </div>
+      </section>
+
+      <!-- Cost Breakdown -->
+      <section class="card breakdown-card">
+        <h3>当前流量下的月度成本结构拆解</h3>
+        <div class="bar-group">
+          <div class="bar-head">
+            <span>API 月度账单构成</span>
+            <strong class="num" id="brkApiTotal">$0</strong>
+          </div>
+          <div class="stacked-bar" id="barApi"></div>
+          <div class="bar-legend num" id="legApiBrk"></div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-head">
+            <span>自建月度总成本构成（GPU + MLOps 人力）</span>
+            <strong class="num" id="brkSelfTotal">$0</strong>
+          </div>
+          <div class="stacked-bar" id="barSelf"></div>
+          <div class="bar-legend num" id="legSelfBrk"></div>
+        </div>
+      </section>
+
+      <!-- Audit Formula Disclosure -->
+      <details class="card audit-card">
+        <summary>透明数学模型与公开基准口径说明（与 Python 校验引擎 100% 一致）</summary>
+        <div class="audit-body">
+          <div>
+            <p style="margin-bottom:8px;"><strong>核心定价与吞吐公式：</strong>所有参数均为可调节公开基准参考值，不含任何私有报价或封闭系数。</p>
+            <div class="formula-box">1) API 综合单价 ($/1M):
+   api_blended = r_in * ((1 - h) * p_in + h * p_cached) + (1 - r_in) * p_out
+
+2) 长上下文与读写非对称吞吐衰减 (基准 C=8k, 80:20, h=0 归一化为 1.0):
+   prefill(C)   = (1 + 0.30*(C/32)) / (1 + 0.30*(8/32))
+   decode(C)    = 4.0 * (1 + 1.00*(C/32)) / (1 + 1.00*(8/32))
+   kv_vram(C)   = (1 + 0.30*(8/32)) / (1 + 0.30*(C/32))
+   weight       = r_in*((1-h)*prefill + h*0.20*prefill) + (1-r_in)*decode
+   eff_tps_gpu  = base_tps * (1.60 / weight) * kv_vram(C)</div>
+          </div>
+          <div>
+            <p style="margin-bottom:8px;"><strong>峰值扩容、高可用与精确持续拐点：</strong></p>
+            <div class="formula-box">3) 峰值驱动容量与 N+1 高可用:
+   avg_tps   = daily_tokens_m * 1e6 / 86400
+   peak_tps  = avg_tps * peak_to_avg_ratio
+   active    = max(1, ceil(peak_tps / (eff_tps_gpu * gpr)))
+   replicas  = max(2, active + 1) if HA else active
+   req_gpus  = replicas * gpr
+
+4) 精确持续盈亏平衡点 (跨越后任意更高流量不再反弹):
+   s_gpu = gpr * gpu_mo,  s_api = api_blended * 30 * d_step
+   若 s_api &lt;= s_gpu =&gt; None (边际倒挂，永不回本)
+   否则 r_s = max(1, ceil(((1+ha)*s_gpu + ops_mo) / (s_api - s_gpu)))
+   breakeven = ((r_s + ha)*s_gpu + ops_mo) / (api_blended * 30)</div>
+          </div>
+        </div>
+      </details>
+    </div>
+  </main>
+
+  <footer>
+    <span>Clean-room public benchmark model · 与 <code>tco_model.py</code> 数值一致性 &lt; 0.01% · 纯单文件零外部 CDN</span>
+    <span>默认按 30 天/月折算；所有 GPU 租用/3 年自购摊销、吞吐与 API 档位价格均可实时覆盖</span>
+  </footer>
+</div>
+
+<div class="toast" id="toast">已复制当前参数链接</div>
+
+<script>
+// === TCO_ENGINE_START ===
+const MODEL_CONSTANTS = Object.freeze({
+  SECONDS_PER_DAY: 86400.0,
+  DEFAULT_DAYS_PER_MONTH: 30.0,
+  REF_CONTEXT_K: 8.0,
+  CTX_SCALE_K: 32.0,
+  PREFILL_CTX_ALPHA: 0.30,
+  DECODE_CTX_ALPHA: 1.00,
+  KV_VRAM_CTX_ALPHA: 0.30,
+  CACHED_PREFILL_WEIGHT: 0.20,
+  DECODE_BASE_WEIGHT: 4.0,
+  REF_WORKLOAD_WEIGHT: 1.60,
+  EPS: 1e-12,
+});
+
+const API_TIERS = Object.freeze({
+  fast: { id: "fast", label: "Fast / Mini", api_input_per_1m: 0.25, api_cached_input_per_1m: 0.05, api_output_per_1m: 2.00 },
+  mid: { id: "mid", label: "Mid / Workhorse", api_input_per_1m: 1.50, api_cached_input_per_1m: 0.30, api_output_per_1m: 6.00 },
+  frontier: { id: "frontier", label: "Frontier", api_input_per_1m: 3.00, api_cached_input_per_1m: 0.30, api_output_per_1m: 15.00 },
+});
+
+const GPU_PRESETS = Object.freeze({
+  h100_rental: { id: "h100_rental", gpu_monthly_cost_usd: 2200.0, base_sustained_tps_per_gpu: 1200.0, gpus_per_replica: 2 },
+  h100_capex: { id: "h100_capex", gpu_monthly_cost_usd: 1250.0, base_sustained_tps_per_gpu: 1200.0, gpus_per_replica: 2 },
+  h200_rental: { id: "h200_rental", gpu_monthly_cost_usd: 2850.0, base_sustained_tps_per_gpu: 1550.0, gpus_per_replica: 1 },
+  h200_capex: { id: "h200_capex", gpu_monthly_cost_usd: 1550.0, base_sustained_tps_per_gpu: 1550.0, gpus_per_replica: 1 },
+  l40s_rental: { id: "l40s_rental", gpu_monthly_cost_usd: 950.0, base_sustained_tps_per_gpu: 550.0, gpus_per_replica: 2 },
+  l40s_capex: { id: "l40s_capex", gpu_monthly_cost_usd: 520.0, base_sustained_tps_per_gpu: 550.0, gpus_per_replica: 2 },
+});
+
+function computeEffectiveTpsPerGpu(baseSustainedTpsPerGpu, avgContextK, inputRatio, prefixCacheHitRate) {
+  const C = MODEL_CONSTANTS;
+  const prefillUnit =
+    (1.0 + C.PREFILL_CTX_ALPHA * (avgContextK / C.CTX_SCALE_K)) /
+    (1.0 + C.PREFILL_CTX_ALPHA * (C.REF_CONTEXT_K / C.CTX_SCALE_K));
+  const decodeUnit =
+    C.DECODE_BASE_WEIGHT *
+    ((1.0 + C.DECODE_CTX_ALPHA * (avgContextK / C.CTX_SCALE_K)) /
+      (1.0 + C.DECODE_CTX_ALPHA * (C.REF_CONTEXT_K / C.CTX_SCALE_K)));
+  const kvVramFactor =
+    (1.0 + C.KV_VRAM_CTX_ALPHA * (C.REF_CONTEXT_K / C.CTX_SCALE_K)) /
+    (1.0 + C.KV_VRAM_CTX_ALPHA * (avgContextK / C.CTX_SCALE_K));
+  const cachedPrefillUnit = C.CACHED_PREFILL_WEIGHT * prefillUnit;
+  const outputRatio = 1.0 - inputRatio;
+  const workloadWeight =
+    inputRatio * ((1.0 - prefixCacheHitRate) * prefillUnit + prefixCacheHitRate * cachedPrefillUnit) +
+    outputRatio * decodeUnit;
+  const effMultiplier = (C.REF_WORKLOAD_WEIGHT / workloadWeight) * kvVramFactor;
+  return {
+    effective_tps_per_gpu: baseSustainedTpsPerGpu * effMultiplier,
+    context_efficiency_multiplier: effMultiplier,
+  };
+}
+
+function computeApiBlendedPer1m(inputRatio, prefixCacheHitRate, apiInputPer1m, apiCachedInputPer1m, apiOutputPer1m) {
+  const effectiveInputPrice =
+    (1.0 - prefixCacheHitRate) * apiInputPer1m + prefixCacheHitRate * apiCachedInputPer1m;
+  return inputRatio * effectiveInputPrice + (1.0 - inputRatio) * apiOutputPer1m;
+}
+
+function computeBreakevenDailyTokensM(params, effectiveTpsPerGpu, apiBlendedPer1m) {
+  const C = MODEL_CONSTANTS;
+  const days = params.days_per_month ?? C.DEFAULT_DAYS_PER_MONTH;
+  const opsMonthly = params.ops_fte * (params.fte_annual_cost_usd / 12.0);
+  const sGpu = params.gpus_per_replica * params.gpu_monthly_cost_usd;
+  const cApiDaily = apiBlendedPer1m * days;
+  const replicaTps = effectiveTpsPerGpu * params.gpus_per_replica;
+  const dStep = ((replicaTps / params.peak_to_avg_ratio) * C.SECONDS_PER_DAY) / 1e6;
+  const sApi = cApiDaily * dStep;
+
+  if (cApiDaily <= 0.0) return null;
+  if (sGpu <= 0.0 && opsMonthly <= 0.0) return 0.0;
+  if (sApi <= sGpu + C.EPS) return null;
+
+  const haExtra = params.ha_enabled ? 1 : 0;
+  const rawR = ((1 + haExtra) * sGpu + opsMonthly) / (sApi - sGpu);
+  const rSustained = Math.max(1, Math.ceil(rawR - C.EPS));
+  const cSelfR = (rSustained + haExtra) * sGpu + opsMonthly;
+  return cSelfR / cApiDaily;
+}
+
+function evaluateTCO(params) {
+  const C = MODEL_CONSTANTS;
+  const days = params.days_per_month ?? C.DEFAULT_DAYS_PER_MONTH;
+  const { effective_tps_per_gpu, context_efficiency_multiplier } = computeEffectiveTpsPerGpu(
+    params.base_sustained_tps_per_gpu,
+    params.avg_context_k,
+    params.input_ratio,
+    params.prefix_cache_hit_rate
+  );
+  const apiBlended = computeApiBlendedPer1m(
+    params.input_ratio,
+    params.prefix_cache_hit_rate,
+    params.api_input_per_1m,
+    params.api_cached_input_per_1m,
+    params.api_output_per_1m
+  );
+
+  const monthlyTokensM = params.daily_tokens_m * days;
+  const apiMonthlyUsd = monthlyTokensM * apiBlended;
+
+  const avgTps = (params.daily_tokens_m * 1e6) / C.SECONDS_PER_DAY;
+  const peakTps = avgTps * params.peak_to_avg_ratio;
+  const replicaTps = effective_tps_per_gpu * params.gpus_per_replica;
+
+  const activeReplicas = Math.max(1, Math.ceil(peakTps / replicaTps - C.EPS));
+  const requiredReplicas = params.ha_enabled ? Math.max(2, activeReplicas + 1) : activeReplicas;
+  const requiredGpus = requiredReplicas * params.gpus_per_replica;
+
+  const gpuMonthlyUsd = requiredGpus * params.gpu_monthly_cost_usd;
+  const opsMonthlyUsd = params.ops_fte * (params.fte_annual_cost_usd / 12.0);
+  const selfHostMonthlyUsd = gpuMonthlyUsd + opsMonthlyUsd;
+  const selfHostBlended = selfHostMonthlyUsd / monthlyTokensM;
+
+  const dStepGpu = ((effective_tps_per_gpu / params.peak_to_avg_ratio) * C.SECONDS_PER_DAY) / 1e6;
+  const marginalFloorPer1m = params.gpu_monthly_cost_usd / (dStepGpu * days);
+
+  const clusterTpsCapacity = requiredGpus * effective_tps_per_gpu;
+  const avgUtilPct = (avgTps / clusterTpsCapacity) * 100.0;
+  const peakUtilPct = (peakTps / clusterTpsCapacity) * 100.0;
+
+  const breakeven = computeBreakevenDailyTokensM(params, effective_tps_per_gpu, apiBlended);
+
+  const diff = apiMonthlyUsd - selfHostMonthlyUsd;
+  let winner = "api";
+  if (Math.abs(diff) <= 1e-6) winner = "tie";
+  else if (diff > 0) winner = "self_host";
+
+  return {
+    api_monthly_usd: apiMonthlyUsd,
+    self_host_monthly_usd: selfHostMonthlyUsd,
+    self_host_gpu_monthly_usd: gpuMonthlyUsd,
+    self_host_ops_monthly_usd: opsMonthlyUsd,
+    api_effective_cost_per_1m_blended: apiBlended,
+    self_host_effective_cost_per_1m_blended: selfHostBlended,
+    self_host_marginal_floor_per_1m: marginalFloorPer1m,
+    required_active_replicas: activeReplicas,
+    required_replicas: requiredReplicas,
+    required_gpus: requiredGpus,
+    avg_tps: avgTps,
+    peak_tps: peakTps,
+    effective_tps_per_gpu: effective_tps_per_gpu,
+    context_efficiency_multiplier: context_efficiency_multiplier,
+    avg_gpu_utilization_pct: avgUtilPct,
+    peak_gpu_utilization_pct: peakUtilPct,
+    monthly_tokens_m: monthlyTokensM,
+    monthly_savings_self_host_usd: diff,
+    breakeven_daily_tokens_m: breakeven,
+    winner: winner,
+  };
+}
+// === TCO_ENGINE_END ===
+
+(function initApp() {
+  const QUICK_PRESETS = {
+    startup_50m: {
+      daily_tokens_m: 50, input_ratio: 0.80, prefix_cache_hit_rate: 0.20, avg_context_k: 8,
+      peak_to_avg_ratio: 3.0, ha_enabled: true, gpu_preset: "h100_rental",
+      gpu_monthly_cost_usd: 2200, base_sustained_tps_per_gpu: 1200, gpus_per_replica: 2,
+      ops_fte: 0.5, fte_annual_cost_usd: 180000, api_tier: "mid",
+      api_input_per_1m: 1.50, api_cached_input_per_1m: 0.30, api_output_per_1m: 6.00,
+    },
+    mid_300m_peak3x: {
+      daily_tokens_m: 300, input_ratio: 0.80, prefix_cache_hit_rate: 0.30, avg_context_k: 8,
+      peak_to_avg_ratio: 3.0, ha_enabled: true, gpu_preset: "h100_rental",
+      gpu_monthly_cost_usd: 2200, base_sustained_tps_per_gpu: 1200, gpus_per_replica: 2,
+      ops_fte: 0.5, fte_annual_cost_usd: 180000, api_tier: "mid",
+      api_input_per_1m: 1.50, api_cached_input_per_1m: 0.30, api_output_per_1m: 6.00,
+    },
+    long_ctx_agent_64k: {
+      daily_tokens_m: 300, input_ratio: 0.90, prefix_cache_hit_rate: 0.70, avg_context_k: 64,
+      peak_to_avg_ratio: 3.0, ha_enabled: true, gpu_preset: "h100_rental",
+      gpu_monthly_cost_usd: 2200, base_sustained_tps_per_gpu: 1200, gpus_per_replica: 2,
+      ops_fte: 0.5, fte_annual_cost_usd: 180000, api_tier: "frontier",
+      api_input_per_1m: 3.00, api_cached_input_per_1m: 0.30, api_output_per_1m: 15.00,
+    },
+    heavy_selfhost_2b: {
+      daily_tokens_m: 2000, input_ratio: 0.80, prefix_cache_hit_rate: 0.20, avg_context_k: 8,
+      peak_to_avg_ratio: 2.5, ha_enabled: true, gpu_preset: "h100_capex",
+      gpu_monthly_cost_usd: 1250, base_sustained_tps_per_gpu: 1200, gpus_per_replica: 2,
+      ops_fte: 1.0, fte_annual_cost_usd: 180000, api_tier: "mid",
+      api_input_per_1m: 1.50, api_cached_input_per_1m: 0.30, api_output_per_1m: 6.00,
+    },
+  };
+
+  let state = { ...QUICK_PRESETS.mid_300m_peak3x, view: "unit", showNaive: true, activePreset: "mid_300m_peak3x" };
+  let hoverDailyM = null;
+
+  const $ = (id) => document.getElementById(id);
+
+  // Format helpers
+  function fmtUsd(v) {
+    if (Math.abs(v) >= 1e6) return "$" + (v / 1e6).toFixed(2) + "M";
+    return "$" + Math.round(v).toLocaleString("en-US");
+  }
+  function fmtUnit(v) {
+    if (v >= 100) return "$" + v.toFixed(1);
+    return "$" + v.toFixed(2);
+  }
+  function fmtVol(m) {
+    if (m >= 1000) {
+      const b = m / 1000;
+      return (b >= 10 ? b.toFixed(1) : b.toFixed(2)).replace(/\.00$/, "") + "B";
+    }
+    return (m >= 100 ? Math.round(m).toString() : m.toFixed(1).replace(/\.0$/, "")) + "M";
+  }
+
+  function readQueryParams() {
+    const q = new URLSearchParams(window.location.search);
+    if (!q.toString()) return;
+    state.activePreset = null;
+    const num = (k, min, max) => {
+      if (!q.has(k)) return undefined;
+      const v = parseFloat(q.get(k));
+      if (!Number.isFinite(v)) return undefined;
+      return Math.min(max, Math.max(min, v));
+    };
+    const daily = num("daily", 1, 20000); if (daily !== undefined) state.daily_tokens_m = daily;
+    const inPct = num("in", 50, 95); if (inPct !== undefined) state.input_ratio = inPct / 100;
+    const cachePct = num("cache", 0, 95); if (cachePct !== undefined) state.prefix_cache_hit_rate = cachePct / 100;
+    const ctx = num("ctx", 1, 256); if (ctx !== undefined) state.avg_context_k = ctx;
+    const peak = num("peak", 1, 8); if (peak !== undefined) state.peak_to_avg_ratio = peak;
+    if (q.has("ha")) state.ha_enabled = q.get("ha") !== "0";
+    if (q.has("gpu") && (GPU_PRESETS[q.get("gpu")] || q.get("gpu") === "custom")) {
+      state.gpu_preset = q.get("gpu");
+      if (GPU_PRESETS[state.gpu_preset]) {
+        Object.assign(state, GPU_PRESETS[state.gpu_preset]);
+      }
+    }
+    const gpucost = num("gpucost", 0, 20000); if (gpucost !== undefined) state.gpu_monthly_cost_usd = gpucost;
+    const tps = num("tps", 50, 10000); if (tps !== undefined) state.base_sustained_tps_per_gpu = tps;
+    const gpr = num("gpr", 1, 16); if (gpr !== undefined) state.gpus_per_replica = Math.round(gpr);
+    const fte = num("fte", 0, 10); if (fte !== undefined) state.ops_fte = fte;
+    const fteyr = num("fteyr", 0, 1000000); if (fteyr !== undefined) state.fte_annual_cost_usd = fteyr;
+    if (q.has("api") && API_TIERS[q.get("api")]) {
+      state.api_tier = q.get("api");
+      Object.assign(state, API_TIERS[state.api_tier]);
+    }
+    const apin = num("apin", 0, 200); if (apin !== undefined) state.api_input_per_1m = apin;
+    const apcache = num("apcache", 0, 200); if (apcache !== undefined) state.api_cached_input_per_1m = apcache;
+    const apout = num("apout", 0, 500); if (apout !== undefined) state.api_output_per_1m = apout;
+    if (q.get("view") === "monthly" || q.get("view") === "unit") state.view = q.get("view");
+    if (q.has("naive")) state.showNaive = q.get("naive") !== "0";
+  }
+
+  function syncUrl() {
+    try {
+      const q = new URLSearchParams();
+      q.set("daily", String(Math.round(state.daily_tokens_m * 10) / 10));
+      q.set("in", String(Math.round(state.input_ratio * 100)));
+      q.set("cache", String(Math.round(state.prefix_cache_hit_rate * 100)));
+      q.set("ctx", String(state.avg_context_k));
+      q.set("peak", String(Number(state.peak_to_avg_ratio.toFixed(1))));
+      q.set("ha", state.ha_enabled ? "1" : "0");
+      q.set("gpu", state.gpu_preset);
+      q.set("gpucost", String(state.gpu_monthly_cost_usd));
+      q.set("tps", String(state.base_sustained_tps_per_gpu));
+      q.set("gpr", String(state.gpus_per_replica));
+      q.set("fte", String(Number(state.ops_fte.toFixed(1))));
+      q.set("fteyr", String(state.fte_annual_cost_usd));
+      q.set("apin", String(state.api_input_per_1m));
+      q.set("apcache", String(state.api_cached_input_per_1m));
+      q.set("apout", String(state.api_output_per_1m));
+      q.set("view", state.view);
+      const newUrl = window.location.pathname + "?" + q.toString();
+      window.history.replaceState(null, "", newUrl);
+    } catch (_) { /* ignore on restricted origins */ }
+  }
+
+  function detectMatchingGpuPreset() {
+    for (const [k, p] of Object.entries(GPU_PRESETS)) {
+      if (
+        Math.abs(state.gpu_monthly_cost_usd - p.gpu_monthly_cost_usd) < 0.01 &&
+        Math.abs(state.base_sustained_tps_per_gpu - p.base_sustained_tps_per_gpu) < 0.01 &&
+        state.gpus_per_replica === p.gpus_per_replica
+      ) return k;
+    }
+    return "custom";
+  }
+
+  function detectMatchingApiTier() {
+    for (const [k, t] of Object.entries(API_TIERS)) {
+      if (
+        Math.abs(state.api_input_per_1m - t.api_input_per_1m) < 0.001 &&
+        Math.abs(state.api_cached_input_per_1m - t.api_cached_input_per_1m) < 0.001 &&
+        Math.abs(state.api_output_per_1m - t.api_output_per_1m) < 0.001
+      ) return k;
+    }
+    return null;
+  }
+
+  function syncControlsFromState() {
+    $("inDailyNum").value = Math.round(state.daily_tokens_m * 10) / 10;
+    const clampedDaily = Math.min(5000, Math.max(5, state.daily_tokens_m));
+    $("inDailyRange").value = Math.log10(clampedDaily).toFixed(3);
+    $("inInputRatio").value = Math.round(state.input_ratio * 100);
+    $("inCacheRate").value = Math.round(state.prefix_cache_hit_rate * 100);
+    $("inCtxK").value = state.avg_context_k;
+    $("inPeak").value = state.peak_to_avg_ratio;
+    $("chkHa").checked = state.ha_enabled;
+    state.gpu_preset = detectMatchingGpuPreset();
+    $("selGpuPreset").value = state.gpu_preset;
+    $("inGpuCostNum").value = state.gpu_monthly_cost_usd;
+    $("inGpuCostRange").value = Math.min(5000, Math.max(300, state.gpu_monthly_cost_usd));
+    $("inBaseTpsNum").value = state.base_sustained_tps_per_gpu;
+    $("inBaseTpsRange").value = Math.min(3000, Math.max(200, state.base_sustained_tps_per_gpu));
+    $("inOpsFte").value = state.ops_fte;
+    $("inFteAnnual").value = state.fte_annual_cost_usd;
+    $("inApiIn").value = state.api_input_per_1m;
+    $("inApiCached").value = state.api_cached_input_per_1m;
+    $("inApiOut").value = state.api_output_per_1m;
+    $("chkShowNaive").checked = state.showNaive;
+
+    document.querySelectorAll("#segGpr .seg-btn").forEach((b) => {
+      b.classList.toggle("active", Number(b.dataset.gpr) === state.gpus_per_replica);
+    });
+    const matchedTier = detectMatchingApiTier();
+    document.querySelectorAll("#tierBtns .tier-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.tier === matchedTier);
+    });
+    document.querySelectorAll(".preset-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.preset === state.activePreset);
+    });
+    document.querySelectorAll(".mode-tab").forEach((b) => {
+      b.classList.toggle("active", b.dataset.view === state.view);
+    });
+    document.querySelectorAll('.chip-row[data-target="daily"] .chip').forEach((c) => {
+      c.classList.toggle("active", Math.abs(Number(c.dataset.val) - state.daily_tokens_m) < 0.01);
+    });
+    document.querySelectorAll('.chip-row[data-target="ctx"] .chip').forEach((c) => {
+      c.classList.toggle("active", Number(c.dataset.val) === state.avg_context_k);
+    });
+    document.querySelectorAll('.chip-row[data-target="fte"] .chip').forEach((c) => {
+      c.classList.toggle("active", Math.abs(Number(c.dataset.val) - state.ops_fte) < 0.01);
+    });
+  }
+
+  function renderChart(res, naiveRes) {
+    const svg = $("tcoSvg");
+    const W = 820, H = 380;
+    const pad = { top: 26, right: 32, bottom: 48, left: 68 };
+    const plotW = W - pad.left - pad.right;
+    const plotH = H - pad.top - pad.bottom;
+
+    // X-axis range (log scale daily tokens in M)
+    const minD = 5;
+    let maxD = 5000;
+    if (state.daily_tokens_m > 3800) maxD = Math.max(maxD, Math.pow(10, Math.ceil(Math.log10(state.daily_tokens_m * 1.4))));
+    if (res.breakeven_daily_tokens_m && res.breakeven_daily_tokens_m > 4000 && res.breakeven_daily_tokens_m <= 20000) {
+      maxD = Math.max(maxD, Math.ceil(res.breakeven_daily_tokens_m * 1.35 / 1000) * 1000);
+    }
+    const logMin = Math.log10(minD);
+    const logMax = Math.log10(maxD);
+    const xOf = (d) => pad.left + ((Math.log10(Math.max(minD, d)) - logMin) / (logMax - logMin)) * plotW;
+    const dOfX = (x) => Math.pow(10, logMin + ((x - pad.left) / plotW) * (logMax - logMin));
+
+    // Sample curve points densely (160 pts + exact replica jump points for crispness)
+    const N = 160;
+    const vols = [];
+    for (let i = 0; i < N; i++) {
+      vols.push(Math.pow(10, logMin + ((logMax - logMin) * i) / (N - 1)));
+    }
+    if (res.breakeven_daily_tokens_m && res.breakeven_daily_tokens_m >= minD && res.breakeven_daily_tokens_m <= maxD) {
+      vols.push(res.breakeven_daily_tokens_m);
+    }
+    if (state.daily_tokens_m >= minD && state.daily_tokens_m <= maxD) {
+      vols.push(state.daily_tokens_m);
+    }
+    vols.sort((a, b) => a - b);
+
+    const naiveBase = { ...state, ops_fte: 0.0, peak_to_avg_ratio: 1.0, ha_enabled: false };
+    const pts = vols.map((d) => {
+      const r = evaluateTCO({ ...state, daily_tokens_m: d });
+      const rn = state.showNaive ? evaluateTCO({ ...naiveBase, daily_tokens_m: d }) : null;
+      return { d, r, rn };
+    });
+
+    const isUnit = state.view === "unit";
+    let yOf, yTicks, yLabelFmt, yAxisTitle;
+
+    if (isUnit) {
+      // Y-axis: linear $/1M capped sensibly so the crossover zone stays razor sharp
+      const apiU = res.api_effective_cost_per_1m_blended;
+      const curSelfU = res.self_host_effective_cost_per_1m_blended;
+      const floorU = res.self_host_marginal_floor_per_1m;
+      const rawMax = Math.max(apiU * 2.3, floorU * 1.9, Math.min(curSelfU * 1.25, Math.max(apiU * 4.5, 16)), 4.0);
+      const niceSteps = [4, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 75, 100];
+      const yMax = niceSteps.find((s) => s >= rawMax) || Math.ceil(rawMax / 25) * 25;
+      yOf = (val) => pad.top + (1 - Math.min(val, yMax * 1.05) / yMax) * plotH;
+      const tickCount = 5;
+      yTicks = Array.from({ length: tickCount + 1 }, (_, i) => (yMax * i) / tickCount);
+      yLabelFmt = (v) => (v >= 10 ? "$" + v.toFixed(0) : "$" + v.toFixed(1));
+      yAxisTitle = "真实综合单价 ($ / 1M tokens)";
+    } else {
+      // Y-axis: log monthly USD
+      const minY = Math.max(100, Math.min(pts[0].r.api_monthly_usd, pts[0].r.self_host_monthly_usd) * 0.6);
+      const maxY = Math.max(
+        pts[pts.length - 1].r.api_monthly_usd,
+        pts[pts.length - 1].r.self_host_monthly_usd,
+        res.api_monthly_usd,
+        res.self_host_monthly_usd
+      ) * 1.35;
+      const lyMin = Math.floor(Math.log10(Math.max(100, minY)));
+      const lyMax = Math.ceil(Math.log10(Math.max(10000, maxY)));
+      yOf = (val) => pad.top + (1 - (Math.log10(Math.max(Math.pow(10, lyMin), val)) - lyMin) / (lyMax - lyMin)) * plotH;
+      yTicks = [];
+      for (let e = lyMin; e <= lyMax; e++) yTicks.push(Math.pow(10, e));
+      yLabelFmt = (v) => (v >= 1e6 ? "$" + (v / 1e6) + "M" : v >= 1e3 ? "$" + (v / 1e3) + "k" : "$" + v);
+      yAxisTitle = "月度总成本 (USD / 月 · 对数轴)";
+    }
+
+    const getYVal = (r) => (isUnit ? r.self_host_effective_cost_per_1m_blended : r.self_host_monthly_usd);
+    const getApiYVal = (r) => (isUnit ? r.api_effective_cost_per_1m_blended : r.api_monthly_usd);
+
+    const buildPath = (arr, getter) => {
+      let dStr = "";
+      let penDown = false;
+      for (const p of arr) {
+        const yv = getter(p);
+        const px = xOf(p.d);
+        const py = yOf(yv);
+        if (py < pad.top - 12 || py > pad.top + plotH + 4) {
+          if (penDown) {
+            const clampedY = Math.max(pad.top, Math.min(pad.top + plotH, py));
+            dStr += `L${px.toFixed(1)},${clampedY.toFixed(1)} `;
+            penDown = false;
+          }
+          continue;
+        }
+        dStr += (penDown ? "L" : "M") + `${px.toFixed(1)},${py.toFixed(1)} `;
+        penDown = true;
+      }
+      return dStr;
+    };
+
+    const selfPath = buildPath(pts, (p) => getYVal(p.r));
+    const apiPath = buildPath(pts, (p) => getApiYVal(p.r));
+    const naivePath = state.showNaive ? buildPath(pts, (p) => getYVal(p.rn)) : "";
+
+    // Build shaded "Self-Host Wins" zone polygon if breakeven is in view
+    let winShade = "";
+    if (res.breakeven_daily_tokens_m !== null && res.breakeven_daily_tokens_m < maxD) {
+      const winPts = pts.filter((p) => p.d >= res.breakeven_daily_tokens_m && getYVal(p.r) <= getApiYVal(p.r));
+      if (winPts.length >= 2) {
+        const topEdge = winPts.map((p) => `${xOf(p.d).toFixed(1)},${Math.max(pad.top, yOf(getApiYVal(p.r))).toFixed(1)}`).join(" L");
+        const botEdge = winPts
+          .slice()
+          .reverse()
+          .map((p) => `${xOf(p.d).toFixed(1)},${Math.min(pad.top + plotH, yOf(getYVal(p.r))).toFixed(1)}`)
+          .join(" L");
+        winShade = `<path d="M${topEdge} L${botEdge} Z" fill="var(--win-soft)" />`;
+      }
+    }
+
+    // X ticks
+    const candidateXTicks = [5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
+    const xTicks = candidateXTicks.filter((t) => t >= minD && t <= maxD);
+
+    let gridHtml = "";
+    for (const yt of yTicks) {
+      const py = yOf(yt);
+      gridHtml += `<line x1="${pad.left}" y1="${py.toFixed(1)}" x2="${W - pad.right}" y2="${py.toFixed(1)}" stroke="var(--border)" stroke-width="1" />`;
+      gridHtml += `<text x="${pad.left - 10}" y="${(py + 4).toFixed(1)}" text-anchor="end" fill="var(--text-faint)" font-size="11" font-family="var(--font-mono)">${yLabelFmt(yt)}</text>`;
+    }
+    for (const xt of xTicks) {
+      const px = xOf(xt);
+      gridHtml += `<line x1="${px.toFixed(1)}" y1="${pad.top}" x2="${px.toFixed(1)}" y2="${pad.top + plotH}" stroke="var(--border)" stroke-width="1" stroke-dasharray="2,4" />`;
+      gridHtml += `<text x="${px.toFixed(1)}" y="${pad.top + plotH + 18}" text-anchor="middle" fill="var(--text-faint)" font-size="11" font-family="var(--font-mono)">${fmtVol(xt)}</text>`;
+    }
+
+    // Marginal floor reference line in unit view
+    let floorLineHtml = "";
+    if (isUnit) {
+      const fy = yOf(res.self_host_marginal_floor_per_1m);
+      if (fy >= pad.top && fy <= pad.top + plotH) {
+        const labelBelow = fy + 18 < pad.top + plotH;
+        const ly = labelBelow ? fy + 13 : fy - 5;
+        floorLineHtml = `
+          <line x1="${pad.left}" y1="${fy.toFixed(1)}" x2="${W - pad.right}" y2="${fy.toFixed(1)}" stroke="var(--self)" stroke-width="1.1" stroke-dasharray="4,4" opacity="0.6" />
+          <rect x="${pad.left + 6}" y="${(ly - 11).toFixed(1)}" width="136" height="15" rx="3" fill="var(--surface)" opacity="0.88" />
+          <text x="${pad.left + 10}" y="${ly.toFixed(1)}" text-anchor="start" fill="var(--self)" font-size="10.5" font-weight="600" font-family="var(--font-mono)">自建边际底价 ${fmtUnit(res.self_host_marginal_floor_per_1m)}/1M</text>
+        `;
+      }
+    }
+
+    // Break-even marker
+    let beHtml = "";
+    if (res.breakeven_daily_tokens_m !== null && res.breakeven_daily_tokens_m >= minD && res.breakeven_daily_tokens_m <= maxD) {
+      const beR = evaluateTCO({ ...state, daily_tokens_m: res.breakeven_daily_tokens_m });
+      const bx = xOf(res.breakeven_daily_tokens_m);
+      const by = Math.max(pad.top + 8, Math.min(pad.top + plotH - 8, yOf(getApiYVal(beR))));
+      const labelRight = bx < W - 180;
+      const lx = labelRight ? bx + 10 : bx - 10;
+      const anchor = labelRight ? "start" : "end";
+      const ly = by > pad.top + 36 ? by - 14 : by + 22;
+      beHtml = `
+        <line x1="${bx.toFixed(1)}" y1="${pad.top}" x2="${bx.toFixed(1)}" y2="${pad.top + plotH}" stroke="var(--win)" stroke-width="1.3" stroke-dasharray="4,3" opacity="0.7" />
+        <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="6" fill="var(--surface)" stroke="var(--win)" stroke-width="2.6" />
+        <rect x="${(labelRight ? lx - 4 : lx - 122).toFixed(1)}" y="${(ly - 13).toFixed(1)}" width="126" height="20" rx="5" fill="var(--surface)" stroke="var(--win)" stroke-width="1" opacity="0.95" />
+        <text x="${(labelRight ? lx + 2 : lx - 6).toFixed(1)}" y="${(ly + 1).toFixed(1)}" text-anchor="${anchor}" fill="var(--win)" font-size="11" font-weight="700" font-family="var(--font-mono)">拐点 ${fmtVol(res.breakeven_daily_tokens_m)}/天</text>
+      `;
+    }
+
+    // Current position marker
+    let curHtml = "";
+    if (state.daily_tokens_m >= minD && state.daily_tokens_m <= maxD) {
+      const cx = xOf(state.daily_tokens_m);
+      const cyApi = Math.max(pad.top, Math.min(pad.top + plotH, yOf(getApiYVal(res))));
+      const cySelf = Math.max(pad.top, Math.min(pad.top + plotH, yOf(getYVal(res))));
+      curHtml = `
+        <line x1="${cx.toFixed(1)}" y1="${pad.top}" x2="${cx.toFixed(1)}" y2="${pad.top + plotH}" stroke="var(--text)" stroke-width="1.2" opacity="0.35" />
+        <circle cx="${cx.toFixed(1)}" cy="${cyApi.toFixed(1)}" r="4.5" fill="var(--api)" stroke="var(--surface)" stroke-width="2" />
+        <circle cx="${cx.toFixed(1)}" cy="${cySelf.toFixed(1)}" r="4.5" fill="var(--self)" stroke="var(--surface)" stroke-width="2" />
+        <rect x="${Math.min(W - pad.right - 92, Math.max(pad.left, cx - 46)).toFixed(1)}" y="${pad.top - 20}" width="92" height="17" rx="4" fill="var(--text)" />
+        <text x="${Math.min(W - pad.right - 46, Math.max(pad.left + 46, cx)).toFixed(1)}" y="${pad.top - 8}" text-anchor="middle" fill="var(--bg)" font-size="10.5" font-weight="600" font-family="var(--font-mono)">当前 ${fmtVol(state.daily_tokens_m)}/天</text>
+      `;
+    }
+
+    // Hover overlay
+    let hoverHtml = "";
+    if (hoverDailyM !== null && hoverDailyM >= minD && hoverDailyM <= maxD) {
+      const hr = evaluateTCO({ ...state, daily_tokens_m: hoverDailyM });
+      const hx = xOf(hoverDailyM);
+      const hyApi = Math.max(pad.top, Math.min(pad.top + plotH, yOf(getApiYVal(hr))));
+      const hySelf = Math.max(pad.top, Math.min(pad.top + plotH, yOf(getYVal(hr))));
+      const boxW = 192, boxH = 68;
+      const bx = hx + 12 + boxW > W - pad.right ? hx - boxW - 12 : hx + 12;
+      const by = pad.top + 8;
+      hoverHtml = `
+        <line x1="${hx.toFixed(1)}" y1="${pad.top}" x2="${hx.toFixed(1)}" y2="${pad.top + plotH}" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="2,2" />
+        <circle cx="${hx.toFixed(1)}" cy="${hyApi.toFixed(1)}" r="4" fill="var(--api)" />
+        <circle cx="${hx.toFixed(1)}" cy="${hySelf.toFixed(1)}" r="4" fill="var(--self)" />
+        <rect x="${bx.toFixed(1)}" y="${by}" width="${boxW}" height="${boxH}" rx="7" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1" />
+        <text x="${(bx + 10).toFixed(1)}" y="${by + 17}" fill="var(--text)" font-size="11" font-weight="700" font-family="var(--font-mono)">日均 ${fmtVol(hoverDailyM)} tokens (${hr.required_gpus}卡)</text>
+        <text x="${(bx + 10).toFixed(1)}" y="${by + 36}" fill="var(--api)" font-size="11" font-family="var(--font-mono)">API:  ${fmtUsd(hr.api_monthly_usd)}/月 (${fmtUnit(hr.api_effective_cost_per_1m_blended)}/1M)</text>
+        <text x="${(bx + 10).toFixed(1)}" y="${by + 54}" fill="var(--self)" font-size="11" font-family="var(--font-mono)">自建: ${fmtUsd(hr.self_host_monthly_usd)}/月 (${fmtUnit(hr.self_host_effective_cost_per_1m_blended)}/1M)</text>
+      `;
+    }
+
+    svg.innerHTML = `
+      <defs>
+        <clipPath id="plotClip">
+          <rect x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" />
+        </clipPath>
+      </defs>
+      ${gridHtml}
+      <line x1="${pad.left}" y1="${pad.top + plotH}" x2="${W - pad.right}" y2="${pad.top + plotH}" stroke="var(--border-strong)" stroke-width="1.2" />
+      <line x1="${pad.left}" y1="${pad.top}" x2="${pad.left}" y2="${pad.top + plotH}" stroke="var(--border-strong)" stroke-width="1.2" />
+      <g clip-path="url(#plotClip)">
+        ${winShade}
+        ${floorLineHtml}
+        ${state.showNaive ? `<path d="${naivePath}" fill="none" stroke="var(--naive)" stroke-width="1.8" stroke-dasharray="6,4" />` : ""}
+        <path d="${apiPath}" fill="none" stroke="var(--api)" stroke-width="2.5" />
+        <path d="${selfPath}" fill="none" stroke="var(--self)" stroke-width="2.6" />
+      </g>
+      ${beHtml}
+      ${curHtml}
+      ${hoverHtml}
+      <text x="${pad.left + plotW / 2}" y="${H - 8}" text-anchor="middle" fill="var(--text-muted)" font-size="11.5" font-weight="500">日均总 Token 吞吐量（百万 Tokens / 天 · 对数刻度）</text>
+      <text x="16" y="${pad.top + plotH / 2}" text-anchor="middle" fill="var(--text-muted)" font-size="11.5" font-weight="500" transform="rotate(-90 16 ${pad.top + plotH / 2})">${yAxisTitle}</text>
+      <rect id="hoverCatcher" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor:crosshair" />
+    `;
+
+    const catcher = svg.querySelector("#hoverCatcher");
+    if (catcher) {
+      catcher.onmousemove = (ev) => {
+        const rect = svg.getBoundingClientRect();
+        const sx = ((ev.clientX - rect.left) / rect.width) * W;
+        hoverDailyM = dOfX(Math.min(W - pad.right, Math.max(pad.left, sx)));
+        renderChart(res, naiveRes);
+      };
+      catcher.onmouseleave = () => {
+        if (hoverDailyM !== null) {
+          hoverDailyM = null;
+          renderChart(res, naiveRes);
+        }
+      };
+    }
+  }
+
+  function render() {
+    const res = evaluateTCO(state);
+    const naiveRes = evaluateTCO({ ...state, ops_fte: 0.0, peak_to_avg_ratio: 1.0, ha_enabled: false });
+
+    // Labels
+    $("lblMonthlyVol").textContent = fmtVol(res.monthly_tokens_m) + " / 月";
+    const inPct = Math.round(state.input_ratio * 100);
+    const outPct = 100 - inPct;
+    const ratioStr = (inPct / Math.max(1, outPct)).toFixed(1) + ":1";
+    $("lblInputRatio").textContent = `${inPct}% : ${outPct}% (${ratioStr})`;
+    $("lblCacheRate").textContent = Math.round(state.prefix_cache_hit_rate * 100) + "%";
+    $("lblCtxK").textContent = state.avg_context_k + "k";
+    $("lblPeak").textContent = state.peak_to_avg_ratio.toFixed(1) + "x";
+    $("lblEffTps").textContent = `${Math.round(res.effective_tps_per_gpu).toLocaleString()} tok/s/卡 (${(res.context_efficiency_multiplier * 100).toFixed(0)}%)`;
+    $("lblGpr").textContent = `${state.gpus_per_replica} 卡/副本`;
+    $("lblOpsFte").textContent = `${state.ops_fte.toFixed(1)} FTE`;
+    $("lblFteAnnual").textContent = `$${Math.round(state.fte_annual_cost_usd).toLocaleString()} / 年`;
+    $("lblOpsMonthly").textContent = `${fmtUsd(res.self_host_ops_monthly_usd)} / 月`;
+    $("lblApiBlended").textContent = `${fmtUnit(res.api_effective_cost_per_1m_blended)} / 1M`;
+    $("legNaive").style.display = state.showNaive ? "inline-flex" : "none";
+
+    // KPIs
+    $("kpiApiMo").textContent = fmtUsd(res.api_monthly_usd);
+    $("kpiSelfMo").textContent = fmtUsd(res.self_host_monthly_usd);
+    const absDiff = Math.abs(res.monthly_savings_self_host_usd);
+    if (res.winner === "self_host") {
+      const pct = (absDiff / Math.max(1, res.api_monthly_usd)) * 100;
+      $("kpiMoDiff").textContent = `自建每月省 ${fmtUsd(absDiff)} (-${pct.toFixed(1)}%)`;
+      $("kpiMoDiff").style.color = "var(--win)";
+    } else if (res.winner === "api") {
+      const pct = (absDiff / Math.max(1, res.self_host_monthly_usd)) * 100;
+      $("kpiMoDiff").textContent = `API 每月省 ${fmtUsd(absDiff)} (-${pct.toFixed(1)}%)`;
+      $("kpiMoDiff").style.color = "var(--api)";
+    } else {
+      $("kpiMoDiff").textContent = "两者基本打平";
+      $("kpiMoDiff").style.color = "var(--text-muted)";
+    }
+
+    $("kpiApiUnit").textContent = fmtUnit(res.api_effective_cost_per_1m_blended);
+    $("kpiSelfUnit").textContent = fmtUnit(res.self_host_effective_cost_per_1m_blended);
+    $("kpiFloor").textContent = `自建无限规模边际底价: ${fmtUnit(res.self_host_marginal_floor_per_1m)}/1M`;
+
+    $("kpiGpus").textContent = `${res.required_gpus} 张卡`;
+    $("kpiUtil").textContent = `${res.required_replicas} 副本 (${state.ha_enabled ? "含 N+1" : "无 HA"}) · 均值 ${res.avg_gpu_utilization_pct.toFixed(1)}% / 峰值 ${res.peak_gpu_utilization_pct.toFixed(1)}%`;
+
+    if (res.breakeven_daily_tokens_m === null) {
+      $("kpiBreakeven").textContent = "永不回本";
+      $("kpiBreakeven").style.color = "var(--warn)";
+    } else if (res.breakeven_daily_tokens_m === 0) {
+      $("kpiBreakeven").textContent = "0M / 天";
+      $("kpiBreakeven").style.color = "var(--win)";
+    } else {
+      $("kpiBreakeven").textContent = `${fmtVol(res.breakeven_daily_tokens_m)} / 天`;
+      $("kpiBreakeven").style.color = "var(--text)";
+    }
+
+    if (naiveRes.breakeven_daily_tokens_m === null) {
+      $("kpiNaiveCompare").textContent = "对比天真测算: 同样永不回本";
+    } else if (res.breakeven_daily_tokens_m !== null && naiveRes.breakeven_daily_tokens_m > 0) {
+      const ratio = res.breakeven_daily_tokens_m / naiveRes.breakeven_daily_tokens_m;
+      $("kpiNaiveCompare").textContent = `天真测算仅 ${fmtVol(naiveRes.breakeven_daily_tokens_m)}/天（真实门槛高 ${ratio.toFixed(1)}x）`;
+    } else {
+      $("kpiNaiveCompare").textContent = `天真测算误报 ${fmtVol(naiveRes.breakeven_daily_tokens_m)}/天即可回本`;
+    }
+
+    // Verdict banner
+    const banner = $("verdictBanner");
+    const pill = $("verdictPill");
+    const vText = $("verdictText");
+    banner.classList.remove("v-api", "v-self", "v-never");
+
+    if (res.breakeven_daily_tokens_m === null) {
+      banner.classList.add("v-never");
+      pill.textContent = "边际倒挂 · 坚守 API";
+      vText.innerHTML =
+        `当前参数下，即使业务量无限放大，自建边际底价（<strong>${fmtUnit(res.self_host_marginal_floor_per_1m)}/1M</strong>）仍高于 API 综合价（<strong>${fmtUnit(res.api_effective_cost_per_1m_blended)}/1M</strong>），<strong>永远无法靠规模摊薄回本</strong>。当前规模继续用 API 每月直接省下 <strong>${fmtUsd(absDiff)}</strong>（年省 <strong>${fmtUsd(absDiff * 12)}</strong>）。`;
+    } else if (res.winner === "api") {
+      banner.classList.add("v-api");
+      pill.textContent = "建议继续用 API";
+      const mult = (res.breakeven_daily_tokens_m / state.daily_tokens_m).toFixed(1);
+      vText.innerHTML =
+        `在日均 <strong>${fmtVol(state.daily_tokens_m)}</strong> 规模下，自建集群 24h 平均利用率仅 <strong>${res.avg_gpu_utilization_pct.toFixed(1)}%</strong>，用 API 每月省 <strong>${fmtUsd(absDiff)}</strong>（年省 <strong>${fmtUsd(absDiff * 12)}</strong>）。至少要涨到日均 <strong>${fmtVol(res.breakeven_daily_tokens_m)}</strong>（当前的 <strong>${mult}x</strong>），自建才跨过持续盈亏平衡点。`;
+    } else {
+      banner.classList.add("v-self");
+      pill.textContent = "具备自建经济性";
+      vText.innerHTML =
+        `日均 <strong>${fmtVol(state.daily_tokens_m)}</strong> 已跨过持续盈亏平衡拐点（<strong>${fmtVol(res.breakeven_daily_tokens_m)}/天</strong>），自建每月可省 <strong>${fmtUsd(absDiff)}</strong>（年省 <strong>${fmtUsd(absDiff * 12)}</strong>）。前提是开源模型效果达标，且能稳定运维 <strong>${res.required_gpus} 张 GPU</strong> 与 <strong>${state.ops_fte.toFixed(1)} FTE</strong> 团队。`;
+    }
+
+    // Cost Breakdown stacked bars
+    const mTok = res.monthly_tokens_m;
+    const apiUncachedIn = mTok * state.input_ratio * (1 - state.prefix_cache_hit_rate) * state.api_input_per_1m;
+    const apiCachedIn = mTok * state.input_ratio * state.prefix_cache_hit_rate * state.api_cached_input_per_1m;
+    const apiOut = mTok * (1 - state.input_ratio) * state.api_output_per_1m;
+    const maxBar = Math.max(res.api_monthly_usd, res.self_host_monthly_usd, 1);
+
+    $("brkApiTotal").textContent = fmtUsd(res.api_monthly_usd) + " / 月";
+    $("barApi").innerHTML = `
+      <div class="bar-seg" style="width:${(apiUncachedIn / maxBar * 100).toFixed(2)}%;background:#2563eb" title="未缓存输入"></div>
+      <div class="bar-seg" style="width:${(apiCachedIn / maxBar * 100).toFixed(2)}%;background:#60a5fa" title="缓存命中输入"></div>
+      <div class="bar-seg" style="width:${(apiOut / maxBar * 100).toFixed(2)}%;background:#1d4ed8" title="输出 Token"></div>
+    `;
+    $("legApiBrk").innerHTML = `
+      <span>未缓存输入: ${fmtUsd(apiUncachedIn)}</span>
+      <span>缓存输入: ${fmtUsd(apiCachedIn)}</span>
+      <span>输出: ${fmtUsd(apiOut)}</span>
+    `;
+
+    $("brkSelfTotal").textContent = fmtUsd(res.self_host_monthly_usd) + " / 月";
+    $("barSelf").innerHTML = `
+      <div class="bar-seg" style="width:${(res.self_host_gpu_monthly_usd / maxBar * 100).toFixed(2)}%;background:#d97706" title="GPU 算力"></div>
+      <div class="bar-seg" style="width:${(res.self_host_ops_monthly_usd / maxBar * 100).toFixed(2)}%;background:#78716c" title="运维人力"></div>
+    `;
+    const gpuShare = (res.self_host_gpu_monthly_usd / Math.max(1, res.self_host_monthly_usd)) * 100;
+    const opsShare = 100 - gpuShare;
+    $("legSelfBrk").innerHTML = `
+      <span>GPU (${res.required_gpus}卡 × ${fmtUsd(state.gpu_monthly_cost_usd)}): ${fmtUsd(res.self_host_gpu_monthly_usd)} (${gpuShare.toFixed(0)}%)</span>
+      <span>MLOps 人力 (${state.ops_fte.toFixed(1)} FTE): ${fmtUsd(res.self_host_ops_monthly_usd)} (${opsShare.toFixed(0)}%)</span>
+    `;
+
+    renderChart(res, naiveRes);
+    syncUrl();
+  }
+
+  function onUserChange(mutator) {
+    state.activePreset = null;
+    mutator();
+    syncControlsFromState();
+    render();
+  }
+
+  // Bind controls
+  $("inDailyRange").addEventListener("input", (e) => {
+    const val = Math.pow(10, parseFloat(e.target.value));
+    const rounded = val >= 100 ? Math.round(val / 5) * 5 : Math.round(val);
+    onUserChange(() => { state.daily_tokens_m = Math.max(1, rounded); });
+  });
+  $("inDailyNum").addEventListener("input", (e) => {
+    const v = parseFloat(e.target.value);
+    if (Number.isFinite(v) && v > 0) onUserChange(() => { state.daily_tokens_m = Math.min(20000, v); });
+  });
+  $("inInputRatio").addEventListener("input", (e) => {
+    onUserChange(() => { state.input_ratio = parseFloat(e.target.value) / 100; });
+  });
+  $("inCacheRate").addEventListener("input", (e) => {
+    onUserChange(() => { state.prefix_cache_hit_rate = parseFloat(e.target.value) / 100; });
+  });
+  $("inCtxK").addEventListener("input", (e) => {
+    onUserChange(() => { state.avg_context_k = parseFloat(e.target.value); });
+  });
+  $("inPeak").addEventListener("input", (e) => {
+    onUserChange(() => { state.peak_to_avg_ratio = parseFloat(e.target.value); });
+  });
+  $("chkHa").addEventListener("change", (e) => {
+    onUserChange(() => { state.ha_enabled = e.target.checked; });
+  });
+  $("selGpuPreset").addEventListener("change", (e) => {
+    const k = e.target.value;
+    if (GPU_PRESETS[k]) {
+      onUserChange(() => {
+        state.gpu_preset = k;
+        Object.assign(state, GPU_PRESETS[k]);
+      });
+    }
+  });
+  $("inGpuCostRange").addEventListener("input", (e) => {
+    onUserChange(() => { state.gpu_monthly_cost_usd = parseFloat(e.target.value); });
+  });
+  $("inGpuCostNum").addEventListener("input", (e) => {
+    const v = parseFloat(e.target.value);
+    if (Number.isFinite(v) && v >= 0) onUserChange(() => { state.gpu_monthly_cost_usd = v; });
+  });
+  $("inBaseTpsRange").addEventListener("input", (e) => {
+    onUserChange(() => { state.base_sustained_tps_per_gpu = parseFloat(e.target.value); });
+  });
+  $("inBaseTpsNum").addEventListener("input", (e) => {
+    const v = parseFloat(e.target.value);
+    if (Number.isFinite(v) && v > 0) onUserChange(() => { state.base_sustained_tps_per_gpu = v; });
+  });
+  document.querySelectorAll("#segGpr .seg-btn").forEach((b) => {
+    b.addEventListener("click", () => {
+      onUserChange(() => { state.gpus_per_replica = Number(b.dataset.gpr); });
+    });
+  });
+  $("inOpsFte").addEventListener("input", (e) => {
+    onUserChange(() => { state.ops_fte = parseFloat(e.target.value); });
+  });
+  $("inFteAnnual").addEventListener("input", (e) => {
+    onUserChange(() => { state.fte_annual_cost_usd = parseFloat(e.target.value); });
+  });
+  document.querySelectorAll("#tierBtns .tier-btn").forEach((b) => {
+    b.addEventListener("click", () => {
+      const t = API_TIERS[b.dataset.tier];
+      if (t) {
+        onUserChange(() => {
+          state.api_tier = t.id;
+          state.api_input_per_1m = t.api_input_per_1m;
+          state.api_cached_input_per_1m = t.api_cached_input_per_1m;
+          state.api_output_per_1m = t.api_output_per_1m;
+        });
+      }
+    });
+  });
+  ["inApiIn", "inApiCached", "inApiOut"].forEach((id) => {
+    $(id).addEventListener("input", () => {
+      const v1 = parseFloat($("inApiIn").value);
+      const v2 = parseFloat($("inApiCached").value);
+      const v3 = parseFloat($("inApiOut").value);
+      if (Number.isFinite(v1) && Number.isFinite(v2) && Number.isFinite(v3) && v1 >= 0 && v2 >= 0 && v3 >= 0) {
+        onUserChange(() => {
+          state.api_input_per_1m = v1;
+          state.api_cached_input_per_1m = v2;
+          state.api_output_per_1m = v3;
+        });
+      }
+    });
+  });
+
+  // Chips
+  document.querySelectorAll('.chip-row[data-target="daily"] .chip').forEach((c) => {
+    c.addEventListener("click", () => onUserChange(() => { state.daily_tokens_m = Number(c.dataset.val); }));
+  });
+  document.querySelectorAll('.chip-row[data-target="ctx"] .chip').forEach((c) => {
+    c.addEventListener("click", () => onUserChange(() => { state.avg_context_k = Number(c.dataset.val); }));
+  });
+  document.querySelectorAll('.chip-row[data-target="fte"] .chip').forEach((c) => {
+    c.addEventListener("click", () => onUserChange(() => { state.ops_fte = Number(c.dataset.val); }));
+  });
+
+  // Quick presets
+  document.querySelectorAll(".preset-btn").forEach((b) => {
+    b.addEventListener("click", () => {
+      const p = QUICK_PRESETS[b.dataset.preset];
+      if (!p) return;
+      state = { ...state, ...p, activePreset: b.dataset.preset };
+      syncControlsFromState();
+      render();
+    });
+  });
+
+  // Chart view toggle & naive toggle
+  document.querySelectorAll(".mode-tab").forEach((b) => {
+    b.addEventListener("click", () => {
+      state.view = b.dataset.view;
+      syncControlsFromState();
+      render();
+    });
+  });
+  $("chkShowNaive").addEventListener("change", (e) => {
+    state.showNaive = e.target.checked;
+    render();
+  });
+
+  // Reset & Theme & Share
+  $("btnReset").addEventListener("click", () => {
+    state = { ...QUICK_PRESETS.mid_300m_peak3x, view: "unit", showNaive: true, activePreset: "mid_300m_peak3x" };
+    syncControlsFromState();
+    render();
+  });
+
+  const applyTheme = (t) => {
+    document.documentElement.setAttribute("data-theme", t);
+    $("btnTheme").textContent = t === "dark" ? "切至浅色" : "切至深色";
+    try { localStorage.setItem("tco_calc_theme", t); } catch (_) {}
+  };
+  let savedTheme = null;
+  try { savedTheme = localStorage.getItem("tco_calc_theme"); } catch (_) {}
+  applyTheme(savedTheme || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  $("btnTheme").addEventListener("click", () => {
+    const cur = document.documentElement.getAttribute("data-theme");
+    applyTheme(cur === "dark" ? "light" : "dark");
+  });
+
+  function showToast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove("show"), 2200);
+  }
+
+  $("btnShare").addEventListener("click", () => {
+    syncUrl();
+    const url = window.location.href;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(
+        () => showToast("已复制当前参数链接到剪贴板"),
+        () => fallbackCopy(url)
+      );
+    } else {
+      fallbackCopy(url);
+    }
+  });
+
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      showToast("已复制当前参数链接到剪贴板");
+    } catch (_) {
+      showToast("请从浏览器地址栏复制当前链接");
+    }
+    document.body.removeChild(ta);
+  }
+
+  // Init
+  readQueryParams();
+  syncControlsFromState();
+  render();
+})();
+</script>
+</body>
+</html>
