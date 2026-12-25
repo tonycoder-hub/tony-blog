@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-label="Agent Pull-the-Plug Idempotency Fault Matrix">
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", Roboto, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="960" height="540" fill="#FAF9F6"/>
+  <rect x="14" y="12" width="932" height="516" rx="12" fill="#FFFFFF" stroke="#E5E1D8" stroke-width="1"/>
+  <text x="32" y="44" class="sans" font-size="16.8" font-weight="700" fill="#18181B">Agent 看到的都是超时/崩溃，账本却是两种结局（3×3 实测矩阵）</text>
+  <text x="32" y="66" class="sans" font-size="11.2" fill="#52525B">Real loopback TCP RST + SQLite WAL + OS SIGKILL · 100 units/order · N=20 trials/cell (180/180 verified)</text>
+  <rect x="640" y="28" width="140" height="24" rx="12" fill="#ECFDF5" stroke="#6EE7B7"/>
+  <text x="710" y="44" text-anchor="middle" class="sans" font-size="10.8" font-weight="600" fill="#065F46">100% 精确扣款 1 次</text>
+  <rect x="790" y="28" width="140" height="24" rx="12" fill="#FEF2F2" stroke="#FCA5A5"/>
+  <text x="860" y="44" text-anchor="middle" class="sans" font-size="10.8" font-weight="600" fill="#991B1B">100% 重复扣款 (2×)</text>
+  <rect x="244" y="86" width="222" height="48" rx="8" fill="#F4F2EC" stroke="#E5E1D8"/>
+  <text x="355.0" y="106" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#18181B">S1 · Naive Retry</text>
+  <text x="355.0" y="123" text-anchor="middle" class="sans" font-size="10.2" fill="#52525B">No idempotency key</text>
+  <rect x="478" y="86" width="222" height="48" rx="8" fill="#F4F2EC" stroke="#E5E1D8"/>
+  <text x="589.0" y="106" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#18181B">S2 · Per-Attempt UUID</text>
+  <text x="589.0" y="123" text-anchor="middle" class="sans" font-size="10.2" fill="#52525B">Fresh uuid4() on retry/restart</text>
+  <rect x="712" y="86" width="222" height="48" rx="8" fill="#F4F2EC" stroke="#E5E1D8"/>
+  <text x="823.0" y="106" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#18181B">S3 · Business Key + Reconcile</text>
+  <text x="823.0" y="123" text-anchor="middle" class="sans" font-size="10.2" fill="#52525B">WAL intent + UNIQUE key + GET check</text>
+  <rect x="28" y="148" width="206" height="94" rx="8" fill="#F8F7F4" stroke="#E5E1D8"/>
+  <text x="40" y="183" class="sans" font-size="12.2" font-weight="700" fill="#18181B">F1 · Pre-Commit Drop</text>
+  <text x="40" y="202" class="sans" font-size="9.8" fill="#52525B">TCP RST before server commits</text>
+  <text x="40" y="220" class="mono" font-size="9.2" fill="#71717A">Server never saw req</text>
+  <rect x="244" y="148" width="222" height="94" rx="9" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.4"/>
+  <text x="355.0" y="176" text-anchor="middle" class="sans" font-size="14.5" font-weight="700" fill="#065F46">精确一次 100%</text>
+  <text x="355.0" y="197" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#059669">avg 1.00×  (0 overcharge)</text>
+  <text x="355.0" y="215" text-anchor="middle" class="mono" font-size="10" fill="#3F3F46">charges [0:0  1:20  ≥2:0]</text>
+  <text x="355.0" y="231" text-anchor="middle" class="mono" font-size="9.3" fill="#71717A">p50 49.8ms · POST 2.0 · GET 0.0</text>
+  <rect x="478" y="148" width="222" height="94" rx="9" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.4"/>
+  <text x="589.0" y="176" text-anchor="middle" class="sans" font-size="14.5" font-weight="700" fill="#065F46">精确一次 100%</text>
+  <text x="589.0" y="197" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#059669">avg 1.00×  (0 overcharge)</text>
+  <text x="589.0" y="215" text-anchor="middle" class="mono" font-size="10" fill="#3F3F46">charges [0:0  1:20  ≥2:0]</text>
+  <text x="589.0" y="231" text-anchor="middle" class="mono" font-size="9.3" fill="#71717A">p50 51.4ms · POST 2.0 · GET 0.0</text>
+  <rect x="712" y="148" width="222" height="94" rx="9" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.4"/>
+  <text x="823.0" y="176" text-anchor="middle" class="sans" font-size="14.5" font-weight="700" fill="#065F46">精确一次 100%</text>
+  <text x="823.0" y="197" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#059669">avg 1.00×  (0 overcharge)</text>
+  <text x="823.0" y="215" text-anchor="middle" class="mono" font-size="10" fill="#3F3F46">charges [0:0  1:20  ≥2:0]</text>
+  <text x="823.0" y="231" text-anchor="middle" class="mono" font-size="9.3" fill="#71717A">p50 51.0ms · POST 2.0 · GET 1.0</text>
+  <rect x="28" y="254" width="206" height="94" rx="8" fill="#F8F7F4" stroke="#E5E1D8"/>
+  <text x="40" y="289" class="sans" font-size="12.2" font-weight="700" fill="#18181B">F2 · Post-Commit Drop</text>
+  <text x="40" y="308" class="sans" font-size="9.8" fill="#52525B">SQLite committed, resp dropped</text>
+  <text x="40" y="326" class="mono" font-size="9.2" fill="#71717A">Wire died AFTER commit</text>
+  <rect x="244" y="254" width="222" height="94" rx="9" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.4"/>
+  <text x="355.0" y="282" text-anchor="middle" class="sans" font-size="14.5" font-weight="700" fill="#991B1B">重复扣款 100%</text>
+  <text x="355.0" y="303" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#DC2626">avg 2.00×  (+2000 units)</text>
+  <text x="355.0" y="321" text-anchor="middle" class="mono" font-size="10" fill="#3F3F46">charges [0:0  1:0  ≥2:20]</text>
+  <text x="355.0" y="337" text-anchor="middle" class="mono" font-size="9.3" fill="#71717A">p50 53.3ms · POST 2.0 · GET 0.0</text>
+  <rect x="478" y="254" width="222" height="94" rx="9" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.4"/>
+  <text x="589.0" y="282" text-anchor="middle" class="sans" font-size="14.5" font-weight="700" fill="#991B1B">重复扣款 100%</text>
+  <text x="589.0" y="303" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#DC2626">avg 2.00×  (+2000 units)</text>
+  <text x="589.0" y="321" text-anchor="middle" class="mono" font-size="10" fill="#3F3F46">charges [0:0  1:0  ≥2:20]</text>
+  <text x="589.0" y="337" text-anchor="middle" class="mono" font-size="9.3" fill="#71717A">p50 55.9ms · POST 2.0 · GET 0.0</text>
+  <rect x="712" y="254" width="222" height="94" rx="9" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.4"/>
+  <text x="823.0" y="282" text-anchor="middle" class="sans" font-size="14.5" font-weight="700" fill="#065F46">精确一次 100%</text>
+  <text x="823.0" y="303" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#059669">avg 1.00×  (0 overcharge)</text>
+  <text x="823.0" y="321" text-anchor="middle" class="mono" font-size="10" fill="#3F3F46">charges [0:0  1:20  ≥2:0]</text>
+  <text x="823.0" y="337" text-anchor="middle" class="mono" font-size="9.3" fill="#71717A">p50 37.4ms · POST 1.0 · GET 1.0</text>
+  <rect x="28" y="360" width="206" height="94" rx="8" fill="#F8F7F4" stroke="#E5E1D8"/>
+  <text x="40" y="395" class="sans" font-size="12.2" font-weight="700" fill="#18181B">F3 · Post-Resp SIGKILL</text>
+  <text x="40" y="414" class="sans" font-size="9.8" fill="#52525B">HTTP 200 received, worker killed</text>
+  <text x="40" y="432" class="mono" font-size="9.2" fill="#71717A">Worker SIGKILL'd pre-save</text>
+  <rect x="244" y="360" width="222" height="94" rx="9" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.4"/>
+  <text x="355.0" y="388" text-anchor="middle" class="sans" font-size="14.5" font-weight="700" fill="#991B1B">重复扣款 100%</text>
+  <text x="355.0" y="409" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#DC2626">avg 2.00×  (+2000 units)</text>
+  <text x="355.0" y="427" text-anchor="middle" class="mono" font-size="10" fill="#3F3F46">charges [0:0  1:0  ≥2:20]</text>
+  <text x="355.0" y="443" text-anchor="middle" class="mono" font-size="9.3" fill="#71717A">p50 71.5ms · POST 2.0 · GET 0.0</text>
+  <rect x="478" y="360" width="222" height="94" rx="9" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.4"/>
+  <text x="589.0" y="388" text-anchor="middle" class="sans" font-size="14.5" font-weight="700" fill="#991B1B">重复扣款 100%</text>
+  <text x="589.0" y="409" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#DC2626">avg 2.00×  (+2000 units)</text>
+  <text x="589.0" y="427" text-anchor="middle" class="mono" font-size="10" fill="#3F3F46">charges [0:0  1:0  ≥2:20]</text>
+  <text x="589.0" y="443" text-anchor="middle" class="mono" font-size="9.3" fill="#71717A">p50 68.8ms · POST 2.0 · GET 0.0</text>
+  <rect x="712" y="360" width="222" height="94" rx="9" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.4"/>
+  <text x="823.0" y="388" text-anchor="middle" class="sans" font-size="14.5" font-weight="700" fill="#065F46">精确一次 100%</text>
+  <text x="823.0" y="409" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#059669">avg 1.00×  (0 overcharge)</text>
+  <text x="823.0" y="427" text-anchor="middle" class="mono" font-size="10" fill="#3F3F46">charges [0:0  1:20  ≥2:0]</text>
+  <text x="823.0" y="443" text-anchor="middle" class="mono" font-size="9.3" fill="#71717A">p50 66.2ms · POST 1.0 · GET 1.0</text>
+  <rect x="28" y="472" width="904" height="56" rx="9" fill="#18181B"/>
+  <text x="480" y="495" text-anchor="middle" class="sans" font-size="12.2" font-weight="700" fill="#FAF9F6">实测总账：S1 裸重试 40/60 笔重复 (+4000) · S2 每次新 UUID 40/60 笔重复 (+4000) · S3 业务键+对账 0/60 重复 (+0)</text>
+  <text x="480" y="515" text-anchor="middle" class="sans" font-size="10.8" fill="#D4D4D8">结论：在重试函数或 Agent 进程重启时现造 uuid4() 与裸重试完全等价；唯一防线是「写前落意图 + 确定性业务幂等键 + 恢复先对账」。</text>
+</svg>

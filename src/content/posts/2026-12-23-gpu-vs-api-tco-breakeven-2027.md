@@ -152,7 +152,7 @@ def compute_breakeven_daily_tokens_m(
 为了避免「拿一套写死的参数讲故事」，我把整套计算逻辑封装成了零外部依赖的开源模型与在线单页交互计算器：
 
 - **在线零依赖交互计算器**：👉 **[直接打开 2027 GPU vs API 交互式 TCO 计算器](/tools/gpu-vs-api-tco.html)**（零 CDN 外链，内置 4 组典型业务预设、全部滑块实时重绘对数坐标盈亏平衡曲线、支持 URL 参数一键分享当前测算结果，且已通过 Node.js 与 Python 数学引擎交叉对账，数值误差 `< 0.01%`）。
-- **纯 Python 数学引擎与单测**：覆盖单调性、离散副本阶梯稳赢判定、长上下文衰减、零人头 vs 真实人头偏移、永不回本边界等 17 项确定性单元测试。
+- **纯 Python 数学引擎与单测（MIT 开源）**：👉 **[`tools/tco-model/`（GitHub 源码）](https://github.com/tonycoder-hub/tony-blog/tree/main/tools/tco-model)** — 覆盖单调性、离散副本阶梯稳赢判定、长上下文衰减、零人头 vs 真实人头偏移、永不回本边界等 17 项确定性单元测试（`python3 -m unittest discover -s tools/tco-model -p 'test_*.py' -v`）。
 
 在进 2027 算力预算评审会之前，建议直接把自家上周真实账单的 **日均 Token、早晚峰谷比、平均上下文长度、缓存命中率** 四个数填进去拉一遍曲线——**很多争论三周的架构立项，在曲线画出来的 30 秒内就结束了。**
 

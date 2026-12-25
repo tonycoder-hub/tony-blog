@@ -1,0 +1,5673 @@
+{
+  "schema_version": "1.0.0",
+  "title": "2027 GPU Self-Hosting vs API TCO Break-Even Verified Scenarios",
+  "disclaimer": "All GPU rental/capex rates, throughput baselines, FTE costs, and API tiers are transparent public benchmark reference assumptions, not proprietary pricing.",
+  "constants": {
+    "seconds_per_day": 86400.0,
+    "days_per_month": 30.0,
+    "ref_context_k": 8.0,
+    "ctx_scale_k": 32.0,
+    "prefill_ctx_alpha": 0.3,
+    "decode_ctx_alpha": 1.0,
+    "kv_vram_ctx_alpha": 0.3,
+    "cached_prefill_weight": 0.2,
+    "decode_base_weight": 4.0,
+    "ref_workload_weight": 1.6,
+    "default_fte_annual_cost_usd": 180000.0
+  },
+  "api_tiers": {
+    "fast": {
+      "id": "fast",
+      "label": "Fast / Mini (轻量高速档)",
+      "api_input_per_1m": 0.25,
+      "api_cached_input_per_1m": 0.05,
+      "api_output_per_1m": 2.0,
+      "notes": "Public reference fast/mini API tier ($0.25 in / $0.05 cached / $2.00 out per 1M tokens)"
+    },
+    "mid": {
+      "id": "mid",
+      "label": "Mid / Workhorse (主力推理档)",
+      "api_input_per_1m": 1.5,
+      "api_cached_input_per_1m": 0.3,
+      "api_output_per_1m": 6.0,
+      "notes": "Public reference mid/workhorse API tier ($1.50 in / $0.30 cached / $6.00 out per 1M tokens)"
+    },
+    "frontier": {
+      "id": "frontier",
+      "label": "Frontier (旗舰推理档)",
+      "api_input_per_1m": 3.0,
+      "api_cached_input_per_1m": 0.3,
+      "api_output_per_1m": 15.0,
+      "notes": "Public reference frontier API tier ($3.00 in / $0.30 cached / $15.00 out per 1M tokens)"
+    }
+  },
+  "gpu_presets": {
+    "h100_rental": {
+      "id": "h100_rental",
+      "label": "H100 SXM 80GB · 云租用 (~$3.01/hr)",
+      "gpu_monthly_cost_usd": 2200.0,
+      "base_sustained_tps_per_gpu": 1200.0,
+      "gpus_per_replica": 2,
+      "notes": "Public cloud rental reference ~$2,200/GPU/mo; TP=2 per 70B FP8 replica with KV headroom"
+    },
+    "h100_capex": {
+      "id": "h100_capex",
+      "label": "H100 SXM 80GB · 3年自购摊销+机柜电费",
+      "gpu_monthly_cost_usd": 1250.0,
+      "base_sustained_tps_per_gpu": 1200.0,
+      "gpus_per_replica": 2,
+      "notes": "36-mo capex amortization (~$35k/36=$972) + ~$278/mo power/cooling/colo/network"
+    },
+    "h200_rental": {
+      "id": "h200_rental",
+      "label": "H200 SXM 141GB · 云租用 (~$3.90/hr)",
+      "gpu_monthly_cost_usd": 2850.0,
+      "base_sustained_tps_per_gpu": 1550.0,
+      "gpus_per_replica": 1,
+      "notes": "Public cloud rental reference ~$2,850/GPU/mo; 141GB HBM3e fits 70B FP8 on 1 GPU/replica"
+    },
+    "h200_capex": {
+      "id": "h200_capex",
+      "label": "H200 SXM 141GB · 3年自购摊销+机柜电费",
+      "gpu_monthly_cost_usd": 1550.0,
+      "base_sustained_tps_per_gpu": 1550.0,
+      "gpus_per_replica": 1,
+      "notes": "36-mo capex amortization (~$44k/36=$1,222) + ~$328/mo power/cooling/colo/network"
+    },
+    "l40s_rental": {
+      "id": "l40s_rental",
+      "label": "L40S 48GB · 云租用 (~$1.30/hr)",
+      "gpu_monthly_cost_usd": 950.0,
+      "base_sustained_tps_per_gpu": 550.0,
+      "gpus_per_replica": 2,
+      "notes": "Public cloud rental reference ~$950/GPU/mo; TP=2 for mid-sized 32B-class quantized serving"
+    },
+    "l40s_capex": {
+      "id": "l40s_capex",
+      "label": "L40S 48GB · 3年自购摊销+机柜电费",
+      "gpu_monthly_cost_usd": 520.0,
+      "base_sustained_tps_per_gpu": 550.0,
+      "gpus_per_replica": 2,
+      "notes": "36-mo capex amortization (~$13k/36=$361) + ~$159/mo power/cooling/colo/network"
+    }
+  },
+  "breakeven_summary": {
+    "h100_rental_naive_0fte_8k_0c": {
+      "label": "Naive H100 Rental (0 FTE, 1x avg, No HA, 8k, 0% cache)",
+      "gpu_preset": "h100_rental",
+      "assumptions": {
+        "ops_fte": 0.0,
+        "peak_to_avg_ratio": 1.0,
+        "ha_enabled": false,
+        "avg_context_k": 8.0,
+        "prefix_cache_hit_rate": 0.0,
+        "input_ratio": 0.8
+      },
+      "tiers": {
+        "fast": {
+          "api_effective_cost_per_1m_blended": 0.6,
+          "self_host_marginal_floor_per_1m": 0.7073,
+          "effective_tps_per_gpu": 1200.0,
+          "breakeven_daily_tokens_m": null
+        },
+        "mid": {
+          "api_effective_cost_per_1m_blended": 2.4,
+          "self_host_marginal_floor_per_1m": 0.7073,
+          "effective_tps_per_gpu": 1200.0,
+          "breakeven_daily_tokens_m": 61.11
+        },
+        "frontier": {
+          "api_effective_cost_per_1m_blended": 5.4,
+          "self_host_marginal_floor_per_1m": 0.7073,
+          "effective_tps_per_gpu": 1200.0,
+          "breakeven_daily_tokens_m": 27.16
+        }
+      }
+    },
+    "h100_rental_prod_05fte_8k_0c": {
+      "label": "Realistic H100 Rental (0.5 FTE, 3x peak, HA N+1, 8k, 0% cache)",
+      "gpu_preset": "h100_rental",
+      "assumptions": {
+        "ops_fte": 0.5,
+        "peak_to_avg_ratio": 3.0,
+        "ha_enabled": true,
+        "avg_context_k": 8.0,
+        "prefix_cache_hit_rate": 0.0,
+        "input_ratio": 0.8
+      },
+      "tiers": {
+        "fast": {
+          "api_effective_cost_per_1m_blended": 0.6,
+          "self_host_marginal_floor_per_1m": 2.1219,
+          "effective_tps_per_gpu": 1200.0,
+          "breakeven_daily_tokens_m": null
+        },
+        "mid": {
+          "api_effective_cost_per_1m_blended": 2.4,
+          "self_host_marginal_floor_per_1m": 2.1219,
+          "effective_tps_per_gpu": 1200.0,
+          "breakeven_daily_tokens_m": 1937.5
+        },
+        "frontier": {
+          "api_effective_cost_per_1m_blended": 5.4,
+          "self_host_marginal_floor_per_1m": 2.1219,
+          "effective_tps_per_gpu": 1200.0,
+          "breakeven_daily_tokens_m": 154.94
+        }
+      }
+    },
+    "h100_rental_prod_10fte_8k_0c": {
+      "label": "Realistic H100 Rental (1.0 FTE, 3x peak, HA N+1, 8k, 0% cache)",
+      "gpu_preset": "h100_rental",
+      "assumptions": {
+        "ops_fte": 1.0,
+        "peak_to_avg_ratio": 3.0,
+        "ha_enabled": true,
+        "avg_context_k": 8.0,
+        "prefix_cache_hit_rate": 0.0,
+        "input_ratio": 0.8
+      },
+      "tiers": {
+        "fast": {
+          "api_effective_cost_per_1m_blended": 0.6,
+          "self_host_marginal_floor_per_1m": 2.1219,
+          "effective_tps_per_gpu": 1200.0,
+          "breakeven_daily_tokens_m": null
+        },
+        "mid": {
+          "api_effective_cost_per_1m_blended": 2.4,
+          "self_host_marginal_floor_per_1m": 2.1219,
+          "effective_tps_per_gpu": 1200.0,
+          "breakeven_daily_tokens_m": 2836.11
+        },
+        "frontier": {
+          "api_effective_cost_per_1m_blended": 5.4,
+          "self_host_marginal_floor_per_1m": 2.1219,
+          "effective_tps_per_gpu": 1200.0,
+          "breakeven_daily_tokens_m": 228.4
+        }
+      }
+    },
+    "h100_rental_prod_05fte_8k_60c": {
+      "label": "Realistic H100 Rental (0.5 FTE, 3x peak, HA N+1, 8k, 60% cache)",
+      "gpu_preset": "h100_rental",
+      "assumptions": {
+        "ops_fte": 0.5,
+        "peak_to_avg_ratio": 3.0,
+        "ha_enabled": true,
+        "avg_context_k": 8.0,
+        "prefix_cache_hit_rate": 0.6,
+        "input_ratio": 0.8
+      },
+      "tiers": {
+        "fast": {
+          "api_effective_cost_per_1m_blended": 0.504,
+          "self_host_marginal_floor_per_1m": 1.6127,
+          "effective_tps_per_gpu": 1578.95,
+          "breakeven_daily_tokens_m": null
+        },
+        "mid": {
+          "api_effective_cost_per_1m_blended": 1.824,
+          "self_host_marginal_floor_per_1m": 1.6127,
+          "effective_tps_per_gpu": 1578.95,
+          "breakeven_daily_tokens_m": 2549.34
+        },
+        "frontier": {
+          "api_effective_cost_per_1m_blended": 4.104,
+          "self_host_marginal_floor_per_1m": 1.6127,
+          "effective_tps_per_gpu": 1578.95,
+          "breakeven_daily_tokens_m": 203.87
+        }
+      }
+    },
+    "h100_rental_prod_05fte_64k_0c": {
+      "label": "Realistic H100 Rental (0.5 FTE, 3x peak, HA N+1, 64k, 0% cache)",
+      "gpu_preset": "h100_rental",
+      "assumptions": {
+        "ops_fte": 0.5,
+        "peak_to_avg_ratio": 3.0,
+        "ha_enabled": true,
+        "avg_context_k": 64.0,
+        "prefix_cache_hit_rate": 0.0,
+        "input_ratio": 0.8
+      },
+      "tiers": {
+        "fast": {
+          "api_effective_cost_per_1m_blended": 0.6,
+          "self_host_marginal_floor_per_1m": 6.1401,
+          "effective_tps_per_gpu": 414.7,
+          "breakeven_daily_tokens_m": null
+        },
+        "mid": {
+          "api_effective_cost_per_1m_blended": 2.4,
+          "self_host_marginal_floor_per_1m": 6.1401,
+          "effective_tps_per_gpu": 414.7,
+          "breakeven_daily_tokens_m": null
+        },
+        "frontier": {
+          "api_effective_cost_per_1m_blended": 5.4,
+          "self_host_marginal_floor_per_1m": 6.1401,
+          "effective_tps_per_gpu": 414.7,
+          "breakeven_daily_tokens_m": null
+        }
+      }
+    },
+    "h100_rental_prod_05fte_64k_60c": {
+      "label": "Realistic H100 Rental (0.5 FTE, 3x peak, HA N+1, 64k, 60% cache)",
+      "gpu_preset": "h100_rental",
+      "assumptions": {
+        "ops_fte": 0.5,
+        "peak_to_avg_ratio": 3.0,
+        "ha_enabled": true,
+        "avg_context_k": 64.0,
+        "prefix_cache_hit_rate": 0.6,
+        "input_ratio": 0.8
+      },
+      "tiers": {
+        "fast": {
+          "api_effective_cost_per_1m_blended": 0.504,
+          "self_host_marginal_floor_per_1m": 5.012,
+          "effective_tps_per_gpu": 508.04,
+          "breakeven_daily_tokens_m": null
+        },
+        "mid": {
+          "api_effective_cost_per_1m_blended": 1.824,
+          "self_host_marginal_floor_per_1m": 5.012,
+          "effective_tps_per_gpu": 508.04,
+          "breakeven_daily_tokens_m": null
+        },
+        "frontier": {
+          "api_effective_cost_per_1m_blended": 4.104,
+          "self_host_marginal_floor_per_1m": 5.012,
+          "effective_tps_per_gpu": 508.04,
+          "breakeven_daily_tokens_m": null
+        }
+      }
+    },
+    "h100_capex_prod_05fte_8k_0c": {
+      "label": "Owned 3yr Capex H100 (0.5 FTE, 3x peak, HA N+1, 8k, 0% cache)",
+      "gpu_preset": "h100_capex",
+      "assumptions": {
+        "ops_fte": 0.5,
+        "peak_to_avg_ratio": 3.0,
+        "ha_enabled": true,
+        "avg_context_k": 8.0,
+        "prefix_cache_hit_rate": 0.0,
+        "input_ratio": 0.8
+      },
+      "tiers": {
+        "fast": {
+          "api_effective_cost_per_1m_blended": 0.6,
+          "self_host_marginal_floor_per_1m": 1.2056,
+          "effective_tps_per_gpu": 1200.0,
+          "breakeven_daily_tokens_m": null
+        },
+        "mid": {
+          "api_effective_cost_per_1m_blended": 2.4,
+          "self_host_marginal_floor_per_1m": 1.2056,
+          "effective_tps_per_gpu": 1200.0,
+          "breakeven_daily_tokens_m": 347.22
+        },
+        "frontier": {
+          "api_effective_cost_per_1m_blended": 5.4,
+          "self_host_marginal_floor_per_1m": 1.2056,
+          "effective_tps_per_gpu": 1200.0,
+          "breakeven_daily_tokens_m": 92.59
+        }
+      }
+    },
+    "h100_capex_prod_05fte_8k_60c": {
+      "label": "Owned 3yr Capex H100 (0.5 FTE, 3x peak, HA N+1, 8k, 60% cache)",
+      "gpu_preset": "h100_capex",
+      "assumptions": {
+        "ops_fte": 0.5,
+        "peak_to_avg_ratio": 3.0,
+        "ha_enabled": true,
+        "avg_context_k": 8.0,
+        "prefix_cache_hit_rate": 0.6,
+        "input_ratio": 0.8
+      },
+      "tiers": {
+        "fast": {
+          "api_effective_cost_per_1m_blended": 0.504,
+          "self_host_marginal_floor_per_1m": 0.9163,
+          "effective_tps_per_gpu": 1578.95,
+          "breakeven_daily_tokens_m": null
+        },
+        "mid": {
+          "api_effective_cost_per_1m_blended": 1.824,
+          "self_host_marginal_floor_per_1m": 0.9163,
+          "effective_tps_per_gpu": 1578.95,
+          "breakeven_daily_tokens_m": 456.87
+        },
+        "frontier": {
+          "api_effective_cost_per_1m_blended": 4.104,
+          "self_host_marginal_floor_per_1m": 0.9163,
+          "effective_tps_per_gpu": 1578.95,
+          "breakeven_daily_tokens_m": 121.83
+        }
+      }
+    },
+    "h100_capex_prod_05fte_64k_60c": {
+      "label": "Owned 3yr Capex H100 (0.5 FTE, 3x peak, HA N+1, 64k, 60% cache)",
+      "gpu_preset": "h100_capex",
+      "assumptions": {
+        "ops_fte": 0.5,
+        "peak_to_avg_ratio": 3.0,
+        "ha_enabled": true,
+        "avg_context_k": 64.0,
+        "prefix_cache_hit_rate": 0.6,
+        "input_ratio": 0.8
+      },
+      "tiers": {
+        "fast": {
+          "api_effective_cost_per_1m_blended": 0.504,
+          "self_host_marginal_floor_per_1m": 2.8477,
+          "effective_tps_per_gpu": 508.04,
+          "breakeven_daily_tokens_m": null
+        },
+        "mid": {
+          "api_effective_cost_per_1m_blended": 1.824,
+          "self_host_marginal_floor_per_1m": 2.8477,
+          "effective_tps_per_gpu": 508.04,
+          "breakeven_daily_tokens_m": null
+        },
+        "frontier": {
+          "api_effective_cost_per_1m_blended": 4.104,
+          "self_host_marginal_floor_per_1m": 2.8477,
+          "effective_tps_per_gpu": 508.04,
+          "breakeven_daily_tokens_m": 324.89
+        }
+      }
+    },
+    "h200_rental_prod_05fte_8k_0c": {
+      "label": "Realistic H200 Rental (0.5 FTE, 3x peak, HA N+1, 8k, 0% cache)",
+      "gpu_preset": "h200_rental",
+      "assumptions": {
+        "ops_fte": 0.5,
+        "peak_to_avg_ratio": 3.0,
+        "ha_enabled": true,
+        "avg_context_k": 8.0,
+        "prefix_cache_hit_rate": 0.0,
+        "input_ratio": 0.8
+      },
+      "tiers": {
+        "fast": {
+          "api_effective_cost_per_1m_blended": 0.6,
+          "self_host_marginal_floor_per_1m": 2.1281,
+          "effective_tps_per_gpu": 1550.0,
+          "breakeven_daily_tokens_m": null
+        },
+        "mid": {
+          "api_effective_cost_per_1m_blended": 2.4,
+          "self_host_marginal_floor_per_1m": 2.1281,
+          "effective_tps_per_gpu": 1550.0,
+          "breakeven_daily_tokens_m": 1608.33
+        },
+        "frontier": {
+          "api_effective_cost_per_1m_blended": 5.4,
+          "self_host_marginal_floor_per_1m": 2.1281,
+          "effective_tps_per_gpu": 1550.0,
+          "breakeven_daily_tokens_m": 134.26
+        }
+      }
+    },
+    "h200_capex_prod_05fte_8k_0c": {
+      "label": "Owned 3yr Capex H200 (0.5 FTE, 3x peak, HA N+1, 8k, 0% cache)",
+      "gpu_preset": "h200_capex",
+      "assumptions": {
+        "ops_fte": 0.5,
+        "peak_to_avg_ratio": 3.0,
+        "ha_enabled": true,
+        "avg_context_k": 8.0,
+        "prefix_cache_hit_rate": 0.0,
+        "input_ratio": 0.8
+      },
+      "tiers": {
+        "fast": {
+          "api_effective_cost_per_1m_blended": 0.6,
+          "self_host_marginal_floor_per_1m": 1.1574,
+          "effective_tps_per_gpu": 1550.0,
+          "breakeven_daily_tokens_m": null
+        },
+        "mid": {
+          "api_effective_cost_per_1m_blended": 2.4,
+          "self_host_marginal_floor_per_1m": 1.1574,
+          "effective_tps_per_gpu": 1550.0,
+          "breakeven_daily_tokens_m": 276.39
+        },
+        "frontier": {
+          "api_effective_cost_per_1m_blended": 5.4,
+          "self_host_marginal_floor_per_1m": 1.1574,
+          "effective_tps_per_gpu": 1550.0,
+          "breakeven_daily_tokens_m": 75.0
+        }
+      }
+    }
+  },
+  "volume_matrix": {
+    "h100_rental_naive_0fte_8k_0c": {
+      "label": "Naive H100 Rental (0 FTE, 1x avg, No HA, 8k, 0% cache)",
+      "by_daily_tokens_m": {
+        "10": {
+          "daily_tokens_m": 10,
+          "monthly_tokens_m": 300,
+          "self_host": {
+            "self_host_monthly_usd": 4400.0,
+            "self_host_gpu_monthly_usd": 4400.0,
+            "self_host_ops_monthly_usd": 0.0,
+            "self_host_effective_cost_per_1m_blended": 14.6667,
+            "required_replicas": 1,
+            "required_gpus": 2,
+            "avg_gpu_utilization_pct": 4.82,
+            "peak_gpu_utilization_pct": 4.82
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 180.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -4220.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 720.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": -3680.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 61.11
+            },
+            "frontier": {
+              "api_monthly_usd": 1620.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": -2780.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 27.16
+            }
+          }
+        },
+        "50": {
+          "daily_tokens_m": 50,
+          "monthly_tokens_m": 1500,
+          "self_host": {
+            "self_host_monthly_usd": 4400.0,
+            "self_host_gpu_monthly_usd": 4400.0,
+            "self_host_ops_monthly_usd": 0.0,
+            "self_host_effective_cost_per_1m_blended": 2.9333,
+            "required_replicas": 1,
+            "required_gpus": 2,
+            "avg_gpu_utilization_pct": 24.11,
+            "peak_gpu_utilization_pct": 24.11
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 900.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -3500.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 3600.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": -800.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 61.11
+            },
+            "frontier": {
+              "api_monthly_usd": 8100.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": 3700.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 27.16
+            }
+          }
+        },
+        "100": {
+          "daily_tokens_m": 100,
+          "monthly_tokens_m": 3000,
+          "self_host": {
+            "self_host_monthly_usd": 4400.0,
+            "self_host_gpu_monthly_usd": 4400.0,
+            "self_host_ops_monthly_usd": 0.0,
+            "self_host_effective_cost_per_1m_blended": 1.4667,
+            "required_replicas": 1,
+            "required_gpus": 2,
+            "avg_gpu_utilization_pct": 48.23,
+            "peak_gpu_utilization_pct": 48.23
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 1800.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -2600.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 7200.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": 2800.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 61.11
+            },
+            "frontier": {
+              "api_monthly_usd": 16200.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": 11800.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 27.16
+            }
+          }
+        },
+        "300": {
+          "daily_tokens_m": 300,
+          "monthly_tokens_m": 9000,
+          "self_host": {
+            "self_host_monthly_usd": 8800.0,
+            "self_host_gpu_monthly_usd": 8800.0,
+            "self_host_ops_monthly_usd": 0.0,
+            "self_host_effective_cost_per_1m_blended": 0.9778,
+            "required_replicas": 2,
+            "required_gpus": 4,
+            "avg_gpu_utilization_pct": 72.34,
+            "peak_gpu_utilization_pct": 72.34
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 5400.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -3400.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 21600.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": 12800.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 61.11
+            },
+            "frontier": {
+              "api_monthly_usd": 48600.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": 39800.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 27.16
+            }
+          }
+        },
+        "1000": {
+          "daily_tokens_m": 1000,
+          "monthly_tokens_m": 30000,
+          "self_host": {
+            "self_host_monthly_usd": 22000.0,
+            "self_host_gpu_monthly_usd": 22000.0,
+            "self_host_ops_monthly_usd": 0.0,
+            "self_host_effective_cost_per_1m_blended": 0.7333,
+            "required_replicas": 5,
+            "required_gpus": 10,
+            "avg_gpu_utilization_pct": 96.45,
+            "peak_gpu_utilization_pct": 96.45
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 18000.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -4000.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 72000.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": 50000.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 61.11
+            },
+            "frontier": {
+              "api_monthly_usd": 162000.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": 140000.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 27.16
+            }
+          }
+        },
+        "3000": {
+          "daily_tokens_m": 3000,
+          "monthly_tokens_m": 90000,
+          "self_host": {
+            "self_host_monthly_usd": 66000.0,
+            "self_host_gpu_monthly_usd": 66000.0,
+            "self_host_ops_monthly_usd": 0.0,
+            "self_host_effective_cost_per_1m_blended": 0.7333,
+            "required_replicas": 15,
+            "required_gpus": 30,
+            "avg_gpu_utilization_pct": 96.45,
+            "peak_gpu_utilization_pct": 96.45
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 54000.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -12000.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 216000.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": 150000.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 61.11
+            },
+            "frontier": {
+              "api_monthly_usd": 486000.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": 420000.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 27.16
+            }
+          }
+        }
+      }
+    },
+    "h100_rental_prod_05fte_8k_0c": {
+      "label": "Realistic H100 Rental (0.5 FTE, 3x peak, HA N+1, 8k, 0% cache)",
+      "by_daily_tokens_m": {
+        "10": {
+          "daily_tokens_m": 10,
+          "monthly_tokens_m": 300,
+          "self_host": {
+            "self_host_monthly_usd": 16300.0,
+            "self_host_gpu_monthly_usd": 8800.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 54.3333,
+            "required_replicas": 2,
+            "required_gpus": 4,
+            "avg_gpu_utilization_pct": 2.41,
+            "peak_gpu_utilization_pct": 7.23
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 180.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -16120.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 720.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": -15580.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 1937.5
+            },
+            "frontier": {
+              "api_monthly_usd": 1620.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": -14680.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 154.94
+            }
+          }
+        },
+        "50": {
+          "daily_tokens_m": 50,
+          "monthly_tokens_m": 1500,
+          "self_host": {
+            "self_host_monthly_usd": 16300.0,
+            "self_host_gpu_monthly_usd": 8800.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 10.8667,
+            "required_replicas": 2,
+            "required_gpus": 4,
+            "avg_gpu_utilization_pct": 12.06,
+            "peak_gpu_utilization_pct": 36.17
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 900.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -15400.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 3600.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": -12700.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 1937.5
+            },
+            "frontier": {
+              "api_monthly_usd": 8100.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": -8200.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 154.94
+            }
+          }
+        },
+        "100": {
+          "daily_tokens_m": 100,
+          "monthly_tokens_m": 3000,
+          "self_host": {
+            "self_host_monthly_usd": 20700.0,
+            "self_host_gpu_monthly_usd": 13200.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 6.9,
+            "required_replicas": 3,
+            "required_gpus": 6,
+            "avg_gpu_utilization_pct": 16.08,
+            "peak_gpu_utilization_pct": 48.23
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 1800.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -18900.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 7200.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": -13500.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 1937.5
+            },
+            "frontier": {
+              "api_monthly_usd": 16200.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": -4500.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 154.94
+            }
+          }
+        },
+        "300": {
+          "daily_tokens_m": 300,
+          "monthly_tokens_m": 9000,
+          "self_host": {
+            "self_host_monthly_usd": 33900.0,
+            "self_host_gpu_monthly_usd": 26400.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 3.7667,
+            "required_replicas": 6,
+            "required_gpus": 12,
+            "avg_gpu_utilization_pct": 24.11,
+            "peak_gpu_utilization_pct": 72.34
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 5400.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -28500.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 21600.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": -12300.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 1937.5
+            },
+            "frontier": {
+              "api_monthly_usd": 48600.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": 14700.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 154.94
+            }
+          }
+        },
+        "1000": {
+          "daily_tokens_m": 1000,
+          "monthly_tokens_m": 30000,
+          "self_host": {
+            "self_host_monthly_usd": 77900.0,
+            "self_host_gpu_monthly_usd": 70400.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 2.5967,
+            "required_replicas": 16,
+            "required_gpus": 32,
+            "avg_gpu_utilization_pct": 30.14,
+            "peak_gpu_utilization_pct": 90.42
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 18000.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -59900.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 72000.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": -5900.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 1937.5
+            },
+            "frontier": {
+              "api_monthly_usd": 162000.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": 84100.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 154.94
+            }
+          }
+        },
+        "3000": {
+          "daily_tokens_m": 3000,
+          "monthly_tokens_m": 90000,
+          "self_host": {
+            "self_host_monthly_usd": 205500.0,
+            "self_host_gpu_monthly_usd": 198000.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 2.2833,
+            "required_replicas": 45,
+            "required_gpus": 90,
+            "avg_gpu_utilization_pct": 32.15,
+            "peak_gpu_utilization_pct": 96.45
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 54000.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -151500.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 216000.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": 10500.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 1937.5
+            },
+            "frontier": {
+              "api_monthly_usd": 486000.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": 280500.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 154.94
+            }
+          }
+        }
+      }
+    },
+    "h100_rental_prod_10fte_8k_0c": {
+      "label": "Realistic H100 Rental (1.0 FTE, 3x peak, HA N+1, 8k, 0% cache)",
+      "by_daily_tokens_m": {
+        "10": {
+          "daily_tokens_m": 10,
+          "monthly_tokens_m": 300,
+          "self_host": {
+            "self_host_monthly_usd": 23800.0,
+            "self_host_gpu_monthly_usd": 8800.0,
+            "self_host_ops_monthly_usd": 15000.0,
+            "self_host_effective_cost_per_1m_blended": 79.3333,
+            "required_replicas": 2,
+            "required_gpus": 4,
+            "avg_gpu_utilization_pct": 2.41,
+            "peak_gpu_utilization_pct": 7.23
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 180.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -23620.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 720.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": -23080.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 2836.11
+            },
+            "frontier": {
+              "api_monthly_usd": 1620.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": -22180.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 228.4
+            }
+          }
+        },
+        "50": {
+          "daily_tokens_m": 50,
+          "monthly_tokens_m": 1500,
+          "self_host": {
+            "self_host_monthly_usd": 23800.0,
+            "self_host_gpu_monthly_usd": 8800.0,
+            "self_host_ops_monthly_usd": 15000.0,
+            "self_host_effective_cost_per_1m_blended": 15.8667,
+            "required_replicas": 2,
+            "required_gpus": 4,
+            "avg_gpu_utilization_pct": 12.06,
+            "peak_gpu_utilization_pct": 36.17
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 900.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -22900.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 3600.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": -20200.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 2836.11
+            },
+            "frontier": {
+              "api_monthly_usd": 8100.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": -15700.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 228.4
+            }
+          }
+        },
+        "100": {
+          "daily_tokens_m": 100,
+          "monthly_tokens_m": 3000,
+          "self_host": {
+            "self_host_monthly_usd": 28200.0,
+            "self_host_gpu_monthly_usd": 13200.0,
+            "self_host_ops_monthly_usd": 15000.0,
+            "self_host_effective_cost_per_1m_blended": 9.4,
+            "required_replicas": 3,
+            "required_gpus": 6,
+            "avg_gpu_utilization_pct": 16.08,
+            "peak_gpu_utilization_pct": 48.23
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 1800.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -26400.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 7200.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": -21000.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 2836.11
+            },
+            "frontier": {
+              "api_monthly_usd": 16200.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": -12000.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 228.4
+            }
+          }
+        },
+        "300": {
+          "daily_tokens_m": 300,
+          "monthly_tokens_m": 9000,
+          "self_host": {
+            "self_host_monthly_usd": 41400.0,
+            "self_host_gpu_monthly_usd": 26400.0,
+            "self_host_ops_monthly_usd": 15000.0,
+            "self_host_effective_cost_per_1m_blended": 4.6,
+            "required_replicas": 6,
+            "required_gpus": 12,
+            "avg_gpu_utilization_pct": 24.11,
+            "peak_gpu_utilization_pct": 72.34
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 5400.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -36000.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 21600.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": -19800.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 2836.11
+            },
+            "frontier": {
+              "api_monthly_usd": 48600.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": 7200.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 228.4
+            }
+          }
+        },
+        "1000": {
+          "daily_tokens_m": 1000,
+          "monthly_tokens_m": 30000,
+          "self_host": {
+            "self_host_monthly_usd": 85400.0,
+            "self_host_gpu_monthly_usd": 70400.0,
+            "self_host_ops_monthly_usd": 15000.0,
+            "self_host_effective_cost_per_1m_blended": 2.8467,
+            "required_replicas": 16,
+            "required_gpus": 32,
+            "avg_gpu_utilization_pct": 30.14,
+            "peak_gpu_utilization_pct": 90.42
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 18000.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -67400.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 72000.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": -13400.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 2836.11
+            },
+            "frontier": {
+              "api_monthly_usd": 162000.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": 76600.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 228.4
+            }
+          }
+        },
+        "3000": {
+          "daily_tokens_m": 3000,
+          "monthly_tokens_m": 90000,
+          "self_host": {
+            "self_host_monthly_usd": 213000.0,
+            "self_host_gpu_monthly_usd": 198000.0,
+            "self_host_ops_monthly_usd": 15000.0,
+            "self_host_effective_cost_per_1m_blended": 2.3667,
+            "required_replicas": 45,
+            "required_gpus": 90,
+            "avg_gpu_utilization_pct": 32.15,
+            "peak_gpu_utilization_pct": 96.45
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 54000.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -159000.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 216000.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": 3000.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 2836.11
+            },
+            "frontier": {
+              "api_monthly_usd": 486000.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": 273000.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 228.4
+            }
+          }
+        }
+      }
+    },
+    "h100_rental_prod_05fte_8k_60c": {
+      "label": "Realistic H100 Rental (0.5 FTE, 3x peak, HA N+1, 8k, 60% cache)",
+      "by_daily_tokens_m": {
+        "10": {
+          "daily_tokens_m": 10,
+          "monthly_tokens_m": 300,
+          "self_host": {
+            "self_host_monthly_usd": 16300.0,
+            "self_host_gpu_monthly_usd": 8800.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 54.3333,
+            "required_replicas": 2,
+            "required_gpus": 4,
+            "avg_gpu_utilization_pct": 1.83,
+            "peak_gpu_utilization_pct": 5.5
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 151.2,
+              "api_effective_cost_per_1m_blended": 0.504,
+              "monthly_savings_self_host_usd": -16148.8,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 547.2,
+              "api_effective_cost_per_1m_blended": 1.824,
+              "monthly_savings_self_host_usd": -15752.8,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 2549.34
+            },
+            "frontier": {
+              "api_monthly_usd": 1231.2,
+              "api_effective_cost_per_1m_blended": 4.104,
+              "monthly_savings_self_host_usd": -15068.8,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 203.87
+            }
+          }
+        },
+        "50": {
+          "daily_tokens_m": 50,
+          "monthly_tokens_m": 1500,
+          "self_host": {
+            "self_host_monthly_usd": 16300.0,
+            "self_host_gpu_monthly_usd": 8800.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 10.8667,
+            "required_replicas": 2,
+            "required_gpus": 4,
+            "avg_gpu_utilization_pct": 9.16,
+            "peak_gpu_utilization_pct": 27.49
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 756.0,
+              "api_effective_cost_per_1m_blended": 0.504,
+              "monthly_savings_self_host_usd": -15544.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 2736.0,
+              "api_effective_cost_per_1m_blended": 1.824,
+              "monthly_savings_self_host_usd": -13564.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 2549.34
+            },
+            "frontier": {
+              "api_monthly_usd": 6156.0,
+              "api_effective_cost_per_1m_blended": 4.104,
+              "monthly_savings_self_host_usd": -10144.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 203.87
+            }
+          }
+        },
+        "100": {
+          "daily_tokens_m": 100,
+          "monthly_tokens_m": 3000,
+          "self_host": {
+            "self_host_monthly_usd": 20700.0,
+            "self_host_gpu_monthly_usd": 13200.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 6.9,
+            "required_replicas": 3,
+            "required_gpus": 6,
+            "avg_gpu_utilization_pct": 12.22,
+            "peak_gpu_utilization_pct": 36.65
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 1512.0,
+              "api_effective_cost_per_1m_blended": 0.504,
+              "monthly_savings_self_host_usd": -19188.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 5472.0,
+              "api_effective_cost_per_1m_blended": 1.824,
+              "monthly_savings_self_host_usd": -15228.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 2549.34
+            },
+            "frontier": {
+              "api_monthly_usd": 12312.0,
+              "api_effective_cost_per_1m_blended": 4.104,
+              "monthly_savings_self_host_usd": -8388.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 203.87
+            }
+          }
+        },
+        "300": {
+          "daily_tokens_m": 300,
+          "monthly_tokens_m": 9000,
+          "self_host": {
+            "self_host_monthly_usd": 29500.0,
+            "self_host_gpu_monthly_usd": 22000.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 3.2778,
+            "required_replicas": 5,
+            "required_gpus": 10,
+            "avg_gpu_utilization_pct": 21.99,
+            "peak_gpu_utilization_pct": 65.97
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 4536.0,
+              "api_effective_cost_per_1m_blended": 0.504,
+              "monthly_savings_self_host_usd": -24964.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 16416.0,
+              "api_effective_cost_per_1m_blended": 1.824,
+              "monthly_savings_self_host_usd": -13084.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 2549.34
+            },
+            "frontier": {
+              "api_monthly_usd": 36936.0,
+              "api_effective_cost_per_1m_blended": 4.104,
+              "monthly_savings_self_host_usd": 7436.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 203.87
+            }
+          }
+        },
+        "1000": {
+          "daily_tokens_m": 1000,
+          "monthly_tokens_m": 30000,
+          "self_host": {
+            "self_host_monthly_usd": 60300.0,
+            "self_host_gpu_monthly_usd": 52800.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 2.01,
+            "required_replicas": 12,
+            "required_gpus": 24,
+            "avg_gpu_utilization_pct": 30.54,
+            "peak_gpu_utilization_pct": 91.63
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 15120.0,
+              "api_effective_cost_per_1m_blended": 0.504,
+              "monthly_savings_self_host_usd": -45180.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 54720.0,
+              "api_effective_cost_per_1m_blended": 1.824,
+              "monthly_savings_self_host_usd": -5580.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 2549.34
+            },
+            "frontier": {
+              "api_monthly_usd": 123120.0,
+              "api_effective_cost_per_1m_blended": 4.104,
+              "monthly_savings_self_host_usd": 62820.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 203.87
+            }
+          }
+        },
+        "3000": {
+          "daily_tokens_m": 3000,
+          "monthly_tokens_m": 90000,
+          "self_host": {
+            "self_host_monthly_usd": 157100.0,
+            "self_host_gpu_monthly_usd": 149600.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 1.7456,
+            "required_replicas": 34,
+            "required_gpus": 68,
+            "avg_gpu_utilization_pct": 32.34,
+            "peak_gpu_utilization_pct": 97.02
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 45360.0,
+              "api_effective_cost_per_1m_blended": 0.504,
+              "monthly_savings_self_host_usd": -111740.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 164160.0,
+              "api_effective_cost_per_1m_blended": 1.824,
+              "monthly_savings_self_host_usd": 7060.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 2549.34
+            },
+            "frontier": {
+              "api_monthly_usd": 369360.0,
+              "api_effective_cost_per_1m_blended": 4.104,
+              "monthly_savings_self_host_usd": 212260.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 203.87
+            }
+          }
+        }
+      }
+    },
+    "h100_rental_prod_05fte_64k_0c": {
+      "label": "Realistic H100 Rental (0.5 FTE, 3x peak, HA N+1, 64k, 0% cache)",
+      "by_daily_tokens_m": {
+        "10": {
+          "daily_tokens_m": 10,
+          "monthly_tokens_m": 300,
+          "self_host": {
+            "self_host_monthly_usd": 16300.0,
+            "self_host_gpu_monthly_usd": 8800.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 54.3333,
+            "required_replicas": 2,
+            "required_gpus": 4,
+            "avg_gpu_utilization_pct": 6.98,
+            "peak_gpu_utilization_pct": 20.93
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 180.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -16120.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 720.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": -15580.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "frontier": {
+              "api_monthly_usd": 1620.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": -14680.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            }
+          }
+        },
+        "50": {
+          "daily_tokens_m": 50,
+          "monthly_tokens_m": 1500,
+          "self_host": {
+            "self_host_monthly_usd": 25100.0,
+            "self_host_gpu_monthly_usd": 17600.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 16.7333,
+            "required_replicas": 4,
+            "required_gpus": 8,
+            "avg_gpu_utilization_pct": 17.44,
+            "peak_gpu_utilization_pct": 52.33
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 900.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -24200.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 3600.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": -21500.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "frontier": {
+              "api_monthly_usd": 8100.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": -17000.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            }
+          }
+        },
+        "100": {
+          "daily_tokens_m": 100,
+          "monthly_tokens_m": 3000,
+          "self_host": {
+            "self_host_monthly_usd": 33900.0,
+            "self_host_gpu_monthly_usd": 26400.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 11.3,
+            "required_replicas": 6,
+            "required_gpus": 12,
+            "avg_gpu_utilization_pct": 23.26,
+            "peak_gpu_utilization_pct": 69.77
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 1800.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -32100.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 7200.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": -26700.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "frontier": {
+              "api_monthly_usd": 16200.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": -17700.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            }
+          }
+        },
+        "300": {
+          "daily_tokens_m": 300,
+          "monthly_tokens_m": 9000,
+          "self_host": {
+            "self_host_monthly_usd": 69100.0,
+            "self_host_gpu_monthly_usd": 61600.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 7.6778,
+            "required_replicas": 14,
+            "required_gpus": 28,
+            "avg_gpu_utilization_pct": 29.9,
+            "peak_gpu_utilization_pct": 89.71
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 5400.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -63700.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 21600.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": -47500.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "frontier": {
+              "api_monthly_usd": 48600.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": -20500.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            }
+          }
+        },
+        "1000": {
+          "daily_tokens_m": 1000,
+          "monthly_tokens_m": 30000,
+          "self_host": {
+            "self_host_monthly_usd": 196700.0,
+            "self_host_gpu_monthly_usd": 189200.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 6.5567,
+            "required_replicas": 43,
+            "required_gpus": 86,
+            "avg_gpu_utilization_pct": 32.45,
+            "peak_gpu_utilization_pct": 97.36
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 18000.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -178700.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 72000.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": -124700.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "frontier": {
+              "api_monthly_usd": 162000.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": -34700.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            }
+          }
+        },
+        "3000": {
+          "daily_tokens_m": 3000,
+          "monthly_tokens_m": 90000,
+          "self_host": {
+            "self_host_monthly_usd": 566300.0,
+            "self_host_gpu_monthly_usd": 558800.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 6.2922,
+            "required_replicas": 127,
+            "required_gpus": 254,
+            "avg_gpu_utilization_pct": 32.96,
+            "peak_gpu_utilization_pct": 98.89
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 54000.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -512300.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 216000.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": -350300.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "frontier": {
+              "api_monthly_usd": 486000.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": -80300.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            }
+          }
+        }
+      }
+    },
+    "h100_rental_prod_05fte_64k_60c": {
+      "label": "Realistic H100 Rental (0.5 FTE, 3x peak, HA N+1, 64k, 60% cache)",
+      "by_daily_tokens_m": {
+        "10": {
+          "daily_tokens_m": 10,
+          "monthly_tokens_m": 300,
+          "self_host": {
+            "self_host_monthly_usd": 16300.0,
+            "self_host_gpu_monthly_usd": 8800.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 54.3333,
+            "required_replicas": 2,
+            "required_gpus": 4,
+            "avg_gpu_utilization_pct": 5.7,
+            "peak_gpu_utilization_pct": 17.09
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 151.2,
+              "api_effective_cost_per_1m_blended": 0.504,
+              "monthly_savings_self_host_usd": -16148.8,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 547.2,
+              "api_effective_cost_per_1m_blended": 1.824,
+              "monthly_savings_self_host_usd": -15752.8,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "frontier": {
+              "api_monthly_usd": 1231.2,
+              "api_effective_cost_per_1m_blended": 4.104,
+              "monthly_savings_self_host_usd": -15068.8,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            }
+          }
+        },
+        "50": {
+          "daily_tokens_m": 50,
+          "monthly_tokens_m": 1500,
+          "self_host": {
+            "self_host_monthly_usd": 20700.0,
+            "self_host_gpu_monthly_usd": 13200.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 13.8,
+            "required_replicas": 3,
+            "required_gpus": 6,
+            "avg_gpu_utilization_pct": 18.98,
+            "peak_gpu_utilization_pct": 56.95
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 756.0,
+              "api_effective_cost_per_1m_blended": 0.504,
+              "monthly_savings_self_host_usd": -19944.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 2736.0,
+              "api_effective_cost_per_1m_blended": 1.824,
+              "monthly_savings_self_host_usd": -17964.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "frontier": {
+              "api_monthly_usd": 6156.0,
+              "api_effective_cost_per_1m_blended": 4.104,
+              "monthly_savings_self_host_usd": -14544.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            }
+          }
+        },
+        "100": {
+          "daily_tokens_m": 100,
+          "monthly_tokens_m": 3000,
+          "self_host": {
+            "self_host_monthly_usd": 29500.0,
+            "self_host_gpu_monthly_usd": 22000.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 9.8333,
+            "required_replicas": 5,
+            "required_gpus": 10,
+            "avg_gpu_utilization_pct": 22.78,
+            "peak_gpu_utilization_pct": 68.35
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 1512.0,
+              "api_effective_cost_per_1m_blended": 0.504,
+              "monthly_savings_self_host_usd": -27988.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 5472.0,
+              "api_effective_cost_per_1m_blended": 1.824,
+              "monthly_savings_self_host_usd": -24028.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "frontier": {
+              "api_monthly_usd": 12312.0,
+              "api_effective_cost_per_1m_blended": 4.104,
+              "monthly_savings_self_host_usd": -17188.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            }
+          }
+        },
+        "300": {
+          "daily_tokens_m": 300,
+          "monthly_tokens_m": 9000,
+          "self_host": {
+            "self_host_monthly_usd": 60300.0,
+            "self_host_gpu_monthly_usd": 52800.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 6.7,
+            "required_replicas": 12,
+            "required_gpus": 24,
+            "avg_gpu_utilization_pct": 28.48,
+            "peak_gpu_utilization_pct": 85.43
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 4536.0,
+              "api_effective_cost_per_1m_blended": 0.504,
+              "monthly_savings_self_host_usd": -55764.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 16416.0,
+              "api_effective_cost_per_1m_blended": 1.824,
+              "monthly_savings_self_host_usd": -43884.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "frontier": {
+              "api_monthly_usd": 36936.0,
+              "api_effective_cost_per_1m_blended": 4.104,
+              "monthly_savings_self_host_usd": -23364.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            }
+          }
+        },
+        "1000": {
+          "daily_tokens_m": 1000,
+          "monthly_tokens_m": 30000,
+          "self_host": {
+            "self_host_monthly_usd": 165900.0,
+            "self_host_gpu_monthly_usd": 158400.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 5.53,
+            "required_replicas": 36,
+            "required_gpus": 72,
+            "avg_gpu_utilization_pct": 31.64,
+            "peak_gpu_utilization_pct": 94.92
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 15120.0,
+              "api_effective_cost_per_1m_blended": 0.504,
+              "monthly_savings_self_host_usd": -150780.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 54720.0,
+              "api_effective_cost_per_1m_blended": 1.824,
+              "monthly_savings_self_host_usd": -111180.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "frontier": {
+              "api_monthly_usd": 123120.0,
+              "api_effective_cost_per_1m_blended": 4.104,
+              "monthly_savings_self_host_usd": -42780.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            }
+          }
+        },
+        "3000": {
+          "daily_tokens_m": 3000,
+          "monthly_tokens_m": 90000,
+          "self_host": {
+            "self_host_monthly_usd": 465100.0,
+            "self_host_gpu_monthly_usd": 457600.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 5.1678,
+            "required_replicas": 104,
+            "required_gpus": 208,
+            "avg_gpu_utilization_pct": 32.86,
+            "peak_gpu_utilization_pct": 98.57
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 45360.0,
+              "api_effective_cost_per_1m_blended": 0.504,
+              "monthly_savings_self_host_usd": -419740.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 164160.0,
+              "api_effective_cost_per_1m_blended": 1.824,
+              "monthly_savings_self_host_usd": -300940.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "frontier": {
+              "api_monthly_usd": 369360.0,
+              "api_effective_cost_per_1m_blended": 4.104,
+              "monthly_savings_self_host_usd": -95740.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            }
+          }
+        }
+      }
+    },
+    "h100_capex_prod_05fte_8k_0c": {
+      "label": "Owned 3yr Capex H100 (0.5 FTE, 3x peak, HA N+1, 8k, 0% cache)",
+      "by_daily_tokens_m": {
+        "10": {
+          "daily_tokens_m": 10,
+          "monthly_tokens_m": 300,
+          "self_host": {
+            "self_host_monthly_usd": 12500.0,
+            "self_host_gpu_monthly_usd": 5000.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 41.6667,
+            "required_replicas": 2,
+            "required_gpus": 4,
+            "avg_gpu_utilization_pct": 2.41,
+            "peak_gpu_utilization_pct": 7.23
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 180.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -12320.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 720.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": -11780.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 347.22
+            },
+            "frontier": {
+              "api_monthly_usd": 1620.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": -10880.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 92.59
+            }
+          }
+        },
+        "50": {
+          "daily_tokens_m": 50,
+          "monthly_tokens_m": 1500,
+          "self_host": {
+            "self_host_monthly_usd": 12500.0,
+            "self_host_gpu_monthly_usd": 5000.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 8.3333,
+            "required_replicas": 2,
+            "required_gpus": 4,
+            "avg_gpu_utilization_pct": 12.06,
+            "peak_gpu_utilization_pct": 36.17
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 900.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -11600.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 3600.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": -8900.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 347.22
+            },
+            "frontier": {
+              "api_monthly_usd": 8100.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": -4400.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 92.59
+            }
+          }
+        },
+        "100": {
+          "daily_tokens_m": 100,
+          "monthly_tokens_m": 3000,
+          "self_host": {
+            "self_host_monthly_usd": 15000.0,
+            "self_host_gpu_monthly_usd": 7500.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 5.0,
+            "required_replicas": 3,
+            "required_gpus": 6,
+            "avg_gpu_utilization_pct": 16.08,
+            "peak_gpu_utilization_pct": 48.23
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 1800.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -13200.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 7200.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": -7800.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 347.22
+            },
+            "frontier": {
+              "api_monthly_usd": 16200.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": 1200.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 92.59
+            }
+          }
+        },
+        "300": {
+          "daily_tokens_m": 300,
+          "monthly_tokens_m": 9000,
+          "self_host": {
+            "self_host_monthly_usd": 22500.0,
+            "self_host_gpu_monthly_usd": 15000.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 2.5,
+            "required_replicas": 6,
+            "required_gpus": 12,
+            "avg_gpu_utilization_pct": 24.11,
+            "peak_gpu_utilization_pct": 72.34
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 5400.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -17100.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 21600.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": -900.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 347.22
+            },
+            "frontier": {
+              "api_monthly_usd": 48600.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": 26100.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 92.59
+            }
+          }
+        },
+        "1000": {
+          "daily_tokens_m": 1000,
+          "monthly_tokens_m": 30000,
+          "self_host": {
+            "self_host_monthly_usd": 47500.0,
+            "self_host_gpu_monthly_usd": 40000.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 1.5833,
+            "required_replicas": 16,
+            "required_gpus": 32,
+            "avg_gpu_utilization_pct": 30.14,
+            "peak_gpu_utilization_pct": 90.42
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 18000.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -29500.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 72000.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": 24500.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 347.22
+            },
+            "frontier": {
+              "api_monthly_usd": 162000.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": 114500.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 92.59
+            }
+          }
+        },
+        "3000": {
+          "daily_tokens_m": 3000,
+          "monthly_tokens_m": 90000,
+          "self_host": {
+            "self_host_monthly_usd": 120000.0,
+            "self_host_gpu_monthly_usd": 112500.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 1.3333,
+            "required_replicas": 45,
+            "required_gpus": 90,
+            "avg_gpu_utilization_pct": 32.15,
+            "peak_gpu_utilization_pct": 96.45
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 54000.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -66000.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 216000.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": 96000.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 347.22
+            },
+            "frontier": {
+              "api_monthly_usd": 486000.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": 366000.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 92.59
+            }
+          }
+        }
+      }
+    },
+    "h100_capex_prod_05fte_8k_60c": {
+      "label": "Owned 3yr Capex H100 (0.5 FTE, 3x peak, HA N+1, 8k, 60% cache)",
+      "by_daily_tokens_m": {
+        "10": {
+          "daily_tokens_m": 10,
+          "monthly_tokens_m": 300,
+          "self_host": {
+            "self_host_monthly_usd": 12500.0,
+            "self_host_gpu_monthly_usd": 5000.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 41.6667,
+            "required_replicas": 2,
+            "required_gpus": 4,
+            "avg_gpu_utilization_pct": 1.83,
+            "peak_gpu_utilization_pct": 5.5
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 151.2,
+              "api_effective_cost_per_1m_blended": 0.504,
+              "monthly_savings_self_host_usd": -12348.8,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 547.2,
+              "api_effective_cost_per_1m_blended": 1.824,
+              "monthly_savings_self_host_usd": -11952.8,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 456.87
+            },
+            "frontier": {
+              "api_monthly_usd": 1231.2,
+              "api_effective_cost_per_1m_blended": 4.104,
+              "monthly_savings_self_host_usd": -11268.8,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 121.83
+            }
+          }
+        },
+        "50": {
+          "daily_tokens_m": 50,
+          "monthly_tokens_m": 1500,
+          "self_host": {
+            "self_host_monthly_usd": 12500.0,
+            "self_host_gpu_monthly_usd": 5000.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 8.3333,
+            "required_replicas": 2,
+            "required_gpus": 4,
+            "avg_gpu_utilization_pct": 9.16,
+            "peak_gpu_utilization_pct": 27.49
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 756.0,
+              "api_effective_cost_per_1m_blended": 0.504,
+              "monthly_savings_self_host_usd": -11744.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 2736.0,
+              "api_effective_cost_per_1m_blended": 1.824,
+              "monthly_savings_self_host_usd": -9764.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 456.87
+            },
+            "frontier": {
+              "api_monthly_usd": 6156.0,
+              "api_effective_cost_per_1m_blended": 4.104,
+              "monthly_savings_self_host_usd": -6344.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 121.83
+            }
+          }
+        },
+        "100": {
+          "daily_tokens_m": 100,
+          "monthly_tokens_m": 3000,
+          "self_host": {
+            "self_host_monthly_usd": 15000.0,
+            "self_host_gpu_monthly_usd": 7500.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 5.0,
+            "required_replicas": 3,
+            "required_gpus": 6,
+            "avg_gpu_utilization_pct": 12.22,
+            "peak_gpu_utilization_pct": 36.65
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 1512.0,
+              "api_effective_cost_per_1m_blended": 0.504,
+              "monthly_savings_self_host_usd": -13488.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 5472.0,
+              "api_effective_cost_per_1m_blended": 1.824,
+              "monthly_savings_self_host_usd": -9528.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 456.87
+            },
+            "frontier": {
+              "api_monthly_usd": 12312.0,
+              "api_effective_cost_per_1m_blended": 4.104,
+              "monthly_savings_self_host_usd": -2688.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 121.83
+            }
+          }
+        },
+        "300": {
+          "daily_tokens_m": 300,
+          "monthly_tokens_m": 9000,
+          "self_host": {
+            "self_host_monthly_usd": 20000.0,
+            "self_host_gpu_monthly_usd": 12500.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 2.2222,
+            "required_replicas": 5,
+            "required_gpus": 10,
+            "avg_gpu_utilization_pct": 21.99,
+            "peak_gpu_utilization_pct": 65.97
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 4536.0,
+              "api_effective_cost_per_1m_blended": 0.504,
+              "monthly_savings_self_host_usd": -15464.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 16416.0,
+              "api_effective_cost_per_1m_blended": 1.824,
+              "monthly_savings_self_host_usd": -3584.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 456.87
+            },
+            "frontier": {
+              "api_monthly_usd": 36936.0,
+              "api_effective_cost_per_1m_blended": 4.104,
+              "monthly_savings_self_host_usd": 16936.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 121.83
+            }
+          }
+        },
+        "1000": {
+          "daily_tokens_m": 1000,
+          "monthly_tokens_m": 30000,
+          "self_host": {
+            "self_host_monthly_usd": 37500.0,
+            "self_host_gpu_monthly_usd": 30000.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 1.25,
+            "required_replicas": 12,
+            "required_gpus": 24,
+            "avg_gpu_utilization_pct": 30.54,
+            "peak_gpu_utilization_pct": 91.63
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 15120.0,
+              "api_effective_cost_per_1m_blended": 0.504,
+              "monthly_savings_self_host_usd": -22380.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 54720.0,
+              "api_effective_cost_per_1m_blended": 1.824,
+              "monthly_savings_self_host_usd": 17220.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 456.87
+            },
+            "frontier": {
+              "api_monthly_usd": 123120.0,
+              "api_effective_cost_per_1m_blended": 4.104,
+              "monthly_savings_self_host_usd": 85620.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 121.83
+            }
+          }
+        },
+        "3000": {
+          "daily_tokens_m": 3000,
+          "monthly_tokens_m": 90000,
+          "self_host": {
+            "self_host_monthly_usd": 92500.0,
+            "self_host_gpu_monthly_usd": 85000.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 1.0278,
+            "required_replicas": 34,
+            "required_gpus": 68,
+            "avg_gpu_utilization_pct": 32.34,
+            "peak_gpu_utilization_pct": 97.02
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 45360.0,
+              "api_effective_cost_per_1m_blended": 0.504,
+              "monthly_savings_self_host_usd": -47140.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 164160.0,
+              "api_effective_cost_per_1m_blended": 1.824,
+              "monthly_savings_self_host_usd": 71660.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 456.87
+            },
+            "frontier": {
+              "api_monthly_usd": 369360.0,
+              "api_effective_cost_per_1m_blended": 4.104,
+              "monthly_savings_self_host_usd": 276860.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 121.83
+            }
+          }
+        }
+      }
+    },
+    "h100_capex_prod_05fte_64k_60c": {
+      "label": "Owned 3yr Capex H100 (0.5 FTE, 3x peak, HA N+1, 64k, 60% cache)",
+      "by_daily_tokens_m": {
+        "10": {
+          "daily_tokens_m": 10,
+          "monthly_tokens_m": 300,
+          "self_host": {
+            "self_host_monthly_usd": 12500.0,
+            "self_host_gpu_monthly_usd": 5000.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 41.6667,
+            "required_replicas": 2,
+            "required_gpus": 4,
+            "avg_gpu_utilization_pct": 5.7,
+            "peak_gpu_utilization_pct": 17.09
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 151.2,
+              "api_effective_cost_per_1m_blended": 0.504,
+              "monthly_savings_self_host_usd": -12348.8,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 547.2,
+              "api_effective_cost_per_1m_blended": 1.824,
+              "monthly_savings_self_host_usd": -11952.8,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "frontier": {
+              "api_monthly_usd": 1231.2,
+              "api_effective_cost_per_1m_blended": 4.104,
+              "monthly_savings_self_host_usd": -11268.8,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 324.89
+            }
+          }
+        },
+        "50": {
+          "daily_tokens_m": 50,
+          "monthly_tokens_m": 1500,
+          "self_host": {
+            "self_host_monthly_usd": 15000.0,
+            "self_host_gpu_monthly_usd": 7500.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 10.0,
+            "required_replicas": 3,
+            "required_gpus": 6,
+            "avg_gpu_utilization_pct": 18.98,
+            "peak_gpu_utilization_pct": 56.95
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 756.0,
+              "api_effective_cost_per_1m_blended": 0.504,
+              "monthly_savings_self_host_usd": -14244.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 2736.0,
+              "api_effective_cost_per_1m_blended": 1.824,
+              "monthly_savings_self_host_usd": -12264.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "frontier": {
+              "api_monthly_usd": 6156.0,
+              "api_effective_cost_per_1m_blended": 4.104,
+              "monthly_savings_self_host_usd": -8844.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 324.89
+            }
+          }
+        },
+        "100": {
+          "daily_tokens_m": 100,
+          "monthly_tokens_m": 3000,
+          "self_host": {
+            "self_host_monthly_usd": 20000.0,
+            "self_host_gpu_monthly_usd": 12500.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 6.6667,
+            "required_replicas": 5,
+            "required_gpus": 10,
+            "avg_gpu_utilization_pct": 22.78,
+            "peak_gpu_utilization_pct": 68.35
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 1512.0,
+              "api_effective_cost_per_1m_blended": 0.504,
+              "monthly_savings_self_host_usd": -18488.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 5472.0,
+              "api_effective_cost_per_1m_blended": 1.824,
+              "monthly_savings_self_host_usd": -14528.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "frontier": {
+              "api_monthly_usd": 12312.0,
+              "api_effective_cost_per_1m_blended": 4.104,
+              "monthly_savings_self_host_usd": -7688.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 324.89
+            }
+          }
+        },
+        "300": {
+          "daily_tokens_m": 300,
+          "monthly_tokens_m": 9000,
+          "self_host": {
+            "self_host_monthly_usd": 37500.0,
+            "self_host_gpu_monthly_usd": 30000.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 4.1667,
+            "required_replicas": 12,
+            "required_gpus": 24,
+            "avg_gpu_utilization_pct": 28.48,
+            "peak_gpu_utilization_pct": 85.43
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 4536.0,
+              "api_effective_cost_per_1m_blended": 0.504,
+              "monthly_savings_self_host_usd": -32964.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 16416.0,
+              "api_effective_cost_per_1m_blended": 1.824,
+              "monthly_savings_self_host_usd": -21084.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "frontier": {
+              "api_monthly_usd": 36936.0,
+              "api_effective_cost_per_1m_blended": 4.104,
+              "monthly_savings_self_host_usd": -564.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 324.89
+            }
+          }
+        },
+        "1000": {
+          "daily_tokens_m": 1000,
+          "monthly_tokens_m": 30000,
+          "self_host": {
+            "self_host_monthly_usd": 97500.0,
+            "self_host_gpu_monthly_usd": 90000.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 3.25,
+            "required_replicas": 36,
+            "required_gpus": 72,
+            "avg_gpu_utilization_pct": 31.64,
+            "peak_gpu_utilization_pct": 94.92
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 15120.0,
+              "api_effective_cost_per_1m_blended": 0.504,
+              "monthly_savings_self_host_usd": -82380.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 54720.0,
+              "api_effective_cost_per_1m_blended": 1.824,
+              "monthly_savings_self_host_usd": -42780.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "frontier": {
+              "api_monthly_usd": 123120.0,
+              "api_effective_cost_per_1m_blended": 4.104,
+              "monthly_savings_self_host_usd": 25620.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 324.89
+            }
+          }
+        },
+        "3000": {
+          "daily_tokens_m": 3000,
+          "monthly_tokens_m": 90000,
+          "self_host": {
+            "self_host_monthly_usd": 267500.0,
+            "self_host_gpu_monthly_usd": 260000.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 2.9722,
+            "required_replicas": 104,
+            "required_gpus": 208,
+            "avg_gpu_utilization_pct": 32.86,
+            "peak_gpu_utilization_pct": 98.57
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 45360.0,
+              "api_effective_cost_per_1m_blended": 0.504,
+              "monthly_savings_self_host_usd": -222140.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 164160.0,
+              "api_effective_cost_per_1m_blended": 1.824,
+              "monthly_savings_self_host_usd": -103340.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "frontier": {
+              "api_monthly_usd": 369360.0,
+              "api_effective_cost_per_1m_blended": 4.104,
+              "monthly_savings_self_host_usd": 101860.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 324.89
+            }
+          }
+        }
+      }
+    },
+    "h200_rental_prod_05fte_8k_0c": {
+      "label": "Realistic H200 Rental (0.5 FTE, 3x peak, HA N+1, 8k, 0% cache)",
+      "by_daily_tokens_m": {
+        "10": {
+          "daily_tokens_m": 10,
+          "monthly_tokens_m": 300,
+          "self_host": {
+            "self_host_monthly_usd": 13200.0,
+            "self_host_gpu_monthly_usd": 5700.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 44.0,
+            "required_replicas": 2,
+            "required_gpus": 2,
+            "avg_gpu_utilization_pct": 3.73,
+            "peak_gpu_utilization_pct": 11.2
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 180.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -13020.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 720.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": -12480.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 1608.33
+            },
+            "frontier": {
+              "api_monthly_usd": 1620.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": -11580.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 134.26
+            }
+          }
+        },
+        "50": {
+          "daily_tokens_m": 50,
+          "monthly_tokens_m": 1500,
+          "self_host": {
+            "self_host_monthly_usd": 16050.0,
+            "self_host_gpu_monthly_usd": 8550.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 10.7,
+            "required_replicas": 3,
+            "required_gpus": 3,
+            "avg_gpu_utilization_pct": 12.45,
+            "peak_gpu_utilization_pct": 37.34
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 900.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -15150.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 3600.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": -12450.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 1608.33
+            },
+            "frontier": {
+              "api_monthly_usd": 8100.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": -7950.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 134.26
+            }
+          }
+        },
+        "100": {
+          "daily_tokens_m": 100,
+          "monthly_tokens_m": 3000,
+          "self_host": {
+            "self_host_monthly_usd": 18900.0,
+            "self_host_gpu_monthly_usd": 11400.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 6.3,
+            "required_replicas": 4,
+            "required_gpus": 4,
+            "avg_gpu_utilization_pct": 18.67,
+            "peak_gpu_utilization_pct": 56.0
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 1800.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -17100.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 7200.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": -11700.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 1608.33
+            },
+            "frontier": {
+              "api_monthly_usd": 16200.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": -2700.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 134.26
+            }
+          }
+        },
+        "300": {
+          "daily_tokens_m": 300,
+          "monthly_tokens_m": 9000,
+          "self_host": {
+            "self_host_monthly_usd": 30300.0,
+            "self_host_gpu_monthly_usd": 22800.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 3.3667,
+            "required_replicas": 8,
+            "required_gpus": 8,
+            "avg_gpu_utilization_pct": 28.0,
+            "peak_gpu_utilization_pct": 84.01
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 5400.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -24900.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 21600.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": -8700.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 1608.33
+            },
+            "frontier": {
+              "api_monthly_usd": 48600.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": 18300.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 134.26
+            }
+          }
+        },
+        "1000": {
+          "daily_tokens_m": 1000,
+          "monthly_tokens_m": 30000,
+          "self_host": {
+            "self_host_monthly_usd": 75900.0,
+            "self_host_gpu_monthly_usd": 68400.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 2.53,
+            "required_replicas": 24,
+            "required_gpus": 24,
+            "avg_gpu_utilization_pct": 31.11,
+            "peak_gpu_utilization_pct": 93.34
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 18000.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -57900.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 72000.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": -3900.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 1608.33
+            },
+            "frontier": {
+              "api_monthly_usd": 162000.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": 86100.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 134.26
+            }
+          }
+        },
+        "3000": {
+          "daily_tokens_m": 3000,
+          "monthly_tokens_m": 90000,
+          "self_host": {
+            "self_host_monthly_usd": 204150.0,
+            "self_host_gpu_monthly_usd": 196650.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 2.2683,
+            "required_replicas": 69,
+            "required_gpus": 69,
+            "avg_gpu_utilization_pct": 32.47,
+            "peak_gpu_utilization_pct": 97.4
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 54000.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -150150.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 216000.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": 11850.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 1608.33
+            },
+            "frontier": {
+              "api_monthly_usd": 486000.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": 281850.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 134.26
+            }
+          }
+        }
+      }
+    },
+    "h200_capex_prod_05fte_8k_0c": {
+      "label": "Owned 3yr Capex H200 (0.5 FTE, 3x peak, HA N+1, 8k, 0% cache)",
+      "by_daily_tokens_m": {
+        "10": {
+          "daily_tokens_m": 10,
+          "monthly_tokens_m": 300,
+          "self_host": {
+            "self_host_monthly_usd": 10600.0,
+            "self_host_gpu_monthly_usd": 3100.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 35.3333,
+            "required_replicas": 2,
+            "required_gpus": 2,
+            "avg_gpu_utilization_pct": 3.73,
+            "peak_gpu_utilization_pct": 11.2
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 180.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -10420.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 720.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": -9880.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 276.39
+            },
+            "frontier": {
+              "api_monthly_usd": 1620.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": -8980.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 75.0
+            }
+          }
+        },
+        "50": {
+          "daily_tokens_m": 50,
+          "monthly_tokens_m": 1500,
+          "self_host": {
+            "self_host_monthly_usd": 12150.0,
+            "self_host_gpu_monthly_usd": 4650.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 8.1,
+            "required_replicas": 3,
+            "required_gpus": 3,
+            "avg_gpu_utilization_pct": 12.45,
+            "peak_gpu_utilization_pct": 37.34
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 900.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -11250.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 3600.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": -8550.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 276.39
+            },
+            "frontier": {
+              "api_monthly_usd": 8100.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": -4050.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 75.0
+            }
+          }
+        },
+        "100": {
+          "daily_tokens_m": 100,
+          "monthly_tokens_m": 3000,
+          "self_host": {
+            "self_host_monthly_usd": 13700.0,
+            "self_host_gpu_monthly_usd": 6200.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 4.5667,
+            "required_replicas": 4,
+            "required_gpus": 4,
+            "avg_gpu_utilization_pct": 18.67,
+            "peak_gpu_utilization_pct": 56.0
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 1800.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -11900.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 7200.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": -6500.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": 276.39
+            },
+            "frontier": {
+              "api_monthly_usd": 16200.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": 2500.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 75.0
+            }
+          }
+        },
+        "300": {
+          "daily_tokens_m": 300,
+          "monthly_tokens_m": 9000,
+          "self_host": {
+            "self_host_monthly_usd": 19900.0,
+            "self_host_gpu_monthly_usd": 12400.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 2.2111,
+            "required_replicas": 8,
+            "required_gpus": 8,
+            "avg_gpu_utilization_pct": 28.0,
+            "peak_gpu_utilization_pct": 84.01
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 5400.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -14500.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 21600.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": 1700.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 276.39
+            },
+            "frontier": {
+              "api_monthly_usd": 48600.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": 28700.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 75.0
+            }
+          }
+        },
+        "1000": {
+          "daily_tokens_m": 1000,
+          "monthly_tokens_m": 30000,
+          "self_host": {
+            "self_host_monthly_usd": 44700.0,
+            "self_host_gpu_monthly_usd": 37200.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 1.49,
+            "required_replicas": 24,
+            "required_gpus": 24,
+            "avg_gpu_utilization_pct": 31.11,
+            "peak_gpu_utilization_pct": 93.34
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 18000.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -26700.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 72000.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": 27300.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 276.39
+            },
+            "frontier": {
+              "api_monthly_usd": 162000.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": 117300.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 75.0
+            }
+          }
+        },
+        "3000": {
+          "daily_tokens_m": 3000,
+          "monthly_tokens_m": 90000,
+          "self_host": {
+            "self_host_monthly_usd": 114450.0,
+            "self_host_gpu_monthly_usd": 106950.0,
+            "self_host_ops_monthly_usd": 7500.0,
+            "self_host_effective_cost_per_1m_blended": 1.2717,
+            "required_replicas": 69,
+            "required_gpus": 69,
+            "avg_gpu_utilization_pct": 32.47,
+            "peak_gpu_utilization_pct": 97.4
+          },
+          "api_tiers": {
+            "fast": {
+              "api_monthly_usd": 54000.0,
+              "api_effective_cost_per_1m_blended": 0.6,
+              "monthly_savings_self_host_usd": -60450.0,
+              "winner": "api",
+              "breakeven_daily_tokens_m": null
+            },
+            "mid": {
+              "api_monthly_usd": 216000.0,
+              "api_effective_cost_per_1m_blended": 2.4,
+              "monthly_savings_self_host_usd": 101550.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 276.39
+            },
+            "frontier": {
+              "api_monthly_usd": 486000.0,
+              "api_effective_cost_per_1m_blended": 5.4,
+              "monthly_savings_self_host_usd": 371550.0,
+              "winner": "self_host",
+              "breakeven_daily_tokens_m": 75.0
+            }
+          }
+        }
+      }
+    }
+  },
+  "ui_presets": {
+    "startup_50m": {
+      "label": "初创团队 · 50M/天",
+      "gpu_preset": "h100_rental",
+      "api_tier": "mid",
+      "params": {
+        "daily_tokens_m": 50.0,
+        "input_ratio": 0.8,
+        "prefix_cache_hit_rate": 0.2,
+        "avg_context_k": 8.0,
+        "peak_to_avg_ratio": 3.0,
+        "ha_enabled": true,
+        "gpu_monthly_cost_usd": 2200.0,
+        "base_sustained_tps_per_gpu": 1200.0,
+        "gpus_per_replica": 2,
+        "ops_fte": 0.5,
+        "fte_annual_cost_usd": 180000.0,
+        "api_input_per_1m": 1.5,
+        "api_cached_input_per_1m": 0.3,
+        "api_output_per_1m": 6.0,
+        "days_per_month": 30.0
+      },
+      "result": {
+        "api_monthly_usd": 3312.0,
+        "self_host_monthly_usd": 16300.0,
+        "self_host_gpu_monthly_usd": 8800.0,
+        "self_host_ops_monthly_usd": 7500.0,
+        "api_effective_cost_per_1m_blended": 2.208,
+        "self_host_effective_cost_per_1m_blended": 10.8667,
+        "self_host_marginal_floor_per_1m": 1.9522,
+        "required_active_replicas": 1,
+        "required_replicas": 2,
+        "required_gpus": 4,
+        "avg_tps": 578.7037,
+        "peak_tps": 1736.1111,
+        "effective_tps_per_gpu": 1304.3478,
+        "context_efficiency_multiplier": 1.087,
+        "avg_gpu_utilization_pct": 11.0918,
+        "peak_gpu_utilization_pct": 33.2755,
+        "monthly_tokens_m": 1500.0,
+        "monthly_savings_self_host_usd": -12988.0,
+        "breakeven_daily_tokens_m": 2105.9783,
+        "winner": "api"
+      }
+    },
+    "mid_300m_peak3x": {
+      "label": "中型业务 · 300M/天 · 峰谷 3x",
+      "gpu_preset": "h100_rental",
+      "api_tier": "mid",
+      "params": {
+        "daily_tokens_m": 300.0,
+        "input_ratio": 0.8,
+        "prefix_cache_hit_rate": 0.3,
+        "avg_context_k": 8.0,
+        "peak_to_avg_ratio": 3.0,
+        "ha_enabled": true,
+        "gpu_monthly_cost_usd": 2200.0,
+        "base_sustained_tps_per_gpu": 1200.0,
+        "gpus_per_replica": 2,
+        "ops_fte": 0.5,
+        "fte_annual_cost_usd": 180000.0,
+        "api_input_per_1m": 1.5,
+        "api_cached_input_per_1m": 0.3,
+        "api_output_per_1m": 6.0,
+        "days_per_month": 30.0
+      },
+      "result": {
+        "api_monthly_usd": 19008.0,
+        "self_host_monthly_usd": 29500.0,
+        "self_host_gpu_monthly_usd": 22000.0,
+        "self_host_ops_monthly_usd": 7500.0,
+        "api_effective_cost_per_1m_blended": 2.112,
+        "self_host_effective_cost_per_1m_blended": 3.2778,
+        "self_host_marginal_floor_per_1m": 1.8673,
+        "required_active_replicas": 4,
+        "required_replicas": 5,
+        "required_gpus": 10,
+        "avg_tps": 3472.2222,
+        "peak_tps": 10416.6667,
+        "effective_tps_per_gpu": 1363.6364,
+        "context_efficiency_multiplier": 1.1364,
+        "avg_gpu_utilization_pct": 25.463,
+        "peak_gpu_utilization_pct": 76.3889,
+        "monthly_tokens_m": 9000.0,
+        "monthly_savings_self_host_usd": -10492.0,
+        "breakeven_daily_tokens_m": 2201.7045,
+        "winner": "api"
+      }
+    },
+    "long_ctx_agent_64k": {
+      "label": "长上下文 Agent · 64k · 高缓存 70%",
+      "gpu_preset": "h100_rental",
+      "api_tier": "frontier",
+      "params": {
+        "daily_tokens_m": 300.0,
+        "input_ratio": 0.9,
+        "prefix_cache_hit_rate": 0.7,
+        "avg_context_k": 64.0,
+        "peak_to_avg_ratio": 3.0,
+        "ha_enabled": true,
+        "gpu_monthly_cost_usd": 2200.0,
+        "base_sustained_tps_per_gpu": 1200.0,
+        "gpus_per_replica": 2,
+        "ops_fte": 0.5,
+        "fte_annual_cost_usd": 180000.0,
+        "api_input_per_1m": 3.0,
+        "api_cached_input_per_1m": 0.3,
+        "api_output_per_1m": 15.0,
+        "days_per_month": 30.0
+      },
+      "result": {
+        "api_monthly_usd": 22491.0,
+        "self_host_monthly_usd": 42700.0,
+        "self_host_gpu_monthly_usd": 35200.0,
+        "self_host_ops_monthly_usd": 7500.0,
+        "api_effective_cost_per_1m_blended": 2.499,
+        "self_host_effective_cost_per_1m_blended": 4.7444,
+        "self_host_marginal_floor_per_1m": 3.0583,
+        "required_active_replicas": 7,
+        "required_replicas": 8,
+        "required_gpus": 16,
+        "avg_tps": 3472.2222,
+        "peak_tps": 10416.6667,
+        "effective_tps_per_gpu": 832.5829,
+        "context_efficiency_multiplier": 0.6938,
+        "avg_gpu_utilization_pct": 26.0651,
+        "peak_gpu_utilization_pct": 78.1954,
+        "monthly_tokens_m": 9000.0,
+        "monthly_savings_self_host_usd": -20209.0,
+        "breakeven_daily_tokens_m": null,
+        "winner": "api"
+      }
+    },
+    "heavy_selfhost_2b": {
+      "label": "重度自建候选 · 2B/天",
+      "gpu_preset": "h100_capex",
+      "api_tier": "mid",
+      "params": {
+        "daily_tokens_m": 2000.0,
+        "input_ratio": 0.8,
+        "prefix_cache_hit_rate": 0.2,
+        "avg_context_k": 8.0,
+        "peak_to_avg_ratio": 2.5,
+        "ha_enabled": true,
+        "gpu_monthly_cost_usd": 1250.0,
+        "base_sustained_tps_per_gpu": 1200.0,
+        "gpus_per_replica": 2,
+        "ops_fte": 1.0,
+        "fte_annual_cost_usd": 180000.0,
+        "api_input_per_1m": 1.5,
+        "api_cached_input_per_1m": 0.3,
+        "api_output_per_1m": 6.0,
+        "days_per_month": 30.0
+      },
+      "result": {
+        "api_monthly_usd": 132480.0,
+        "self_host_monthly_usd": 75000.0,
+        "self_host_gpu_monthly_usd": 60000.0,
+        "self_host_ops_monthly_usd": 15000.0,
+        "api_effective_cost_per_1m_blended": 2.208,
+        "self_host_effective_cost_per_1m_blended": 1.25,
+        "self_host_marginal_floor_per_1m": 0.9243,
+        "required_active_replicas": 23,
+        "required_replicas": 24,
+        "required_gpus": 48,
+        "avg_tps": 23148.1481,
+        "peak_tps": 57870.3704,
+        "effective_tps_per_gpu": 1304.3478,
+        "context_efficiency_multiplier": 1.087,
+        "avg_gpu_utilization_pct": 36.9727,
+        "peak_gpu_utilization_pct": 92.4318,
+        "monthly_tokens_m": 60000.0,
+        "monthly_savings_self_host_usd": 57480.0,
+        "breakeven_daily_tokens_m": 490.6401,
+        "winner": "self_host"
+      }
+    }
+  },
+  "diagram_series": {
+    "x_range_daily_tokens_m": [
+      10.0,
+      5000.0
+    ],
+    "reference_workload": "8k avg context, 80% input / 20% output, 0% prefix cache, 30 days/month",
+    "api_horizontal_lines_per_1m": {
+      "fast": 0.6,
+      "mid": 2.4,
+      "frontier": 5.4
+    },
+    "curves": {
+      "h100_rental_naive": [
+        {
+          "daily_tokens_m": 10.0,
+          "self_host_per_1m": 14.6667,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 4.82
+        },
+        {
+          "daily_tokens_m": 10.5361,
+          "self_host_per_1m": 13.9204,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 5.08
+        },
+        {
+          "daily_tokens_m": 11.101,
+          "self_host_per_1m": 13.212,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 5.35
+        },
+        {
+          "daily_tokens_m": 11.6961,
+          "self_host_per_1m": 12.5398,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 5.64
+        },
+        {
+          "daily_tokens_m": 12.3231,
+          "self_host_per_1m": 11.9018,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 5.94
+        },
+        {
+          "daily_tokens_m": 12.9838,
+          "self_host_per_1m": 11.2961,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 6.26
+        },
+        {
+          "daily_tokens_m": 13.6799,
+          "self_host_per_1m": 10.7213,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 6.6
+        },
+        {
+          "daily_tokens_m": 14.4133,
+          "self_host_per_1m": 10.1758,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 6.95
+        },
+        {
+          "daily_tokens_m": 15.186,
+          "self_host_per_1m": 9.658,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 7.32
+        },
+        {
+          "daily_tokens_m": 16.0001,
+          "self_host_per_1m": 9.1666,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 7.72
+        },
+        {
+          "daily_tokens_m": 16.8579,
+          "self_host_per_1m": 8.7002,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 8.13
+        },
+        {
+          "daily_tokens_m": 17.7617,
+          "self_host_per_1m": 8.2575,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 8.57
+        },
+        {
+          "daily_tokens_m": 18.7139,
+          "self_host_per_1m": 7.8373,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 9.02
+        },
+        {
+          "daily_tokens_m": 19.7172,
+          "self_host_per_1m": 7.4385,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 9.51
+        },
+        {
+          "daily_tokens_m": 20.7743,
+          "self_host_per_1m": 7.06,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 10.02
+        },
+        {
+          "daily_tokens_m": 21.888,
+          "self_host_per_1m": 6.7008,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 10.56
+        },
+        {
+          "daily_tokens_m": 23.0615,
+          "self_host_per_1m": 6.3598,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 11.12
+        },
+        {
+          "daily_tokens_m": 24.2978,
+          "self_host_per_1m": 6.0362,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 11.72
+        },
+        {
+          "daily_tokens_m": 25.6004,
+          "self_host_per_1m": 5.7291,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 12.35
+        },
+        {
+          "daily_tokens_m": 26.9729,
+          "self_host_per_1m": 5.4376,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 13.01
+        },
+        {
+          "daily_tokens_m": 28.419,
+          "self_host_per_1m": 5.1609,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 13.71
+        },
+        {
+          "daily_tokens_m": 29.9426,
+          "self_host_per_1m": 4.8983,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 14.44
+        },
+        {
+          "daily_tokens_m": 31.5478,
+          "self_host_per_1m": 4.649,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 15.21
+        },
+        {
+          "daily_tokens_m": 33.2391,
+          "self_host_per_1m": 4.4125,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 16.03
+        },
+        {
+          "daily_tokens_m": 35.0211,
+          "self_host_per_1m": 4.188,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 16.89
+        },
+        {
+          "daily_tokens_m": 36.8987,
+          "self_host_per_1m": 3.9748,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 17.79
+        },
+        {
+          "daily_tokens_m": 38.8768,
+          "self_host_per_1m": 3.7726,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 18.75
+        },
+        {
+          "daily_tokens_m": 40.9611,
+          "self_host_per_1m": 3.5806,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 19.75
+        },
+        {
+          "daily_tokens_m": 43.1571,
+          "self_host_per_1m": 3.3984,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 20.81
+        },
+        {
+          "daily_tokens_m": 45.4708,
+          "self_host_per_1m": 3.2255,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 21.93
+        },
+        {
+          "daily_tokens_m": 47.9085,
+          "self_host_per_1m": 3.0614,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 23.1
+        },
+        {
+          "daily_tokens_m": 50.4769,
+          "self_host_per_1m": 2.9056,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 24.34
+        },
+        {
+          "daily_tokens_m": 53.1831,
+          "self_host_per_1m": 2.7578,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 25.65
+        },
+        {
+          "daily_tokens_m": 56.0343,
+          "self_host_per_1m": 2.6174,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 27.02
+        },
+        {
+          "daily_tokens_m": 59.0384,
+          "self_host_per_1m": 2.4843,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 28.47
+        },
+        {
+          "daily_tokens_m": 62.2035,
+          "self_host_per_1m": 2.3579,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 30.0
+        },
+        {
+          "daily_tokens_m": 65.5383,
+          "self_host_per_1m": 2.2379,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 31.61
+        },
+        {
+          "daily_tokens_m": 69.0519,
+          "self_host_per_1m": 2.124,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 33.3
+        },
+        {
+          "daily_tokens_m": 72.7538,
+          "self_host_per_1m": 2.0159,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 35.09
+        },
+        {
+          "daily_tokens_m": 76.6543,
+          "self_host_per_1m": 1.9134,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 36.97
+        },
+        {
+          "daily_tokens_m": 80.7638,
+          "self_host_per_1m": 1.816,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 38.95
+        },
+        {
+          "daily_tokens_m": 85.0937,
+          "self_host_per_1m": 1.7236,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 41.04
+        },
+        {
+          "daily_tokens_m": 89.6556,
+          "self_host_per_1m": 1.6359,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 43.24
+        },
+        {
+          "daily_tokens_m": 94.4622,
+          "self_host_per_1m": 1.5526,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 45.55
+        },
+        {
+          "daily_tokens_m": 99.5264,
+          "self_host_per_1m": 1.4736,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 48.0
+        },
+        {
+          "daily_tokens_m": 104.8622,
+          "self_host_per_1m": 1.3987,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 50.57
+        },
+        {
+          "daily_tokens_m": 110.484,
+          "self_host_per_1m": 1.3275,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 53.28
+        },
+        {
+          "daily_tokens_m": 116.4072,
+          "self_host_per_1m": 1.2599,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 56.14
+        },
+        {
+          "daily_tokens_m": 122.6479,
+          "self_host_per_1m": 1.1958,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 59.15
+        },
+        {
+          "daily_tokens_m": 129.2232,
+          "self_host_per_1m": 1.135,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 62.32
+        },
+        {
+          "daily_tokens_m": 136.1511,
+          "self_host_per_1m": 1.0772,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 65.66
+        },
+        {
+          "daily_tokens_m": 143.4503,
+          "self_host_per_1m": 1.0224,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 69.18
+        },
+        {
+          "daily_tokens_m": 151.1408,
+          "self_host_per_1m": 0.9704,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 72.89
+        },
+        {
+          "daily_tokens_m": 159.2437,
+          "self_host_per_1m": 0.921,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 76.8
+        },
+        {
+          "daily_tokens_m": 167.781,
+          "self_host_per_1m": 0.8742,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 80.91
+        },
+        {
+          "daily_tokens_m": 176.7759,
+          "self_host_per_1m": 0.8297,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 85.25
+        },
+        {
+          "daily_tokens_m": 186.2531,
+          "self_host_per_1m": 0.7875,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 89.82
+        },
+        {
+          "daily_tokens_m": 196.2384,
+          "self_host_per_1m": 0.7474,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 94.64
+        },
+        {
+          "daily_tokens_m": 206.759,
+          "self_host_per_1m": 0.7094,
+          "self_host_monthly_usd": 4400.0,
+          "required_gpus": 2,
+          "avg_gpu_utilization_pct": 99.71
+        },
+        {
+          "daily_tokens_m": 217.8436,
+          "self_host_per_1m": 1.3465,
+          "self_host_monthly_usd": 8800.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 52.53
+        },
+        {
+          "daily_tokens_m": 229.5225,
+          "self_host_per_1m": 1.278,
+          "self_host_monthly_usd": 8800.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 55.34
+        },
+        {
+          "daily_tokens_m": 241.8275,
+          "self_host_per_1m": 1.213,
+          "self_host_monthly_usd": 8800.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 58.31
+        },
+        {
+          "daily_tokens_m": 254.7922,
+          "self_host_per_1m": 1.1513,
+          "self_host_monthly_usd": 8800.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 61.44
+        },
+        {
+          "daily_tokens_m": 268.4519,
+          "self_host_per_1m": 1.0927,
+          "self_host_monthly_usd": 8800.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 64.73
+        },
+        {
+          "daily_tokens_m": 282.8439,
+          "self_host_per_1m": 1.0371,
+          "self_host_monthly_usd": 8800.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 68.2
+        },
+        {
+          "daily_tokens_m": 298.0076,
+          "self_host_per_1m": 0.9843,
+          "self_host_monthly_usd": 8800.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 71.86
+        },
+        {
+          "daily_tokens_m": 313.9842,
+          "self_host_per_1m": 0.9342,
+          "self_host_monthly_usd": 8800.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 75.71
+        },
+        {
+          "daily_tokens_m": 330.8173,
+          "self_host_per_1m": 0.8867,
+          "self_host_monthly_usd": 8800.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 79.77
+        },
+        {
+          "daily_tokens_m": 348.5528,
+          "self_host_per_1m": 0.8416,
+          "self_host_monthly_usd": 8800.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 84.05
+        },
+        {
+          "daily_tokens_m": 367.2392,
+          "self_host_per_1m": 0.7988,
+          "self_host_monthly_usd": 8800.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 88.55
+        },
+        {
+          "daily_tokens_m": 386.9273,
+          "self_host_per_1m": 0.7581,
+          "self_host_monthly_usd": 8800.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 93.3
+        },
+        {
+          "daily_tokens_m": 407.671,
+          "self_host_per_1m": 0.7195,
+          "self_host_monthly_usd": 8800.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 98.3
+        },
+        {
+          "daily_tokens_m": 429.5268,
+          "self_host_per_1m": 1.0244,
+          "self_host_monthly_usd": 13200.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 69.05
+        },
+        {
+          "daily_tokens_m": 452.5543,
+          "self_host_per_1m": 0.9723,
+          "self_host_monthly_usd": 13200.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 72.75
+        },
+        {
+          "daily_tokens_m": 476.8163,
+          "self_host_per_1m": 0.9228,
+          "self_host_monthly_usd": 13200.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 76.65
+        },
+        {
+          "daily_tokens_m": 502.379,
+          "self_host_per_1m": 0.8758,
+          "self_host_monthly_usd": 13200.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 80.76
+        },
+        {
+          "daily_tokens_m": 529.3122,
+          "self_host_per_1m": 0.8313,
+          "self_host_monthly_usd": 13200.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 85.09
+        },
+        {
+          "daily_tokens_m": 557.6894,
+          "self_host_per_1m": 0.789,
+          "self_host_monthly_usd": 13200.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 89.65
+        },
+        {
+          "daily_tokens_m": 587.5878,
+          "self_host_per_1m": 0.7488,
+          "self_host_monthly_usd": 13200.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 94.46
+        },
+        {
+          "daily_tokens_m": 619.0892,
+          "self_host_per_1m": 0.7107,
+          "self_host_monthly_usd": 13200.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 99.52
+        },
+        {
+          "daily_tokens_m": 652.2793,
+          "self_host_per_1m": 0.8994,
+          "self_host_monthly_usd": 17600.0,
+          "required_gpus": 8,
+          "avg_gpu_utilization_pct": 78.64
+        },
+        {
+          "daily_tokens_m": 687.2489,
+          "self_host_per_1m": 0.8536,
+          "self_host_monthly_usd": 17600.0,
+          "required_gpus": 8,
+          "avg_gpu_utilization_pct": 82.86
+        },
+        {
+          "daily_tokens_m": 724.0932,
+          "self_host_per_1m": 0.8102,
+          "self_host_monthly_usd": 17600.0,
+          "required_gpus": 8,
+          "avg_gpu_utilization_pct": 87.3
+        },
+        {
+          "daily_tokens_m": 762.9128,
+          "self_host_per_1m": 0.769,
+          "self_host_monthly_usd": 17600.0,
+          "required_gpus": 8,
+          "avg_gpu_utilization_pct": 91.98
+        },
+        {
+          "daily_tokens_m": 803.8135,
+          "self_host_per_1m": 0.7299,
+          "self_host_monthly_usd": 17600.0,
+          "required_gpus": 8,
+          "avg_gpu_utilization_pct": 96.91
+        },
+        {
+          "daily_tokens_m": 846.907,
+          "self_host_per_1m": 0.8659,
+          "self_host_monthly_usd": 22000.0,
+          "required_gpus": 10,
+          "avg_gpu_utilization_pct": 81.68
+        },
+        {
+          "daily_tokens_m": 892.3108,
+          "self_host_per_1m": 0.8218,
+          "self_host_monthly_usd": 22000.0,
+          "required_gpus": 10,
+          "avg_gpu_utilization_pct": 86.06
+        },
+        {
+          "daily_tokens_m": 940.1487,
+          "self_host_per_1m": 0.78,
+          "self_host_monthly_usd": 22000.0,
+          "required_gpus": 10,
+          "avg_gpu_utilization_pct": 90.68
+        },
+        {
+          "daily_tokens_m": 990.5513,
+          "self_host_per_1m": 0.7403,
+          "self_host_monthly_usd": 22000.0,
+          "required_gpus": 10,
+          "avg_gpu_utilization_pct": 95.54
+        },
+        {
+          "daily_tokens_m": 1043.6561,
+          "self_host_per_1m": 0.8432,
+          "self_host_monthly_usd": 26400.0,
+          "required_gpus": 12,
+          "avg_gpu_utilization_pct": 83.88
+        },
+        {
+          "daily_tokens_m": 1099.6078,
+          "self_host_per_1m": 0.8003,
+          "self_host_monthly_usd": 26400.0,
+          "required_gpus": 12,
+          "avg_gpu_utilization_pct": 88.38
+        },
+        {
+          "daily_tokens_m": 1158.5592,
+          "self_host_per_1m": 0.7596,
+          "self_host_monthly_usd": 26400.0,
+          "required_gpus": 12,
+          "avg_gpu_utilization_pct": 93.12
+        },
+        {
+          "daily_tokens_m": 1220.6711,
+          "self_host_per_1m": 0.7209,
+          "self_host_monthly_usd": 26400.0,
+          "required_gpus": 12,
+          "avg_gpu_utilization_pct": 98.11
+        },
+        {
+          "daily_tokens_m": 1286.1129,
+          "self_host_per_1m": 0.7983,
+          "self_host_monthly_usd": 30800.0,
+          "required_gpus": 14,
+          "avg_gpu_utilization_pct": 88.6
+        },
+        {
+          "daily_tokens_m": 1355.063,
+          "self_host_per_1m": 0.7577,
+          "self_host_monthly_usd": 30800.0,
+          "required_gpus": 14,
+          "avg_gpu_utilization_pct": 93.35
+        },
+        {
+          "daily_tokens_m": 1427.7097,
+          "self_host_per_1m": 0.7191,
+          "self_host_monthly_usd": 30800.0,
+          "required_gpus": 14,
+          "avg_gpu_utilization_pct": 98.36
+        },
+        {
+          "daily_tokens_m": 1504.2511,
+          "self_host_per_1m": 0.78,
+          "self_host_monthly_usd": 35200.0,
+          "required_gpus": 16,
+          "avg_gpu_utilization_pct": 90.68
+        },
+        {
+          "daily_tokens_m": 1584.896,
+          "self_host_per_1m": 0.7403,
+          "self_host_monthly_usd": 35200.0,
+          "required_gpus": 16,
+          "avg_gpu_utilization_pct": 95.54
+        },
+        {
+          "daily_tokens_m": 1669.8643,
+          "self_host_per_1m": 0.7905,
+          "self_host_monthly_usd": 39600.0,
+          "required_gpus": 18,
+          "avg_gpu_utilization_pct": 89.48
+        },
+        {
+          "daily_tokens_m": 1759.3879,
+          "self_host_per_1m": 0.7503,
+          "self_host_monthly_usd": 39600.0,
+          "required_gpus": 18,
+          "avg_gpu_utilization_pct": 94.27
+        },
+        {
+          "daily_tokens_m": 1853.711,
+          "self_host_per_1m": 0.7121,
+          "self_host_monthly_usd": 39600.0,
+          "required_gpus": 18,
+          "avg_gpu_utilization_pct": 99.33
+        },
+        {
+          "daily_tokens_m": 1953.0908,
+          "self_host_per_1m": 0.7509,
+          "self_host_monthly_usd": 44000.0,
+          "required_gpus": 20,
+          "avg_gpu_utilization_pct": 94.19
+        },
+        {
+          "daily_tokens_m": 2057.7986,
+          "self_host_per_1m": 0.7127,
+          "self_host_monthly_usd": 44000.0,
+          "required_gpus": 20,
+          "avg_gpu_utilization_pct": 99.24
+        },
+        {
+          "daily_tokens_m": 2168.1198,
+          "self_host_per_1m": 0.7441,
+          "self_host_monthly_usd": 48400.0,
+          "required_gpus": 22,
+          "avg_gpu_utilization_pct": 95.05
+        },
+        {
+          "daily_tokens_m": 2284.3556,
+          "self_host_per_1m": 0.7705,
+          "self_host_monthly_usd": 52800.0,
+          "required_gpus": 24,
+          "avg_gpu_utilization_pct": 91.8
+        },
+        {
+          "daily_tokens_m": 2406.8228,
+          "self_host_per_1m": 0.7313,
+          "self_host_monthly_usd": 52800.0,
+          "required_gpus": 24,
+          "avg_gpu_utilization_pct": 96.72
+        },
+        {
+          "daily_tokens_m": 2535.8557,
+          "self_host_per_1m": 0.7519,
+          "self_host_monthly_usd": 57200.0,
+          "required_gpus": 26,
+          "avg_gpu_utilization_pct": 94.07
+        },
+        {
+          "daily_tokens_m": 2671.8063,
+          "self_host_per_1m": 0.7136,
+          "self_host_monthly_usd": 57200.0,
+          "required_gpus": 26,
+          "avg_gpu_utilization_pct": 99.11
+        },
+        {
+          "daily_tokens_m": 2815.0453,
+          "self_host_per_1m": 0.7294,
+          "self_host_monthly_usd": 61600.0,
+          "required_gpus": 28,
+          "avg_gpu_utilization_pct": 96.97
+        },
+        {
+          "daily_tokens_m": 2965.9635,
+          "self_host_per_1m": 0.7417,
+          "self_host_monthly_usd": 66000.0,
+          "required_gpus": 30,
+          "avg_gpu_utilization_pct": 95.36
+        },
+        {
+          "daily_tokens_m": 3124.9727,
+          "self_host_per_1m": 0.7509,
+          "self_host_monthly_usd": 70400.0,
+          "required_gpus": 32,
+          "avg_gpu_utilization_pct": 94.19
+        },
+        {
+          "daily_tokens_m": 3292.5065,
+          "self_host_per_1m": 0.7127,
+          "self_host_monthly_usd": 70400.0,
+          "required_gpus": 32,
+          "avg_gpu_utilization_pct": 99.24
+        },
+        {
+          "daily_tokens_m": 3469.0221,
+          "self_host_per_1m": 0.7187,
+          "self_host_monthly_usd": 74800.0,
+          "required_gpus": 34,
+          "avg_gpu_utilization_pct": 98.41
+        },
+        {
+          "daily_tokens_m": 3655.0009,
+          "self_host_per_1m": 0.7223,
+          "self_host_monthly_usd": 79200.0,
+          "required_gpus": 36,
+          "avg_gpu_utilization_pct": 97.92
+        },
+        {
+          "daily_tokens_m": 3850.9502,
+          "self_host_per_1m": 0.7236,
+          "self_host_monthly_usd": 83600.0,
+          "required_gpus": 38,
+          "avg_gpu_utilization_pct": 97.74
+        },
+        {
+          "daily_tokens_m": 4057.4047,
+          "self_host_per_1m": 0.723,
+          "self_host_monthly_usd": 88000.0,
+          "required_gpus": 40,
+          "avg_gpu_utilization_pct": 97.83
+        },
+        {
+          "daily_tokens_m": 4274.9274,
+          "self_host_per_1m": 0.7205,
+          "self_host_monthly_usd": 92400.0,
+          "required_gpus": 42,
+          "avg_gpu_utilization_pct": 98.17
+        },
+        {
+          "daily_tokens_m": 4504.1118,
+          "self_host_per_1m": 0.7164,
+          "self_host_monthly_usd": 96800.0,
+          "required_gpus": 44,
+          "avg_gpu_utilization_pct": 98.73
+        },
+        {
+          "daily_tokens_m": 4745.5831,
+          "self_host_per_1m": 0.7108,
+          "self_host_monthly_usd": 101200.0,
+          "required_gpus": 46,
+          "avg_gpu_utilization_pct": 99.5
+        },
+        {
+          "daily_tokens_m": 5000.0,
+          "self_host_per_1m": 0.7333,
+          "self_host_monthly_usd": 110000.0,
+          "required_gpus": 50,
+          "avg_gpu_utilization_pct": 96.45
+        }
+      ],
+      "h100_rental_realistic": [
+        {
+          "daily_tokens_m": 10.0,
+          "self_host_per_1m": 54.3333,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 2.41
+        },
+        {
+          "daily_tokens_m": 10.5361,
+          "self_host_per_1m": 51.5687,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 2.54
+        },
+        {
+          "daily_tokens_m": 11.101,
+          "self_host_per_1m": 48.9445,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 2.68
+        },
+        {
+          "daily_tokens_m": 11.6961,
+          "self_host_per_1m": 46.4542,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 2.82
+        },
+        {
+          "daily_tokens_m": 12.3231,
+          "self_host_per_1m": 44.0906,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 2.97
+        },
+        {
+          "daily_tokens_m": 12.9838,
+          "self_host_per_1m": 41.847,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 3.13
+        },
+        {
+          "daily_tokens_m": 13.6799,
+          "self_host_per_1m": 39.7176,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 3.3
+        },
+        {
+          "daily_tokens_m": 14.4133,
+          "self_host_per_1m": 37.6967,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 3.48
+        },
+        {
+          "daily_tokens_m": 15.186,
+          "self_host_per_1m": 35.7786,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 3.66
+        },
+        {
+          "daily_tokens_m": 16.0001,
+          "self_host_per_1m": 33.9581,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 3.86
+        },
+        {
+          "daily_tokens_m": 16.8579,
+          "self_host_per_1m": 32.2302,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 4.06
+        },
+        {
+          "daily_tokens_m": 17.7617,
+          "self_host_per_1m": 30.5902,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 4.28
+        },
+        {
+          "daily_tokens_m": 18.7139,
+          "self_host_per_1m": 29.0337,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 4.51
+        },
+        {
+          "daily_tokens_m": 19.7172,
+          "self_host_per_1m": 27.5563,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 4.75
+        },
+        {
+          "daily_tokens_m": 20.7743,
+          "self_host_per_1m": 26.1541,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 5.01
+        },
+        {
+          "daily_tokens_m": 21.888,
+          "self_host_per_1m": 24.8233,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 5.28
+        },
+        {
+          "daily_tokens_m": 23.0615,
+          "self_host_per_1m": 23.5602,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 5.56
+        },
+        {
+          "daily_tokens_m": 24.2978,
+          "self_host_per_1m": 22.3614,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 5.86
+        },
+        {
+          "daily_tokens_m": 25.6004,
+          "self_host_per_1m": 21.2236,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 6.17
+        },
+        {
+          "daily_tokens_m": 26.9729,
+          "self_host_per_1m": 20.1437,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 6.5
+        },
+        {
+          "daily_tokens_m": 28.419,
+          "self_host_per_1m": 19.1187,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 6.85
+        },
+        {
+          "daily_tokens_m": 29.9426,
+          "self_host_per_1m": 18.1458,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 7.22
+        },
+        {
+          "daily_tokens_m": 31.5478,
+          "self_host_per_1m": 17.2225,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 7.61
+        },
+        {
+          "daily_tokens_m": 33.2391,
+          "self_host_per_1m": 16.3462,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 8.01
+        },
+        {
+          "daily_tokens_m": 35.0211,
+          "self_host_per_1m": 15.5145,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 8.44
+        },
+        {
+          "daily_tokens_m": 36.8987,
+          "self_host_per_1m": 14.725,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 8.9
+        },
+        {
+          "daily_tokens_m": 38.8768,
+          "self_host_per_1m": 13.9758,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 9.37
+        },
+        {
+          "daily_tokens_m": 40.9611,
+          "self_host_per_1m": 13.2646,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 9.88
+        },
+        {
+          "daily_tokens_m": 43.1571,
+          "self_host_per_1m": 12.5897,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 10.41
+        },
+        {
+          "daily_tokens_m": 45.4708,
+          "self_host_per_1m": 11.9491,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 10.96
+        },
+        {
+          "daily_tokens_m": 47.9085,
+          "self_host_per_1m": 11.3411,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 11.55
+        },
+        {
+          "daily_tokens_m": 50.4769,
+          "self_host_per_1m": 10.764,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 12.17
+        },
+        {
+          "daily_tokens_m": 53.1831,
+          "self_host_per_1m": 10.2163,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 12.82
+        },
+        {
+          "daily_tokens_m": 56.0343,
+          "self_host_per_1m": 9.6964,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 13.51
+        },
+        {
+          "daily_tokens_m": 59.0384,
+          "self_host_per_1m": 9.203,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 14.24
+        },
+        {
+          "daily_tokens_m": 62.2035,
+          "self_host_per_1m": 8.7348,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 15.0
+        },
+        {
+          "daily_tokens_m": 65.5383,
+          "self_host_per_1m": 8.2903,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 15.8
+        },
+        {
+          "daily_tokens_m": 69.0519,
+          "self_host_per_1m": 7.8685,
+          "self_host_monthly_usd": 16300.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 16.65
+        },
+        {
+          "daily_tokens_m": 72.7538,
+          "self_host_per_1m": 9.484,
+          "self_host_monthly_usd": 20700.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 11.7
+        },
+        {
+          "daily_tokens_m": 76.6543,
+          "self_host_per_1m": 9.0015,
+          "self_host_monthly_usd": 20700.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 12.32
+        },
+        {
+          "daily_tokens_m": 80.7638,
+          "self_host_per_1m": 8.5434,
+          "self_host_monthly_usd": 20700.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 12.98
+        },
+        {
+          "daily_tokens_m": 85.0937,
+          "self_host_per_1m": 8.1087,
+          "self_host_monthly_usd": 20700.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 13.68
+        },
+        {
+          "daily_tokens_m": 89.6556,
+          "self_host_per_1m": 7.6961,
+          "self_host_monthly_usd": 20700.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 14.41
+        },
+        {
+          "daily_tokens_m": 94.4622,
+          "self_host_per_1m": 7.3045,
+          "self_host_monthly_usd": 20700.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 15.18
+        },
+        {
+          "daily_tokens_m": 99.5264,
+          "self_host_per_1m": 6.9328,
+          "self_host_monthly_usd": 20700.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 16.0
+        },
+        {
+          "daily_tokens_m": 104.8622,
+          "self_host_per_1m": 6.5801,
+          "self_host_monthly_usd": 20700.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 16.86
+        },
+        {
+          "daily_tokens_m": 110.484,
+          "self_host_per_1m": 6.2452,
+          "self_host_monthly_usd": 20700.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 17.76
+        },
+        {
+          "daily_tokens_m": 116.4072,
+          "self_host_per_1m": 5.9275,
+          "self_host_monthly_usd": 20700.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 18.71
+        },
+        {
+          "daily_tokens_m": 122.6479,
+          "self_host_per_1m": 5.6259,
+          "self_host_monthly_usd": 20700.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 19.72
+        },
+        {
+          "daily_tokens_m": 129.2232,
+          "self_host_per_1m": 5.3396,
+          "self_host_monthly_usd": 20700.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 20.77
+        },
+        {
+          "daily_tokens_m": 136.1511,
+          "self_host_per_1m": 5.0679,
+          "self_host_monthly_usd": 20700.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 21.89
+        },
+        {
+          "daily_tokens_m": 143.4503,
+          "self_host_per_1m": 5.8324,
+          "self_host_monthly_usd": 25100.0,
+          "required_gpus": 8,
+          "avg_gpu_utilization_pct": 17.29
+        },
+        {
+          "daily_tokens_m": 151.1408,
+          "self_host_per_1m": 5.5357,
+          "self_host_monthly_usd": 25100.0,
+          "required_gpus": 8,
+          "avg_gpu_utilization_pct": 18.22
+        },
+        {
+          "daily_tokens_m": 159.2437,
+          "self_host_per_1m": 5.254,
+          "self_host_monthly_usd": 25100.0,
+          "required_gpus": 8,
+          "avg_gpu_utilization_pct": 19.2
+        },
+        {
+          "daily_tokens_m": 167.781,
+          "self_host_per_1m": 4.9867,
+          "self_host_monthly_usd": 25100.0,
+          "required_gpus": 8,
+          "avg_gpu_utilization_pct": 20.23
+        },
+        {
+          "daily_tokens_m": 176.7759,
+          "self_host_per_1m": 4.7329,
+          "self_host_monthly_usd": 25100.0,
+          "required_gpus": 8,
+          "avg_gpu_utilization_pct": 21.31
+        },
+        {
+          "daily_tokens_m": 186.2531,
+          "self_host_per_1m": 4.4921,
+          "self_host_monthly_usd": 25100.0,
+          "required_gpus": 8,
+          "avg_gpu_utilization_pct": 22.46
+        },
+        {
+          "daily_tokens_m": 196.2384,
+          "self_host_per_1m": 4.2635,
+          "self_host_monthly_usd": 25100.0,
+          "required_gpus": 8,
+          "avg_gpu_utilization_pct": 23.66
+        },
+        {
+          "daily_tokens_m": 206.759,
+          "self_host_per_1m": 4.0466,
+          "self_host_monthly_usd": 25100.0,
+          "required_gpus": 8,
+          "avg_gpu_utilization_pct": 24.93
+        },
+        {
+          "daily_tokens_m": 217.8436,
+          "self_host_per_1m": 4.5139,
+          "self_host_monthly_usd": 29500.0,
+          "required_gpus": 10,
+          "avg_gpu_utilization_pct": 21.01
+        },
+        {
+          "daily_tokens_m": 229.5225,
+          "self_host_per_1m": 4.2843,
+          "self_host_monthly_usd": 29500.0,
+          "required_gpus": 10,
+          "avg_gpu_utilization_pct": 22.14
+        },
+        {
+          "daily_tokens_m": 241.8275,
+          "self_host_per_1m": 4.0663,
+          "self_host_monthly_usd": 29500.0,
+          "required_gpus": 10,
+          "avg_gpu_utilization_pct": 23.32
+        },
+        {
+          "daily_tokens_m": 254.7922,
+          "self_host_per_1m": 3.8594,
+          "self_host_monthly_usd": 29500.0,
+          "required_gpus": 10,
+          "avg_gpu_utilization_pct": 24.57
+        },
+        {
+          "daily_tokens_m": 268.4519,
+          "self_host_per_1m": 3.663,
+          "self_host_monthly_usd": 29500.0,
+          "required_gpus": 10,
+          "avg_gpu_utilization_pct": 25.89
+        },
+        {
+          "daily_tokens_m": 282.8439,
+          "self_host_per_1m": 3.9951,
+          "self_host_monthly_usd": 33900.0,
+          "required_gpus": 12,
+          "avg_gpu_utilization_pct": 22.73
+        },
+        {
+          "daily_tokens_m": 298.0076,
+          "self_host_per_1m": 3.7918,
+          "self_host_monthly_usd": 33900.0,
+          "required_gpus": 12,
+          "avg_gpu_utilization_pct": 23.95
+        },
+        {
+          "daily_tokens_m": 313.9842,
+          "self_host_per_1m": 3.5989,
+          "self_host_monthly_usd": 33900.0,
+          "required_gpus": 12,
+          "avg_gpu_utilization_pct": 25.24
+        },
+        {
+          "daily_tokens_m": 330.8173,
+          "self_host_per_1m": 3.4158,
+          "self_host_monthly_usd": 33900.0,
+          "required_gpus": 12,
+          "avg_gpu_utilization_pct": 26.59
+        },
+        {
+          "daily_tokens_m": 348.5528,
+          "self_host_per_1m": 3.6628,
+          "self_host_monthly_usd": 38300.0,
+          "required_gpus": 14,
+          "avg_gpu_utilization_pct": 24.01
+        },
+        {
+          "daily_tokens_m": 367.2392,
+          "self_host_per_1m": 3.4764,
+          "self_host_monthly_usd": 38300.0,
+          "required_gpus": 14,
+          "avg_gpu_utilization_pct": 25.3
+        },
+        {
+          "daily_tokens_m": 386.9273,
+          "self_host_per_1m": 3.2995,
+          "self_host_monthly_usd": 38300.0,
+          "required_gpus": 14,
+          "avg_gpu_utilization_pct": 26.66
+        },
+        {
+          "daily_tokens_m": 407.671,
+          "self_host_per_1m": 3.1316,
+          "self_host_monthly_usd": 38300.0,
+          "required_gpus": 14,
+          "avg_gpu_utilization_pct": 28.09
+        },
+        {
+          "daily_tokens_m": 429.5268,
+          "self_host_per_1m": 3.3137,
+          "self_host_monthly_usd": 42700.0,
+          "required_gpus": 16,
+          "avg_gpu_utilization_pct": 25.89
+        },
+        {
+          "daily_tokens_m": 452.5543,
+          "self_host_per_1m": 3.1451,
+          "self_host_monthly_usd": 42700.0,
+          "required_gpus": 16,
+          "avg_gpu_utilization_pct": 27.28
+        },
+        {
+          "daily_tokens_m": 476.8163,
+          "self_host_per_1m": 2.9851,
+          "self_host_monthly_usd": 42700.0,
+          "required_gpus": 16,
+          "avg_gpu_utilization_pct": 28.74
+        },
+        {
+          "daily_tokens_m": 502.379,
+          "self_host_per_1m": 3.1251,
+          "self_host_monthly_usd": 47100.0,
+          "required_gpus": 18,
+          "avg_gpu_utilization_pct": 26.92
+        },
+        {
+          "daily_tokens_m": 529.3122,
+          "self_host_per_1m": 2.9661,
+          "self_host_monthly_usd": 47100.0,
+          "required_gpus": 18,
+          "avg_gpu_utilization_pct": 28.36
+        },
+        {
+          "daily_tokens_m": 557.6894,
+          "self_host_per_1m": 3.0782,
+          "self_host_monthly_usd": 51500.0,
+          "required_gpus": 20,
+          "avg_gpu_utilization_pct": 26.89
+        },
+        {
+          "daily_tokens_m": 587.5878,
+          "self_host_per_1m": 2.9215,
+          "self_host_monthly_usd": 51500.0,
+          "required_gpus": 20,
+          "avg_gpu_utilization_pct": 28.34
+        },
+        {
+          "daily_tokens_m": 619.0892,
+          "self_host_per_1m": 2.7729,
+          "self_host_monthly_usd": 51500.0,
+          "required_gpus": 20,
+          "avg_gpu_utilization_pct": 29.86
+        },
+        {
+          "daily_tokens_m": 652.2793,
+          "self_host_per_1m": 2.8566,
+          "self_host_monthly_usd": 55900.0,
+          "required_gpus": 22,
+          "avg_gpu_utilization_pct": 28.6
+        },
+        {
+          "daily_tokens_m": 687.2489,
+          "self_host_per_1m": 2.7113,
+          "self_host_monthly_usd": 55900.0,
+          "required_gpus": 22,
+          "avg_gpu_utilization_pct": 30.13
+        },
+        {
+          "daily_tokens_m": 724.0932,
+          "self_host_per_1m": 2.7759,
+          "self_host_monthly_usd": 60300.0,
+          "required_gpus": 24,
+          "avg_gpu_utilization_pct": 29.1
+        },
+        {
+          "daily_tokens_m": 762.9128,
+          "self_host_per_1m": 2.8269,
+          "self_host_monthly_usd": 64700.0,
+          "required_gpus": 26,
+          "avg_gpu_utilization_pct": 28.3
+        },
+        {
+          "daily_tokens_m": 803.8135,
+          "self_host_per_1m": 2.683,
+          "self_host_monthly_usd": 64700.0,
+          "required_gpus": 26,
+          "avg_gpu_utilization_pct": 29.82
+        },
+        {
+          "daily_tokens_m": 846.907,
+          "self_host_per_1m": 2.7197,
+          "self_host_monthly_usd": 69100.0,
+          "required_gpus": 28,
+          "avg_gpu_utilization_pct": 29.17
+        },
+        {
+          "daily_tokens_m": 892.3108,
+          "self_host_per_1m": 2.5813,
+          "self_host_monthly_usd": 69100.0,
+          "required_gpus": 28,
+          "avg_gpu_utilization_pct": 30.74
+        },
+        {
+          "daily_tokens_m": 940.1487,
+          "self_host_per_1m": 2.606,
+          "self_host_monthly_usd": 73500.0,
+          "required_gpus": 30,
+          "avg_gpu_utilization_pct": 30.23
+        },
+        {
+          "daily_tokens_m": 990.5513,
+          "self_host_per_1m": 2.6214,
+          "self_host_monthly_usd": 77900.0,
+          "required_gpus": 32,
+          "avg_gpu_utilization_pct": 29.86
+        },
+        {
+          "daily_tokens_m": 1043.6561,
+          "self_host_per_1m": 2.6286,
+          "self_host_monthly_usd": 82300.0,
+          "required_gpus": 34,
+          "avg_gpu_utilization_pct": 29.61
+        },
+        {
+          "daily_tokens_m": 1099.6078,
+          "self_host_per_1m": 2.4948,
+          "self_host_monthly_usd": 82300.0,
+          "required_gpus": 34,
+          "avg_gpu_utilization_pct": 31.19
+        },
+        {
+          "daily_tokens_m": 1158.5592,
+          "self_host_per_1m": 2.4945,
+          "self_host_monthly_usd": 86700.0,
+          "required_gpus": 36,
+          "avg_gpu_utilization_pct": 31.04
+        },
+        {
+          "daily_tokens_m": 1220.6711,
+          "self_host_per_1m": 2.4877,
+          "self_host_monthly_usd": 91100.0,
+          "required_gpus": 38,
+          "avg_gpu_utilization_pct": 30.98
+        },
+        {
+          "daily_tokens_m": 1286.1129,
+          "self_host_per_1m": 2.4752,
+          "self_host_monthly_usd": 95500.0,
+          "required_gpus": 40,
+          "avg_gpu_utilization_pct": 31.01
+        },
+        {
+          "daily_tokens_m": 1355.063,
+          "self_host_per_1m": 2.4575,
+          "self_host_monthly_usd": 99900.0,
+          "required_gpus": 42,
+          "avg_gpu_utilization_pct": 31.12
+        },
+        {
+          "daily_tokens_m": 1427.7097,
+          "self_host_per_1m": 2.4351,
+          "self_host_monthly_usd": 104300.0,
+          "required_gpus": 44,
+          "avg_gpu_utilization_pct": 31.3
+        },
+        {
+          "daily_tokens_m": 1504.2511,
+          "self_host_per_1m": 2.4087,
+          "self_host_monthly_usd": 108700.0,
+          "required_gpus": 46,
+          "avg_gpu_utilization_pct": 31.54
+        },
+        {
+          "daily_tokens_m": 1584.896,
+          "self_host_per_1m": 2.3787,
+          "self_host_monthly_usd": 113100.0,
+          "required_gpus": 48,
+          "avg_gpu_utilization_pct": 31.85
+        },
+        {
+          "daily_tokens_m": 1669.8643,
+          "self_host_per_1m": 2.4333,
+          "self_host_monthly_usd": 121900.0,
+          "required_gpus": 52,
+          "avg_gpu_utilization_pct": 30.97
+        },
+        {
+          "daily_tokens_m": 1759.3879,
+          "self_host_per_1m": 2.3929,
+          "self_host_monthly_usd": 126300.0,
+          "required_gpus": 54,
+          "avg_gpu_utilization_pct": 31.42
+        },
+        {
+          "daily_tokens_m": 1853.711,
+          "self_host_per_1m": 2.3502,
+          "self_host_monthly_usd": 130700.0,
+          "required_gpus": 56,
+          "avg_gpu_utilization_pct": 31.93
+        },
+        {
+          "daily_tokens_m": 1953.0908,
+          "self_host_per_1m": 2.3808,
+          "self_host_monthly_usd": 139500.0,
+          "required_gpus": 60,
+          "avg_gpu_utilization_pct": 31.4
+        },
+        {
+          "daily_tokens_m": 2057.7986,
+          "self_host_per_1m": 2.331,
+          "self_host_monthly_usd": 143900.0,
+          "required_gpus": 62,
+          "avg_gpu_utilization_pct": 32.01
+        },
+        {
+          "daily_tokens_m": 2168.1198,
+          "self_host_per_1m": 2.3477,
+          "self_host_monthly_usd": 152700.0,
+          "required_gpus": 66,
+          "avg_gpu_utilization_pct": 31.68
+        },
+        {
+          "daily_tokens_m": 2284.3556,
+          "self_host_per_1m": 2.3566,
+          "self_host_monthly_usd": 161500.0,
+          "required_gpus": 70,
+          "avg_gpu_utilization_pct": 31.48
+        },
+        {
+          "daily_tokens_m": 2406.8228,
+          "self_host_per_1m": 2.2976,
+          "self_host_monthly_usd": 165900.0,
+          "required_gpus": 72,
+          "avg_gpu_utilization_pct": 32.24
+        },
+        {
+          "daily_tokens_m": 2535.8557,
+          "self_host_per_1m": 2.2964,
+          "self_host_monthly_usd": 174700.0,
+          "required_gpus": 76,
+          "avg_gpu_utilization_pct": 32.18
+        },
+        {
+          "daily_tokens_m": 2671.8063,
+          "self_host_per_1m": 2.2893,
+          "self_host_monthly_usd": 183500.0,
+          "required_gpus": 80,
+          "avg_gpu_utilization_pct": 32.21
+        },
+        {
+          "daily_tokens_m": 2815.0453,
+          "self_host_per_1m": 2.2771,
+          "self_host_monthly_usd": 192300.0,
+          "required_gpus": 84,
+          "avg_gpu_utilization_pct": 32.32
+        },
+        {
+          "daily_tokens_m": 2965.9635,
+          "self_host_per_1m": 2.2601,
+          "self_host_monthly_usd": 201100.0,
+          "required_gpus": 88,
+          "avg_gpu_utilization_pct": 32.51
+        },
+        {
+          "daily_tokens_m": 3124.9727,
+          "self_host_per_1m": 2.2859,
+          "self_host_monthly_usd": 214300.0,
+          "required_gpus": 94,
+          "avg_gpu_utilization_pct": 32.06
+        },
+        {
+          "daily_tokens_m": 3292.5065,
+          "self_host_per_1m": 2.2587,
+          "self_host_monthly_usd": 223100.0,
+          "required_gpus": 98,
+          "avg_gpu_utilization_pct": 32.4
+        },
+        {
+          "daily_tokens_m": 3469.0221,
+          "self_host_per_1m": 2.2706,
+          "self_host_monthly_usd": 236300.0,
+          "required_gpus": 104,
+          "avg_gpu_utilization_pct": 32.17
+        },
+        {
+          "daily_tokens_m": 3655.0009,
+          "self_host_per_1m": 2.2353,
+          "self_host_monthly_usd": 245100.0,
+          "required_gpus": 108,
+          "avg_gpu_utilization_pct": 32.64
+        },
+        {
+          "daily_tokens_m": 3850.9502,
+          "self_host_per_1m": 2.2358,
+          "self_host_monthly_usd": 258300.0,
+          "required_gpus": 114,
+          "avg_gpu_utilization_pct": 32.58
+        },
+        {
+          "daily_tokens_m": 4057.4047,
+          "self_host_per_1m": 2.2305,
+          "self_host_monthly_usd": 271500.0,
+          "required_gpus": 120,
+          "avg_gpu_utilization_pct": 32.61
+        },
+        {
+          "daily_tokens_m": 4274.9274,
+          "self_host_per_1m": 2.2199,
+          "self_host_monthly_usd": 284700.0,
+          "required_gpus": 126,
+          "avg_gpu_utilization_pct": 32.72
+        },
+        {
+          "daily_tokens_m": 4504.1118,
+          "self_host_per_1m": 2.2372,
+          "self_host_monthly_usd": 302300.0,
+          "required_gpus": 134,
+          "avg_gpu_utilization_pct": 32.42
+        },
+        {
+          "daily_tokens_m": 4745.5831,
+          "self_host_per_1m": 2.2161,
+          "self_host_monthly_usd": 315500.0,
+          "required_gpus": 140,
+          "avg_gpu_utilization_pct": 32.69
+        },
+        {
+          "daily_tokens_m": 5000.0,
+          "self_host_per_1m": 2.2207,
+          "self_host_monthly_usd": 333100.0,
+          "required_gpus": 148,
+          "avg_gpu_utilization_pct": 32.58
+        }
+      ],
+      "h100_capex_realistic": [
+        {
+          "daily_tokens_m": 10.0,
+          "self_host_per_1m": 41.6667,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 2.41
+        },
+        {
+          "daily_tokens_m": 10.5361,
+          "self_host_per_1m": 39.5466,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 2.54
+        },
+        {
+          "daily_tokens_m": 11.101,
+          "self_host_per_1m": 37.5342,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 2.68
+        },
+        {
+          "daily_tokens_m": 11.6961,
+          "self_host_per_1m": 35.6244,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 2.82
+        },
+        {
+          "daily_tokens_m": 12.3231,
+          "self_host_per_1m": 33.8118,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 2.97
+        },
+        {
+          "daily_tokens_m": 12.9838,
+          "self_host_per_1m": 32.0913,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 3.13
+        },
+        {
+          "daily_tokens_m": 13.6799,
+          "self_host_per_1m": 30.4583,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 3.3
+        },
+        {
+          "daily_tokens_m": 14.4133,
+          "self_host_per_1m": 28.9085,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 3.48
+        },
+        {
+          "daily_tokens_m": 15.186,
+          "self_host_per_1m": 27.4376,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 3.66
+        },
+        {
+          "daily_tokens_m": 16.0001,
+          "self_host_per_1m": 26.0415,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 3.86
+        },
+        {
+          "daily_tokens_m": 16.8579,
+          "self_host_per_1m": 24.7164,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 4.06
+        },
+        {
+          "daily_tokens_m": 17.7617,
+          "self_host_per_1m": 23.4587,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 4.28
+        },
+        {
+          "daily_tokens_m": 18.7139,
+          "self_host_per_1m": 22.2651,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 4.51
+        },
+        {
+          "daily_tokens_m": 19.7172,
+          "self_host_per_1m": 21.1321,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 4.75
+        },
+        {
+          "daily_tokens_m": 20.7743,
+          "self_host_per_1m": 20.0568,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 5.01
+        },
+        {
+          "daily_tokens_m": 21.888,
+          "self_host_per_1m": 19.0363,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 5.28
+        },
+        {
+          "daily_tokens_m": 23.0615,
+          "self_host_per_1m": 18.0676,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 5.56
+        },
+        {
+          "daily_tokens_m": 24.2978,
+          "self_host_per_1m": 17.1483,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 5.86
+        },
+        {
+          "daily_tokens_m": 25.6004,
+          "self_host_per_1m": 16.2758,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 6.17
+        },
+        {
+          "daily_tokens_m": 26.9729,
+          "self_host_per_1m": 15.4476,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 6.5
+        },
+        {
+          "daily_tokens_m": 28.419,
+          "self_host_per_1m": 14.6616,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 6.85
+        },
+        {
+          "daily_tokens_m": 29.9426,
+          "self_host_per_1m": 13.9155,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 7.22
+        },
+        {
+          "daily_tokens_m": 31.5478,
+          "self_host_per_1m": 13.2075,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 7.61
+        },
+        {
+          "daily_tokens_m": 33.2391,
+          "self_host_per_1m": 12.5354,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 8.01
+        },
+        {
+          "daily_tokens_m": 35.0211,
+          "self_host_per_1m": 11.8976,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 8.44
+        },
+        {
+          "daily_tokens_m": 36.8987,
+          "self_host_per_1m": 11.2922,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 8.9
+        },
+        {
+          "daily_tokens_m": 38.8768,
+          "self_host_per_1m": 10.7176,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 9.37
+        },
+        {
+          "daily_tokens_m": 40.9611,
+          "self_host_per_1m": 10.1723,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 9.88
+        },
+        {
+          "daily_tokens_m": 43.1571,
+          "self_host_per_1m": 9.6546,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 10.41
+        },
+        {
+          "daily_tokens_m": 45.4708,
+          "self_host_per_1m": 9.1634,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 10.96
+        },
+        {
+          "daily_tokens_m": 47.9085,
+          "self_host_per_1m": 8.6971,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 11.55
+        },
+        {
+          "daily_tokens_m": 50.4769,
+          "self_host_per_1m": 8.2546,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 12.17
+        },
+        {
+          "daily_tokens_m": 53.1831,
+          "self_host_per_1m": 7.8346,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 12.82
+        },
+        {
+          "daily_tokens_m": 56.0343,
+          "self_host_per_1m": 7.4359,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 13.51
+        },
+        {
+          "daily_tokens_m": 59.0384,
+          "self_host_per_1m": 7.0576,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 14.24
+        },
+        {
+          "daily_tokens_m": 62.2035,
+          "self_host_per_1m": 6.6984,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 15.0
+        },
+        {
+          "daily_tokens_m": 65.5383,
+          "self_host_per_1m": 6.3576,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 15.8
+        },
+        {
+          "daily_tokens_m": 69.0519,
+          "self_host_per_1m": 6.0341,
+          "self_host_monthly_usd": 12500.0,
+          "required_gpus": 4,
+          "avg_gpu_utilization_pct": 16.65
+        },
+        {
+          "daily_tokens_m": 72.7538,
+          "self_host_per_1m": 6.8725,
+          "self_host_monthly_usd": 15000.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 11.7
+        },
+        {
+          "daily_tokens_m": 76.6543,
+          "self_host_per_1m": 6.5228,
+          "self_host_monthly_usd": 15000.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 12.32
+        },
+        {
+          "daily_tokens_m": 80.7638,
+          "self_host_per_1m": 6.1909,
+          "self_host_monthly_usd": 15000.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 12.98
+        },
+        {
+          "daily_tokens_m": 85.0937,
+          "self_host_per_1m": 5.8759,
+          "self_host_monthly_usd": 15000.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 13.68
+        },
+        {
+          "daily_tokens_m": 89.6556,
+          "self_host_per_1m": 5.5769,
+          "self_host_monthly_usd": 15000.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 14.41
+        },
+        {
+          "daily_tokens_m": 94.4622,
+          "self_host_per_1m": 5.2931,
+          "self_host_monthly_usd": 15000.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 15.18
+        },
+        {
+          "daily_tokens_m": 99.5264,
+          "self_host_per_1m": 5.0238,
+          "self_host_monthly_usd": 15000.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 16.0
+        },
+        {
+          "daily_tokens_m": 104.8622,
+          "self_host_per_1m": 4.7682,
+          "self_host_monthly_usd": 15000.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 16.86
+        },
+        {
+          "daily_tokens_m": 110.484,
+          "self_host_per_1m": 4.5255,
+          "self_host_monthly_usd": 15000.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 17.76
+        },
+        {
+          "daily_tokens_m": 116.4072,
+          "self_host_per_1m": 4.2953,
+          "self_host_monthly_usd": 15000.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 18.71
+        },
+        {
+          "daily_tokens_m": 122.6479,
+          "self_host_per_1m": 4.0767,
+          "self_host_monthly_usd": 15000.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 19.72
+        },
+        {
+          "daily_tokens_m": 129.2232,
+          "self_host_per_1m": 3.8693,
+          "self_host_monthly_usd": 15000.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 20.77
+        },
+        {
+          "daily_tokens_m": 136.1511,
+          "self_host_per_1m": 3.6724,
+          "self_host_monthly_usd": 15000.0,
+          "required_gpus": 6,
+          "avg_gpu_utilization_pct": 21.89
+        },
+        {
+          "daily_tokens_m": 143.4503,
+          "self_host_per_1m": 4.0664,
+          "self_host_monthly_usd": 17500.0,
+          "required_gpus": 8,
+          "avg_gpu_utilization_pct": 17.29
+        },
+        {
+          "daily_tokens_m": 151.1408,
+          "self_host_per_1m": 3.8595,
+          "self_host_monthly_usd": 17500.0,
+          "required_gpus": 8,
+          "avg_gpu_utilization_pct": 18.22
+        },
+        {
+          "daily_tokens_m": 159.2437,
+          "self_host_per_1m": 3.6631,
+          "self_host_monthly_usd": 17500.0,
+          "required_gpus": 8,
+          "avg_gpu_utilization_pct": 19.2
+        },
+        {
+          "daily_tokens_m": 167.781,
+          "self_host_per_1m": 3.4768,
+          "self_host_monthly_usd": 17500.0,
+          "required_gpus": 8,
+          "avg_gpu_utilization_pct": 20.23
+        },
+        {
+          "daily_tokens_m": 176.7759,
+          "self_host_per_1m": 3.2998,
+          "self_host_monthly_usd": 17500.0,
+          "required_gpus": 8,
+          "avg_gpu_utilization_pct": 21.31
+        },
+        {
+          "daily_tokens_m": 186.2531,
+          "self_host_per_1m": 3.1319,
+          "self_host_monthly_usd": 17500.0,
+          "required_gpus": 8,
+          "avg_gpu_utilization_pct": 22.46
+        },
+        {
+          "daily_tokens_m": 196.2384,
+          "self_host_per_1m": 2.9726,
+          "self_host_monthly_usd": 17500.0,
+          "required_gpus": 8,
+          "avg_gpu_utilization_pct": 23.66
+        },
+        {
+          "daily_tokens_m": 206.759,
+          "self_host_per_1m": 2.8213,
+          "self_host_monthly_usd": 17500.0,
+          "required_gpus": 8,
+          "avg_gpu_utilization_pct": 24.93
+        },
+        {
+          "daily_tokens_m": 217.8436,
+          "self_host_per_1m": 3.0603,
+          "self_host_monthly_usd": 20000.0,
+          "required_gpus": 10,
+          "avg_gpu_utilization_pct": 21.01
+        },
+        {
+          "daily_tokens_m": 229.5225,
+          "self_host_per_1m": 2.9046,
+          "self_host_monthly_usd": 20000.0,
+          "required_gpus": 10,
+          "avg_gpu_utilization_pct": 22.14
+        },
+        {
+          "daily_tokens_m": 241.8275,
+          "self_host_per_1m": 2.7568,
+          "self_host_monthly_usd": 20000.0,
+          "required_gpus": 10,
+          "avg_gpu_utilization_pct": 23.32
+        },
+        {
+          "daily_tokens_m": 254.7922,
+          "self_host_per_1m": 2.6165,
+          "self_host_monthly_usd": 20000.0,
+          "required_gpus": 10,
+          "avg_gpu_utilization_pct": 24.57
+        },
+        {
+          "daily_tokens_m": 268.4519,
+          "self_host_per_1m": 2.4834,
+          "self_host_monthly_usd": 20000.0,
+          "required_gpus": 10,
+          "avg_gpu_utilization_pct": 25.89
+        },
+        {
+          "daily_tokens_m": 282.8439,
+          "self_host_per_1m": 2.6516,
+          "self_host_monthly_usd": 22500.0,
+          "required_gpus": 12,
+          "avg_gpu_utilization_pct": 22.73
+        },
+        {
+          "daily_tokens_m": 298.0076,
+          "self_host_per_1m": 2.5167,
+          "self_host_monthly_usd": 22500.0,
+          "required_gpus": 12,
+          "avg_gpu_utilization_pct": 23.95
+        },
+        {
+          "daily_tokens_m": 313.9842,
+          "self_host_per_1m": 2.3887,
+          "self_host_monthly_usd": 22500.0,
+          "required_gpus": 12,
+          "avg_gpu_utilization_pct": 25.24
+        },
+        {
+          "daily_tokens_m": 330.8173,
+          "self_host_per_1m": 2.2671,
+          "self_host_monthly_usd": 22500.0,
+          "required_gpus": 12,
+          "avg_gpu_utilization_pct": 26.59
+        },
+        {
+          "daily_tokens_m": 348.5528,
+          "self_host_per_1m": 2.3908,
+          "self_host_monthly_usd": 25000.0,
+          "required_gpus": 14,
+          "avg_gpu_utilization_pct": 24.01
+        },
+        {
+          "daily_tokens_m": 367.2392,
+          "self_host_per_1m": 2.2692,
+          "self_host_monthly_usd": 25000.0,
+          "required_gpus": 14,
+          "avg_gpu_utilization_pct": 25.3
+        },
+        {
+          "daily_tokens_m": 386.9273,
+          "self_host_per_1m": 2.1537,
+          "self_host_monthly_usd": 25000.0,
+          "required_gpus": 14,
+          "avg_gpu_utilization_pct": 26.66
+        },
+        {
+          "daily_tokens_m": 407.671,
+          "self_host_per_1m": 2.0441,
+          "self_host_monthly_usd": 25000.0,
+          "required_gpus": 14,
+          "avg_gpu_utilization_pct": 28.09
+        },
+        {
+          "daily_tokens_m": 429.5268,
+          "self_host_per_1m": 2.1341,
+          "self_host_monthly_usd": 27500.0,
+          "required_gpus": 16,
+          "avg_gpu_utilization_pct": 25.89
+        },
+        {
+          "daily_tokens_m": 452.5543,
+          "self_host_per_1m": 2.0255,
+          "self_host_monthly_usd": 27500.0,
+          "required_gpus": 16,
+          "avg_gpu_utilization_pct": 27.28
+        },
+        {
+          "daily_tokens_m": 476.8163,
+          "self_host_per_1m": 1.9225,
+          "self_host_monthly_usd": 27500.0,
+          "required_gpus": 16,
+          "avg_gpu_utilization_pct": 28.74
+        },
+        {
+          "daily_tokens_m": 502.379,
+          "self_host_per_1m": 1.9905,
+          "self_host_monthly_usd": 30000.0,
+          "required_gpus": 18,
+          "avg_gpu_utilization_pct": 26.92
+        },
+        {
+          "daily_tokens_m": 529.3122,
+          "self_host_per_1m": 1.8892,
+          "self_host_monthly_usd": 30000.0,
+          "required_gpus": 18,
+          "avg_gpu_utilization_pct": 28.36
+        },
+        {
+          "daily_tokens_m": 557.6894,
+          "self_host_per_1m": 1.9425,
+          "self_host_monthly_usd": 32500.0,
+          "required_gpus": 20,
+          "avg_gpu_utilization_pct": 26.89
+        },
+        {
+          "daily_tokens_m": 587.5878,
+          "self_host_per_1m": 1.8437,
+          "self_host_monthly_usd": 32500.0,
+          "required_gpus": 20,
+          "avg_gpu_utilization_pct": 28.34
+        },
+        {
+          "daily_tokens_m": 619.0892,
+          "self_host_per_1m": 1.7499,
+          "self_host_monthly_usd": 32500.0,
+          "required_gpus": 20,
+          "avg_gpu_utilization_pct": 29.86
+        },
+        {
+          "daily_tokens_m": 652.2793,
+          "self_host_per_1m": 1.7886,
+          "self_host_monthly_usd": 35000.0,
+          "required_gpus": 22,
+          "avg_gpu_utilization_pct": 28.6
+        },
+        {
+          "daily_tokens_m": 687.2489,
+          "self_host_per_1m": 1.6976,
+          "self_host_monthly_usd": 35000.0,
+          "required_gpus": 22,
+          "avg_gpu_utilization_pct": 30.13
+        },
+        {
+          "daily_tokens_m": 724.0932,
+          "self_host_per_1m": 1.7263,
+          "self_host_monthly_usd": 37500.0,
+          "required_gpus": 24,
+          "avg_gpu_utilization_pct": 29.1
+        },
+        {
+          "daily_tokens_m": 762.9128,
+          "self_host_per_1m": 1.7477,
+          "self_host_monthly_usd": 40000.0,
+          "required_gpus": 26,
+          "avg_gpu_utilization_pct": 28.3
+        },
+        {
+          "daily_tokens_m": 803.8135,
+          "self_host_per_1m": 1.6588,
+          "self_host_monthly_usd": 40000.0,
+          "required_gpus": 26,
+          "avg_gpu_utilization_pct": 29.82
+        },
+        {
+          "daily_tokens_m": 846.907,
+          "self_host_per_1m": 1.6728,
+          "self_host_monthly_usd": 42500.0,
+          "required_gpus": 28,
+          "avg_gpu_utilization_pct": 29.17
+        },
+        {
+          "daily_tokens_m": 892.3108,
+          "self_host_per_1m": 1.5876,
+          "self_host_monthly_usd": 42500.0,
+          "required_gpus": 28,
+          "avg_gpu_utilization_pct": 30.74
+        },
+        {
+          "daily_tokens_m": 940.1487,
+          "self_host_per_1m": 1.5955,
+          "self_host_monthly_usd": 45000.0,
+          "required_gpus": 30,
+          "avg_gpu_utilization_pct": 30.23
+        },
+        {
+          "daily_tokens_m": 990.5513,
+          "self_host_per_1m": 1.5984,
+          "self_host_monthly_usd": 47500.0,
+          "required_gpus": 32,
+          "avg_gpu_utilization_pct": 29.86
+        },
+        {
+          "daily_tokens_m": 1043.6561,
+          "self_host_per_1m": 1.597,
+          "self_host_monthly_usd": 50000.0,
+          "required_gpus": 34,
+          "avg_gpu_utilization_pct": 29.61
+        },
+        {
+          "daily_tokens_m": 1099.6078,
+          "self_host_per_1m": 1.5157,
+          "self_host_monthly_usd": 50000.0,
+          "required_gpus": 34,
+          "avg_gpu_utilization_pct": 31.19
+        },
+        {
+          "daily_tokens_m": 1158.5592,
+          "self_host_per_1m": 1.5105,
+          "self_host_monthly_usd": 52500.0,
+          "required_gpus": 36,
+          "avg_gpu_utilization_pct": 31.04
+        },
+        {
+          "daily_tokens_m": 1220.6711,
+          "self_host_per_1m": 1.5019,
+          "self_host_monthly_usd": 55000.0,
+          "required_gpus": 38,
+          "avg_gpu_utilization_pct": 30.98
+        },
+        {
+          "daily_tokens_m": 1286.1129,
+          "self_host_per_1m": 1.4903,
+          "self_host_monthly_usd": 57500.0,
+          "required_gpus": 40,
+          "avg_gpu_utilization_pct": 31.01
+        },
+        {
+          "daily_tokens_m": 1355.063,
+          "self_host_per_1m": 1.4759,
+          "self_host_monthly_usd": 60000.0,
+          "required_gpus": 42,
+          "avg_gpu_utilization_pct": 31.12
+        },
+        {
+          "daily_tokens_m": 1427.7097,
+          "self_host_per_1m": 1.4592,
+          "self_host_monthly_usd": 62500.0,
+          "required_gpus": 44,
+          "avg_gpu_utilization_pct": 31.3
+        },
+        {
+          "daily_tokens_m": 1504.2511,
+          "self_host_per_1m": 1.4404,
+          "self_host_monthly_usd": 65000.0,
+          "required_gpus": 46,
+          "avg_gpu_utilization_pct": 31.54
+        },
+        {
+          "daily_tokens_m": 1584.896,
+          "self_host_per_1m": 1.4197,
+          "self_host_monthly_usd": 67500.0,
+          "required_gpus": 48,
+          "avg_gpu_utilization_pct": 31.85
+        },
+        {
+          "daily_tokens_m": 1669.8643,
+          "self_host_per_1m": 1.4472,
+          "self_host_monthly_usd": 72500.0,
+          "required_gpus": 52,
+          "avg_gpu_utilization_pct": 30.97
+        },
+        {
+          "daily_tokens_m": 1759.3879,
+          "self_host_per_1m": 1.4209,
+          "self_host_monthly_usd": 75000.0,
+          "required_gpus": 54,
+          "avg_gpu_utilization_pct": 31.42
+        },
+        {
+          "daily_tokens_m": 1853.711,
+          "self_host_per_1m": 1.3936,
+          "self_host_monthly_usd": 77500.0,
+          "required_gpus": 56,
+          "avg_gpu_utilization_pct": 31.93
+        },
+        {
+          "daily_tokens_m": 1953.0908,
+          "self_host_per_1m": 1.408,
+          "self_host_monthly_usd": 82500.0,
+          "required_gpus": 60,
+          "avg_gpu_utilization_pct": 31.4
+        },
+        {
+          "daily_tokens_m": 2057.7986,
+          "self_host_per_1m": 1.3769,
+          "self_host_monthly_usd": 85000.0,
+          "required_gpus": 62,
+          "avg_gpu_utilization_pct": 32.01
+        },
+        {
+          "daily_tokens_m": 2168.1198,
+          "self_host_per_1m": 1.3837,
+          "self_host_monthly_usd": 90000.0,
+          "required_gpus": 66,
+          "avg_gpu_utilization_pct": 31.68
+        },
+        {
+          "daily_tokens_m": 2284.3556,
+          "self_host_per_1m": 1.3862,
+          "self_host_monthly_usd": 95000.0,
+          "required_gpus": 70,
+          "avg_gpu_utilization_pct": 31.48
+        },
+        {
+          "daily_tokens_m": 2406.8228,
+          "self_host_per_1m": 1.3503,
+          "self_host_monthly_usd": 97500.0,
+          "required_gpus": 72,
+          "avg_gpu_utilization_pct": 32.24
+        },
+        {
+          "daily_tokens_m": 2535.8557,
+          "self_host_per_1m": 1.3473,
+          "self_host_monthly_usd": 102500.0,
+          "required_gpus": 76,
+          "avg_gpu_utilization_pct": 32.18
+        },
+        {
+          "daily_tokens_m": 2671.8063,
+          "self_host_per_1m": 1.3412,
+          "self_host_monthly_usd": 107500.0,
+          "required_gpus": 80,
+          "avg_gpu_utilization_pct": 32.21
+        },
+        {
+          "daily_tokens_m": 2815.0453,
+          "self_host_per_1m": 1.3321,
+          "self_host_monthly_usd": 112500.0,
+          "required_gpus": 84,
+          "avg_gpu_utilization_pct": 32.32
+        },
+        {
+          "daily_tokens_m": 2965.9635,
+          "self_host_per_1m": 1.3205,
+          "self_host_monthly_usd": 117500.0,
+          "required_gpus": 88,
+          "avg_gpu_utilization_pct": 32.51
+        },
+        {
+          "daily_tokens_m": 3124.9727,
+          "self_host_per_1m": 1.3333,
+          "self_host_monthly_usd": 125000.0,
+          "required_gpus": 94,
+          "avg_gpu_utilization_pct": 32.06
+        },
+        {
+          "daily_tokens_m": 3292.5065,
+          "self_host_per_1m": 1.3161,
+          "self_host_monthly_usd": 130000.0,
+          "required_gpus": 98,
+          "avg_gpu_utilization_pct": 32.4
+        },
+        {
+          "daily_tokens_m": 3469.0221,
+          "self_host_per_1m": 1.3212,
+          "self_host_monthly_usd": 137500.0,
+          "required_gpus": 104,
+          "avg_gpu_utilization_pct": 32.17
+        },
+        {
+          "daily_tokens_m": 3655.0009,
+          "self_host_per_1m": 1.2996,
+          "self_host_monthly_usd": 142500.0,
+          "required_gpus": 108,
+          "avg_gpu_utilization_pct": 32.64
+        },
+        {
+          "daily_tokens_m": 3850.9502,
+          "self_host_per_1m": 1.2984,
+          "self_host_monthly_usd": 150000.0,
+          "required_gpus": 114,
+          "avg_gpu_utilization_pct": 32.58
+        },
+        {
+          "daily_tokens_m": 4057.4047,
+          "self_host_per_1m": 1.2939,
+          "self_host_monthly_usd": 157500.0,
+          "required_gpus": 120,
+          "avg_gpu_utilization_pct": 32.61
+        },
+        {
+          "daily_tokens_m": 4274.9274,
+          "self_host_per_1m": 1.2866,
+          "self_host_monthly_usd": 165000.0,
+          "required_gpus": 126,
+          "avg_gpu_utilization_pct": 32.72
+        },
+        {
+          "daily_tokens_m": 4504.1118,
+          "self_host_per_1m": 1.2951,
+          "self_host_monthly_usd": 175000.0,
+          "required_gpus": 134,
+          "avg_gpu_utilization_pct": 32.42
+        },
+        {
+          "daily_tokens_m": 4745.5831,
+          "self_host_per_1m": 1.2819,
+          "self_host_monthly_usd": 182500.0,
+          "required_gpus": 140,
+          "avg_gpu_utilization_pct": 32.69
+        },
+        {
+          "daily_tokens_m": 5000.0,
+          "self_host_per_1m": 1.2833,
+          "self_host_monthly_usd": 192500.0,
+          "required_gpus": 148,
+          "avg_gpu_utilization_pct": 32.58
+        }
+      ]
+    },
+    "key_crossovers_daily_tokens_m": {
+      "naive_h100_rental_vs_mid": 61.11,
+      "naive_h100_rental_vs_frontier": 27.16,
+      "realistic_h100_rental_vs_mid": 1937.5,
+      "realistic_h100_rental_vs_frontier": 154.94,
+      "realistic_h100_capex_vs_mid": 347.22,
+      "realistic_h100_capex_vs_frontier": 92.59
+    }
+  }
+}

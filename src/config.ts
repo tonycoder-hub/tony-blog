@@ -53,6 +53,27 @@ export const PROJECTS: readonly ProjectItem[] = [
     highlight: '暖棉纸/深炭墨出版物色板、1040px 宽幅矢量 SVG 展陈与暗黑暖纸画板、本人原创与 AI 源码实录双轨分离、Pagefind ⌘K 全文检索与 GitHub Actions 自动部署。',
     tags: ['Editorial UI', 'SVG 展陈', 'Pagefind'],
   },
+  {
+    index: '04', name: 'gpu-vs-api-tco', repo: 'blog.tonyaeth.top/tools/gpu-vs-api-tco', url: 'https://blog.tonyaeth.top/tools/gpu-vs-api-tco.html',
+    language: 'HTML / Python', status: '在线工具 · MIT',
+    summary: '2027 自建 GPU vs API 推理成本盈亏平衡交互式计算器与纯 Python 数学建模引擎。',
+    highlight: '零 CDN 单页实时绘制对数坐标盈亏曲线，把昼夜峰谷比、N+1 高可用、64k KV-Cache 吞吐衰减、Prefix Cache 剪刀差与运维人头一次算透，附 17 项确定性单测。',
+    tags: ['推理基础设施', 'TCO建模', '交互工具'],
+  },
+  {
+    index: '05', name: 'cancel-propagation-lab', repo: 'tonycoder-hub/tony-blog/labs/cancel-propagation-lab', url: 'https://github.com/tonycoder-hub/tony-blog/tree/main/labs/cancel-propagation-lab',
+    language: 'Python (stdlib)', status: '实验仓 · MIT',
+    summary: '零依赖三跳真实环回 TCP/HTTP SSE 断连实验仓，量化 LLM 请求超时后的孤儿 Token 燃烧与 KV 槽位放大。',
+    highlight: '无内存共享标志位、纯靠内核 TCP FIN/RST 逐跳传递取消信号，30 轮实测对比 S1–S6 六种线上网关架构，一键输出 CSV、JSON 与 960×540 SVG 图表。',
+    tags: ['取消传播', '高并发网关', '压测实验'],
+  },
+  {
+    index: '06', name: 'agent-idempotency-lab', repo: 'tonycoder-hub/tony-blog/labs/agent-idempotency-lab', url: 'https://github.com/tonycoder-hub/tony-blog/tree/main/labs/agent-idempotency-lab',
+    language: 'Python (stdlib)', status: '实验仓 · MIT',
+    summary: '面向生产写工具 Agent 的 3×3 故障注入实验仓：真实 TCP RST、SQLite WAL 账本与 OS SIGKILL 进程强杀。',
+    highlight: '180 轮实测证伪「重试现造 uuid4()」伪幂等，验证写前意图 WAL + 确定性业务幂等键 + 恢复对账 + HTTP 409 载荷防冲突的 100% 精确一次闭环。',
+    tags: ['Agent工程', '幂等性', '故障注入'],
+  },
 ] as const
 
 export interface FriendLink { name: string; url: string; domain: string; description: string }

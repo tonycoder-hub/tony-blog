@@ -180,9 +180,11 @@ Python FastAPI / Starlette 网关有两个高频真坑必须避开：① 切勿�
 
 ## 四、一键复现你的第一手证据
 
-整套实验仓已打包在 `labs/cancel-propagation-lab/`，**零第三方依赖**，只需要 Python 3.11+：
+整套实验仓已按 MIT 协议开源在 👉 **[`labs/cancel-propagation-lab/`（GitHub 源码与原始压测回执）](https://github.com/tonycoder-hub/tony-blog/tree/main/labs/cancel-propagation-lab)**，**零第三方依赖**，只需要 Python 3.9+：
 
 ```bash
+git clone https://github.com/tonycoder-hub/tony-blog.git && cd tony-blog
+
 # 1. 运行自动化单元测试（验证真实断连、零端口泄漏与 <150ms 取消SLA）
 python3 -m unittest discover -s labs/cancel-propagation-lab -p 'test_*.py' -v
 
