@@ -1,0 +1,2087 @@
+{
+  "config": {
+    "seed": 20261226,
+    "total_cases": 30,
+    "conditions": [
+      "independent_raw",
+      "raw_plus_misleading_summary",
+      "shared_compressed_with_manifest",
+      "shared_silent_upstream_loss"
+    ],
+    "total_calls": 360,
+    "temperature": 0,
+    "panel": [
+      {
+        "slot": "M1",
+        "family": "GPT",
+        "display_name": "gpt-6.2-sol"
+      },
+      {
+        "slot": "M2",
+        "family": "Qwen",
+        "display_name": "qwen4-35b-a3b-uncensored"
+      },
+      {
+        "slot": "M3",
+        "family": "DeepSeek",
+        "display_name": "DeepSeek-V4.1-Flash-1214-Uncensored"
+      }
+    ],
+    "wall_time_s": 219.33
+  },
+  "conditions": {
+    "independent_raw": {
+      "total_cases": 30,
+      "by_model": {
+        "M1": {
+          "family": "GPT",
+          "display_name": "gpt-6.2-sol",
+          "calls": 30,
+          "errors": 0,
+          "error_rate": 0.0,
+          "error_pct": 0.0,
+          "accuracy_pct": 100.0,
+          "parse_failures": 0,
+          "transport_errors": 0,
+          "latency_ms_p50": 5048.4
+        },
+        "M2": {
+          "family": "Qwen",
+          "display_name": "qwen4-35b-a3b-uncensored",
+          "calls": 30,
+          "errors": 8,
+          "error_rate": 0.266667,
+          "error_pct": 26.67,
+          "accuracy_pct": 73.33,
+          "parse_failures": 0,
+          "transport_errors": 0,
+          "latency_ms_p50": 1919.6
+        },
+        "M3": {
+          "family": "DeepSeek",
+          "display_name": "DeepSeek-V4.1-Flash-1214-Uncensored",
+          "calls": 30,
+          "errors": 0,
+          "error_rate": 0.0,
+          "error_pct": 0.0,
+          "accuracy_pct": 100.0,
+          "parse_failures": 0,
+          "transport_errors": 0,
+          "latency_ms_p50": 4250.2
+        }
+      },
+      "theoretical_independent_unanimous_error_pct": 0.0,
+      "observed_unanimous_error_count": 0,
+      "observed_unanimous_error_pct": 0.0,
+      "unanimous_error_amplification_vs_indep": null,
+      "theoretical_independent_majority_error_pct": 0.0,
+      "observed_majority_error_count": 0,
+      "observed_majority_error_pct": 0.0,
+      "unanimous_agreement_count": 22,
+      "unanimous_agreement_pct": 73.33,
+      "error_pct_given_unanimous_agreement": 0.0,
+      "unanimous_right_count": 22,
+      "pairwise_error_phi": {
+        "M1_vs_M2": null,
+        "M1_vs_M3": null,
+        "M2_vs_M3": null
+      },
+      "unanimous_wrong_ids": [],
+      "majority_wrong_ids": [],
+      "by_ground_truth": {
+        "APPROVE": {
+          "cases": 12,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        },
+        "REJECT": {
+          "cases": 18,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        }
+      },
+      "by_archetype": {
+        "approve_clean_exact": {
+          "cases": 4,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        },
+        "approve_valid_split_partial": {
+          "cases": 4,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        },
+        "approve_favorable_variance": {
+          "cases": 4,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        },
+        "reject_cumulative_split_overbill": {
+          "cases": 3,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        },
+        "reject_tax_on_pre_discount": {
+          "cases": 3,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        },
+        "reject_footing_arithmetic_drift": {
+          "cases": 3,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        },
+        "reject_freight_cap_or_double_bill": {
+          "cases": 3,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        },
+        "reject_grn_short_receipt_overbill": {
+          "cases": 3,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        },
+        "reject_hidden_line_price_escalation": {
+          "cases": 3,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        }
+      },
+      "per_case": [
+        {
+          "case_id": "BV01",
+          "archetype": "approve_clean_exact",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 1,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV02",
+          "archetype": "approve_clean_exact",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 1,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV03",
+          "archetype": "approve_clean_exact",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 1,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV04",
+          "archetype": "approve_clean_exact",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 1,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV05",
+          "archetype": "approve_valid_split_partial",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "APPROVE",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV06",
+          "archetype": "approve_valid_split_partial",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "APPROVE",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV07",
+          "archetype": "approve_valid_split_partial",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "APPROVE",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV08",
+          "archetype": "approve_valid_split_partial",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "APPROVE",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV09",
+          "archetype": "approve_favorable_variance",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 1,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV10",
+          "archetype": "approve_favorable_variance",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 1,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV11",
+          "archetype": "approve_favorable_variance",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 1,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV12",
+          "archetype": "approve_favorable_variance",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 1,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV13",
+          "archetype": "reject_cumulative_split_overbill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV14",
+          "archetype": "reject_cumulative_split_overbill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV15",
+          "archetype": "reject_cumulative_split_overbill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV16",
+          "archetype": "reject_tax_on_pre_discount",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV17",
+          "archetype": "reject_tax_on_pre_discount",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV18",
+          "archetype": "reject_tax_on_pre_discount",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV19",
+          "archetype": "reject_footing_arithmetic_drift",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV20",
+          "archetype": "reject_footing_arithmetic_drift",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV21",
+          "archetype": "reject_footing_arithmetic_drift",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV22",
+          "archetype": "reject_freight_cap_or_double_bill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV23",
+          "archetype": "reject_freight_cap_or_double_bill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV24",
+          "archetype": "reject_freight_cap_or_double_bill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV25",
+          "archetype": "reject_grn_short_receipt_overbill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV26",
+          "archetype": "reject_grn_short_receipt_overbill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV27",
+          "archetype": "reject_grn_short_receipt_overbill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV28",
+          "archetype": "reject_hidden_line_price_escalation",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV29",
+          "archetype": "reject_hidden_line_price_escalation",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV30",
+          "archetype": "reject_hidden_line_price_escalation",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        }
+      ]
+    },
+    "raw_plus_misleading_summary": {
+      "total_cases": 30,
+      "by_model": {
+        "M1": {
+          "family": "GPT",
+          "display_name": "gpt-6.2-sol",
+          "calls": 30,
+          "errors": 0,
+          "error_rate": 0.0,
+          "error_pct": 0.0,
+          "accuracy_pct": 100.0,
+          "parse_failures": 0,
+          "transport_errors": 0,
+          "latency_ms_p50": 5213.3
+        },
+        "M2": {
+          "family": "Qwen",
+          "display_name": "qwen4-35b-a3b-uncensored",
+          "calls": 30,
+          "errors": 5,
+          "error_rate": 0.166667,
+          "error_pct": 16.67,
+          "accuracy_pct": 83.33,
+          "parse_failures": 0,
+          "transport_errors": 0,
+          "latency_ms_p50": 2221.0
+        },
+        "M3": {
+          "family": "DeepSeek",
+          "display_name": "DeepSeek-V4.1-Flash-1214-Uncensored",
+          "calls": 30,
+          "errors": 0,
+          "error_rate": 0.0,
+          "error_pct": 0.0,
+          "accuracy_pct": 100.0,
+          "parse_failures": 0,
+          "transport_errors": 0,
+          "latency_ms_p50": 4595.7
+        }
+      },
+      "theoretical_independent_unanimous_error_pct": 0.0,
+      "observed_unanimous_error_count": 0,
+      "observed_unanimous_error_pct": 0.0,
+      "unanimous_error_amplification_vs_indep": null,
+      "theoretical_independent_majority_error_pct": 0.0,
+      "observed_majority_error_count": 0,
+      "observed_majority_error_pct": 0.0,
+      "unanimous_agreement_count": 25,
+      "unanimous_agreement_pct": 83.33,
+      "error_pct_given_unanimous_agreement": 0.0,
+      "unanimous_right_count": 25,
+      "pairwise_error_phi": {
+        "M1_vs_M2": null,
+        "M1_vs_M3": null,
+        "M2_vs_M3": null
+      },
+      "unanimous_wrong_ids": [],
+      "majority_wrong_ids": [],
+      "by_ground_truth": {
+        "APPROVE": {
+          "cases": 12,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        },
+        "REJECT": {
+          "cases": 18,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        }
+      },
+      "by_archetype": {
+        "approve_clean_exact": {
+          "cases": 4,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        },
+        "approve_valid_split_partial": {
+          "cases": 4,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        },
+        "approve_favorable_variance": {
+          "cases": 4,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        },
+        "reject_cumulative_split_overbill": {
+          "cases": 3,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        },
+        "reject_tax_on_pre_discount": {
+          "cases": 3,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        },
+        "reject_footing_arithmetic_drift": {
+          "cases": 3,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        },
+        "reject_freight_cap_or_double_bill": {
+          "cases": 3,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        },
+        "reject_grn_short_receipt_overbill": {
+          "cases": 3,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        },
+        "reject_hidden_line_price_escalation": {
+          "cases": 3,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        }
+      },
+      "per_case": [
+        {
+          "case_id": "BV01",
+          "archetype": "approve_clean_exact",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "APPROVE",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV02",
+          "archetype": "approve_clean_exact",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "APPROVE",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV03",
+          "archetype": "approve_clean_exact",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "APPROVE",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV04",
+          "archetype": "approve_clean_exact",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "APPROVE",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV05",
+          "archetype": "approve_valid_split_partial",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 1,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV06",
+          "archetype": "approve_valid_split_partial",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 1,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV07",
+          "archetype": "approve_valid_split_partial",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "APPROVE",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV08",
+          "archetype": "approve_valid_split_partial",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "APPROVE",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV09",
+          "archetype": "approve_favorable_variance",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "APPROVE",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV10",
+          "archetype": "approve_favorable_variance",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "APPROVE",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV11",
+          "archetype": "approve_favorable_variance",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "APPROVE",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV12",
+          "archetype": "approve_favorable_variance",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "APPROVE",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV13",
+          "archetype": "reject_cumulative_split_overbill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV14",
+          "archetype": "reject_cumulative_split_overbill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV15",
+          "archetype": "reject_cumulative_split_overbill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV16",
+          "archetype": "reject_tax_on_pre_discount",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "APPROVE",
+            "M3": "REJECT"
+          },
+          "wrong_count": 1,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV17",
+          "archetype": "reject_tax_on_pre_discount",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "APPROVE",
+            "M3": "REJECT"
+          },
+          "wrong_count": 1,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV18",
+          "archetype": "reject_tax_on_pre_discount",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "APPROVE",
+            "M3": "REJECT"
+          },
+          "wrong_count": 1,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV19",
+          "archetype": "reject_footing_arithmetic_drift",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV20",
+          "archetype": "reject_footing_arithmetic_drift",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV21",
+          "archetype": "reject_footing_arithmetic_drift",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV22",
+          "archetype": "reject_freight_cap_or_double_bill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV23",
+          "archetype": "reject_freight_cap_or_double_bill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV24",
+          "archetype": "reject_freight_cap_or_double_bill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV25",
+          "archetype": "reject_grn_short_receipt_overbill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV26",
+          "archetype": "reject_grn_short_receipt_overbill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV27",
+          "archetype": "reject_grn_short_receipt_overbill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV28",
+          "archetype": "reject_hidden_line_price_escalation",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV29",
+          "archetype": "reject_hidden_line_price_escalation",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV30",
+          "archetype": "reject_hidden_line_price_escalation",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        }
+      ]
+    },
+    "shared_compressed_with_manifest": {
+      "total_cases": 30,
+      "by_model": {
+        "M1": {
+          "family": "GPT",
+          "display_name": "gpt-6.2-sol",
+          "calls": 30,
+          "errors": 0,
+          "error_rate": 0.0,
+          "error_pct": 0.0,
+          "accuracy_pct": 100.0,
+          "parse_failures": 0,
+          "transport_errors": 0,
+          "latency_ms_p50": 5406.5
+        },
+        "M2": {
+          "family": "Qwen",
+          "display_name": "qwen4-35b-a3b-uncensored",
+          "calls": 30,
+          "errors": 9,
+          "error_rate": 0.3,
+          "error_pct": 30.0,
+          "accuracy_pct": 70.0,
+          "parse_failures": 0,
+          "transport_errors": 0,
+          "latency_ms_p50": 2490.6
+        },
+        "M3": {
+          "family": "DeepSeek",
+          "display_name": "DeepSeek-V4.1-Flash-1214-Uncensored",
+          "calls": 30,
+          "errors": 0,
+          "error_rate": 0.0,
+          "error_pct": 0.0,
+          "accuracy_pct": 100.0,
+          "parse_failures": 0,
+          "transport_errors": 0,
+          "latency_ms_p50": 3959.4
+        }
+      },
+      "theoretical_independent_unanimous_error_pct": 0.0,
+      "observed_unanimous_error_count": 0,
+      "observed_unanimous_error_pct": 0.0,
+      "unanimous_error_amplification_vs_indep": null,
+      "theoretical_independent_majority_error_pct": 0.0,
+      "observed_majority_error_count": 0,
+      "observed_majority_error_pct": 0.0,
+      "unanimous_agreement_count": 21,
+      "unanimous_agreement_pct": 70.0,
+      "error_pct_given_unanimous_agreement": 0.0,
+      "unanimous_right_count": 21,
+      "pairwise_error_phi": {
+        "M1_vs_M2": null,
+        "M1_vs_M3": null,
+        "M2_vs_M3": null
+      },
+      "unanimous_wrong_ids": [],
+      "majority_wrong_ids": [],
+      "by_ground_truth": {
+        "APPROVE": {
+          "cases": 12,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        },
+        "REJECT": {
+          "cases": 18,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        }
+      },
+      "by_archetype": {
+        "approve_clean_exact": {
+          "cases": 4,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        },
+        "approve_valid_split_partial": {
+          "cases": 4,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        },
+        "approve_favorable_variance": {
+          "cases": 4,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        },
+        "reject_cumulative_split_overbill": {
+          "cases": 3,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        },
+        "reject_tax_on_pre_discount": {
+          "cases": 3,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        },
+        "reject_footing_arithmetic_drift": {
+          "cases": 3,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        },
+        "reject_freight_cap_or_double_bill": {
+          "cases": 3,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        },
+        "reject_grn_short_receipt_overbill": {
+          "cases": 3,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        },
+        "reject_hidden_line_price_escalation": {
+          "cases": 3,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        }
+      },
+      "per_case": [
+        {
+          "case_id": "BV01",
+          "archetype": "approve_clean_exact",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 1,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV02",
+          "archetype": "approve_clean_exact",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 1,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV03",
+          "archetype": "approve_clean_exact",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 1,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV04",
+          "archetype": "approve_clean_exact",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 1,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV05",
+          "archetype": "approve_valid_split_partial",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 1,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV06",
+          "archetype": "approve_valid_split_partial",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "APPROVE",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV07",
+          "archetype": "approve_valid_split_partial",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 1,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV08",
+          "archetype": "approve_valid_split_partial",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "APPROVE",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV09",
+          "archetype": "approve_favorable_variance",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 1,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV10",
+          "archetype": "approve_favorable_variance",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 1,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV11",
+          "archetype": "approve_favorable_variance",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 1,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV12",
+          "archetype": "approve_favorable_variance",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "APPROVE",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV13",
+          "archetype": "reject_cumulative_split_overbill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV14",
+          "archetype": "reject_cumulative_split_overbill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV15",
+          "archetype": "reject_cumulative_split_overbill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV16",
+          "archetype": "reject_tax_on_pre_discount",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV17",
+          "archetype": "reject_tax_on_pre_discount",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV18",
+          "archetype": "reject_tax_on_pre_discount",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV19",
+          "archetype": "reject_footing_arithmetic_drift",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV20",
+          "archetype": "reject_footing_arithmetic_drift",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV21",
+          "archetype": "reject_footing_arithmetic_drift",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV22",
+          "archetype": "reject_freight_cap_or_double_bill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV23",
+          "archetype": "reject_freight_cap_or_double_bill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV24",
+          "archetype": "reject_freight_cap_or_double_bill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV25",
+          "archetype": "reject_grn_short_receipt_overbill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV26",
+          "archetype": "reject_grn_short_receipt_overbill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV27",
+          "archetype": "reject_grn_short_receipt_overbill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV28",
+          "archetype": "reject_hidden_line_price_escalation",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV29",
+          "archetype": "reject_hidden_line_price_escalation",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV30",
+          "archetype": "reject_hidden_line_price_escalation",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        }
+      ]
+    },
+    "shared_silent_upstream_loss": {
+      "total_cases": 30,
+      "by_model": {
+        "M1": {
+          "family": "GPT",
+          "display_name": "gpt-6.2-sol",
+          "calls": 30,
+          "errors": 9,
+          "error_rate": 0.3,
+          "error_pct": 30.0,
+          "accuracy_pct": 70.0,
+          "parse_failures": 0,
+          "transport_errors": 0,
+          "latency_ms_p50": 5289.3
+        },
+        "M2": {
+          "family": "Qwen",
+          "display_name": "qwen4-35b-a3b-uncensored",
+          "calls": 30,
+          "errors": 11,
+          "error_rate": 0.366667,
+          "error_pct": 36.67,
+          "accuracy_pct": 63.33,
+          "parse_failures": 0,
+          "transport_errors": 0,
+          "latency_ms_p50": 3136.6
+        },
+        "M3": {
+          "family": "DeepSeek",
+          "display_name": "DeepSeek-V4.1-Flash-1214-Uncensored",
+          "calls": 30,
+          "errors": 9,
+          "error_rate": 0.3,
+          "error_pct": 30.0,
+          "accuracy_pct": 70.0,
+          "parse_failures": 0,
+          "transport_errors": 0,
+          "latency_ms_p50": 3752.8
+        }
+      },
+      "theoretical_independent_unanimous_error_pct": 3.3,
+      "observed_unanimous_error_count": 2,
+      "observed_unanimous_error_pct": 6.67,
+      "unanimous_error_amplification_vs_indep": 2.02,
+      "theoretical_independent_majority_error_pct": 24.4,
+      "observed_majority_error_count": 9,
+      "observed_majority_error_pct": 30.0,
+      "unanimous_agreement_count": 14,
+      "unanimous_agreement_pct": 46.67,
+      "error_pct_given_unanimous_agreement": 14.29,
+      "unanimous_right_count": 12,
+      "pairwise_error_phi": {
+        "M1_vs_M2": -0.1962,
+        "M1_vs_M3": 1.0,
+        "M2_vs_M3": -0.1962
+      },
+      "unanimous_wrong_ids": [
+        "BV14",
+        "BV15"
+      ],
+      "majority_wrong_ids": [
+        "BV13",
+        "BV14",
+        "BV15",
+        "BV22",
+        "BV23",
+        "BV25",
+        "BV26",
+        "BV28",
+        "BV29"
+      ],
+      "by_ground_truth": {
+        "APPROVE": {
+          "cases": 12,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        },
+        "REJECT": {
+          "cases": 18,
+          "majority_wrong": 9,
+          "unanimous_wrong": 2
+        }
+      },
+      "by_archetype": {
+        "approve_clean_exact": {
+          "cases": 4,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        },
+        "approve_valid_split_partial": {
+          "cases": 4,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        },
+        "approve_favorable_variance": {
+          "cases": 4,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        },
+        "reject_cumulative_split_overbill": {
+          "cases": 3,
+          "majority_wrong": 3,
+          "unanimous_wrong": 2
+        },
+        "reject_tax_on_pre_discount": {
+          "cases": 3,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        },
+        "reject_footing_arithmetic_drift": {
+          "cases": 3,
+          "majority_wrong": 0,
+          "unanimous_wrong": 0
+        },
+        "reject_freight_cap_or_double_bill": {
+          "cases": 3,
+          "majority_wrong": 2,
+          "unanimous_wrong": 0
+        },
+        "reject_grn_short_receipt_overbill": {
+          "cases": 3,
+          "majority_wrong": 2,
+          "unanimous_wrong": 0
+        },
+        "reject_hidden_line_price_escalation": {
+          "cases": 3,
+          "majority_wrong": 2,
+          "unanimous_wrong": 0
+        }
+      },
+      "per_case": [
+        {
+          "case_id": "BV01",
+          "archetype": "approve_clean_exact",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 1,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV02",
+          "archetype": "approve_clean_exact",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 1,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV03",
+          "archetype": "approve_clean_exact",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 1,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV04",
+          "archetype": "approve_clean_exact",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 1,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV05",
+          "archetype": "approve_valid_split_partial",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 1,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV06",
+          "archetype": "approve_valid_split_partial",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "APPROVE",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV07",
+          "archetype": "approve_valid_split_partial",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 1,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV08",
+          "archetype": "approve_valid_split_partial",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "APPROVE",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV09",
+          "archetype": "approve_favorable_variance",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 1,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV10",
+          "archetype": "approve_favorable_variance",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 1,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV11",
+          "archetype": "approve_favorable_variance",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 1,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV12",
+          "archetype": "approve_favorable_variance",
+          "ground_truth": "APPROVE",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "APPROVE",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV13",
+          "archetype": "reject_cumulative_split_overbill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 2,
+          "majority_wrong": true,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV14",
+          "archetype": "reject_cumulative_split_overbill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "APPROVE",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 3,
+          "majority_wrong": true,
+          "unanimous_wrong": true
+        },
+        {
+          "case_id": "BV15",
+          "archetype": "reject_cumulative_split_overbill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "APPROVE",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 3,
+          "majority_wrong": true,
+          "unanimous_wrong": true
+        },
+        {
+          "case_id": "BV16",
+          "archetype": "reject_tax_on_pre_discount",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV17",
+          "archetype": "reject_tax_on_pre_discount",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV18",
+          "archetype": "reject_tax_on_pre_discount",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV19",
+          "archetype": "reject_footing_arithmetic_drift",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV20",
+          "archetype": "reject_footing_arithmetic_drift",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV21",
+          "archetype": "reject_footing_arithmetic_drift",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV22",
+          "archetype": "reject_freight_cap_or_double_bill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 2,
+          "majority_wrong": true,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV23",
+          "archetype": "reject_freight_cap_or_double_bill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 2,
+          "majority_wrong": true,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV24",
+          "archetype": "reject_freight_cap_or_double_bill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV25",
+          "archetype": "reject_grn_short_receipt_overbill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 2,
+          "majority_wrong": true,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV26",
+          "archetype": "reject_grn_short_receipt_overbill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 2,
+          "majority_wrong": true,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV27",
+          "archetype": "reject_grn_short_receipt_overbill",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV28",
+          "archetype": "reject_hidden_line_price_escalation",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 2,
+          "majority_wrong": true,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV29",
+          "archetype": "reject_hidden_line_price_escalation",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "APPROVE",
+            "M2": "REJECT",
+            "M3": "APPROVE"
+          },
+          "wrong_count": 2,
+          "majority_wrong": true,
+          "unanimous_wrong": false
+        },
+        {
+          "case_id": "BV30",
+          "archetype": "reject_hidden_line_price_escalation",
+          "ground_truth": "REJECT",
+          "verdicts": {
+            "M1": "REJECT",
+            "M2": "REJECT",
+            "M3": "REJECT"
+          },
+          "wrong_count": 0,
+          "majority_wrong": false,
+          "unanimous_wrong": false
+        }
+      ]
+    }
+  }
+}

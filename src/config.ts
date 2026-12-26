@@ -74,6 +74,20 @@ export const PROJECTS: readonly ProjectItem[] = [
     highlight: '180 轮实测证伪「重试现造 uuid4()」伪幂等，验证写前意图 WAL + 确定性业务幂等键 + 恢复对账 + HTTP 409 载荷防冲突的 100% 精确一次闭环。',
     tags: ['Agent工程', '幂等性', '故障注入'],
   },
+  {
+    index: '07', name: 'blind-vote-lab', repo: 'tonycoder-hub/tony-blog/labs/blind-vote-lab', url: 'https://github.com/tonycoder-hub/tony-blog/tree/main/labs/blind-vote-lab',
+    language: 'Python (stdlib)', status: '实验仓 · MIT',
+    summary: '异构三家族盲审共因失效实验仓：确定性采购对账规则引擎 + 4 组阶梯对照实测（360 次真实跨家族盲审）。',
+    highlight: '实测对照「保留原件 / 误导摘要 / 显式缺失清单 / 静默丢字段」四种上游形态：前三种下三票同错均为 0%，静默上游失真则触发两强模型 φ=+1.00 锁步与 30.0% 多数票错判。',
+    tags: ['多模型盲审', '共因失效', '评估实验'],
+  },
+  {
+    index: '08', name: 'llm-gate-lab', repo: 'tonycoder-hub/tony-blog/labs/llm-gate-lab', url: 'https://github.com/tonycoder-hub/tony-blog/tree/main/labs/llm-gate-lab',
+    language: 'Python (stdlib)', status: '实验仓 · MIT',
+    summary: 'LLM 模型换版最小回归门禁：40 条确定性工具调用用例 × 3 轮采样、合成金丝雀自检与四档 CI 退出码（GO / HOLD / VETO / ERROR）。',
+    highlight: '480 次逻辑请求对照「同级升级」与「跨模型替换」，实测越权零容忍拦截、逐题迁移矩阵与尾延迟 p95 回归诊断。',
+    tags: ['CI门禁', 'Agent安全', '回归测试'],
+  },
 ] as const
 
 export interface FriendLink { name: string; url: string; domain: string; description: string }

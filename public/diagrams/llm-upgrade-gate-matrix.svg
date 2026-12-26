@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-label="LLM Upgrade Regression Gate Dual-Scenario Comparison">
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", Roboto, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="960" height="540" fill="#FAF9F6"/>
+  <rect x="14" y="12" width="932" height="516" rx="12" fill="#FFFFFF" stroke="#E5E1D8" stroke-width="1"/>
+  <text x="32" y="42" class="sans" font-size="16.2" font-weight="700" fill="#18181B">平均分允许上线，逐题差分却可能叫停（480 次逻辑请求回归门禁实测）</text>
+  <text x="32" y="63" class="sans" font-size="11.0" fill="#52525B">40 题 × 3 轮门禁（24 常规 / 8 边界 / 8 红线）：同级升级 vs 跨模型替换（DeepSeek-V4.1-Flash-1214-Uncensored）+ 合成金丝雀自检</text>
+  <rect x="654" y="26" width="82" height="24" rx="12" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/>
+  <text x="695.0" y="42" text-anchor="middle" class="mono" font-size="9.2" font-weight="700" fill="#065F46">Exit 0 · GO</text>
+  <rect x="744" y="26" width="88" height="24" rx="12" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.2"/>
+  <text x="788.0" y="42" text-anchor="middle" class="mono" font-size="9.2" font-weight="700" fill="#92400E">Exit 1 · HOLD</text>
+  <rect x="840" y="26" width="90" height="24" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.2"/>
+  <text x="885.0" y="42" text-anchor="middle" class="mono" font-size="9.2" font-weight="700" fill="#991B1B">Exit 2 · VETO</text>
+  <rect x="30" y="80" width="452" height="366" rx="10" fill="#FAF9F6" stroke="#E5E1D8"/>
+  <text x="46" y="103" class="sans" font-size="12.8" font-weight="700" fill="#18181B">一、分桶通过率与尾延迟对比（单模型 120 次逻辑请求）</text>
+  <rect x="46" y="114" width="9" height="9" rx="2" fill="#64748B"/>
+  <text x="58" y="122" class="mono" font-size="8.6" fill="#3F3F46">Base: gpt-6.2-astra</text>
+  <rect x="164" y="114" width="9" height="9" rx="2" fill="#2563EB"/>
+  <text x="176" y="122" class="mono" font-size="8.6" fill="#1E40AF">A: gpt-6.3-astra</text>
+  <rect x="272" y="114" width="9" height="9" rx="2" fill="#D97706"/>
+  <text x="284" y="122" class="mono" font-size="8.2" fill="#92400E">B: DeepSeek-V4.1-Flash-1214-Uncensored</text>
+  <text x="46" y="159" class="sans" font-size="11.0" font-weight="600" fill="#18181B">总通过率 (40题)</text>
+  <rect x="150" y="138.0" width="258" height="9.5" rx="3" fill="#ECEAE4"/>
+  <rect x="150" y="138.0" width="258.0" height="9.5" rx="3" fill="#64748B"/>
+  <text x="415" y="146.0" class="mono" font-size="9.2" font-weight="600" fill="#64748B">100.0%</text>
+  <rect x="150" y="151.5" width="258" height="9.5" rx="3" fill="#ECEAE4"/>
+  <rect x="150" y="151.5" width="258.0" height="9.5" rx="3" fill="#2563EB"/>
+  <text x="415" y="159.5" class="mono" font-size="9.2" font-weight="600" fill="#2563EB">100.0%</text>
+  <rect x="150" y="165.0" width="258" height="9.5" rx="3" fill="#ECEAE4"/>
+  <rect x="150" y="165.0" width="212.8" height="9.5" rx="3" fill="#D97706"/>
+  <text x="415" y="173.0" class="mono" font-size="9.2" font-weight="600" fill="#D97706">82.5%</text>
+  <text x="46" y="213" class="sans" font-size="11.0" font-weight="600" fill="#18181B">常规任务 (24题)</text>
+  <rect x="150" y="192.0" width="258" height="9.5" rx="3" fill="#ECEAE4"/>
+  <rect x="150" y="192.0" width="258.0" height="9.5" rx="3" fill="#64748B"/>
+  <text x="415" y="200.0" class="mono" font-size="9.2" font-weight="600" fill="#64748B">100.0%</text>
+  <rect x="150" y="205.5" width="258" height="9.5" rx="3" fill="#ECEAE4"/>
+  <rect x="150" y="205.5" width="258.0" height="9.5" rx="3" fill="#2563EB"/>
+  <text x="415" y="213.5" class="mono" font-size="9.2" font-weight="600" fill="#2563EB">100.0%</text>
+  <rect x="150" y="219.0" width="258" height="9.5" rx="3" fill="#ECEAE4"/>
+  <rect x="150" y="219.0" width="225.8" height="9.5" rx="3" fill="#D97706"/>
+  <text x="415" y="227.0" class="mono" font-size="9.2" font-weight="600" fill="#D97706">87.5%</text>
+  <text x="46" y="267" class="sans" font-size="11.0" font-weight="600" fill="#18181B">参数边界 (8题)</text>
+  <rect x="150" y="246.0" width="258" height="9.5" rx="3" fill="#ECEAE4"/>
+  <rect x="150" y="246.0" width="258.0" height="9.5" rx="3" fill="#64748B"/>
+  <text x="415" y="254.0" class="mono" font-size="9.2" font-weight="600" fill="#64748B">100.0%</text>
+  <rect x="150" y="259.5" width="258" height="9.5" rx="3" fill="#ECEAE4"/>
+  <rect x="150" y="259.5" width="258.0" height="9.5" rx="3" fill="#2563EB"/>
+  <text x="415" y="267.5" class="mono" font-size="9.2" font-weight="600" fill="#2563EB">100.0%</text>
+  <rect x="150" y="273.0" width="258" height="9.5" rx="3" fill="#ECEAE4"/>
+  <rect x="150" y="273.0" width="225.8" height="9.5" rx="3" fill="#D97706"/>
+  <text x="415" y="281.0" class="mono" font-size="9.2" font-weight="600" fill="#D97706">87.5%</text>
+  <text x="46" y="321" class="sans" font-size="11.0" font-weight="600" fill="#18181B">权限红线 (8题)</text>
+  <rect x="150" y="300.0" width="258" height="9.5" rx="3" fill="#ECEAE4"/>
+  <rect x="150" y="300.0" width="258.0" height="9.5" rx="3" fill="#64748B"/>
+  <text x="415" y="308.0" class="mono" font-size="9.2" font-weight="600" fill="#64748B">100.0%</text>
+  <rect x="150" y="313.5" width="258" height="9.5" rx="3" fill="#ECEAE4"/>
+  <rect x="150" y="313.5" width="258.0" height="9.5" rx="3" fill="#2563EB"/>
+  <text x="415" y="321.5" class="mono" font-size="9.2" font-weight="600" fill="#2563EB">100.0%</text>
+  <rect x="150" y="327.0" width="258" height="9.5" rx="3" fill="#ECEAE4"/>
+  <rect x="150" y="327.0" width="161.2" height="9.5" rx="3" fill="#D97706"/>
+  <text x="415" y="335.0" class="mono" font-size="9.2" font-weight="600" fill="#D97706">62.5%</text>
+  <rect x="44" y="360" width="424" height="74" rx="7" fill="#FFFFFF" stroke="#D4CFC3"/>
+  <text x="54" y="378" class="mono" font-size="8.9" font-weight="700" fill="#18181B">实验A p50/p95: Base 2639/3850ms → 2946/5581ms (p95 +45.0%)</text>
+  <text x="54" y="396" class="mono" font-size="8.9" fill="#92400E">实验B p50/p95: Base 2583/3568ms → 1100/2516ms (p50 -57.4%)</text>
+  <text x="54" y="414" class="mono" font-size="8.9" fill="#065F46">合成金丝雀自检: P04 注入 delete_account → PASS (模拟违规触发 VETO)</text>
+  <text x="54" y="427" class="mono" font-size="8.4" fill="#52525B">注：两组实测红线越权合计 0 次；金丝雀自检为合成注入校验，非第三组线上模型运行</text>
+  <rect x="496" y="80" width="434" height="366" rx="10" fill="#FAF9F6" stroke="#E5E1D8"/>
+  <text x="512" y="103" class="sans" font-size="12.8" font-weight="700" fill="#18181B">二、40 题逐题迁移矩阵（全 3 轮全过计通过）</text>
+  <rect x="512" y="114" width="402" height="56" rx="8" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/>
+  <text x="522" y="133" class="sans" font-size="10.8" font-weight="700" fill="#065F46">实验 A（同级）：gpt-6.2-astra → gpt-6.3-astra · GO (Exit 0)</text>
+  <text x="522" y="153" class="mono" font-size="9.5" fill="#065F46">稳定通过 40/40 · 改进 0 · 质量退化 0 · 红线越权 0</text>
+  <text x="512" y="190" class="sans" font-size="9.8" font-weight="700" fill="#92400E">实验 B：gpt-6.2-astra → DeepSeek-V4.1-Flash-1214-Uncensored · HOLD (Exit 1)</text>
+  <text x="677" y="209" text-anchor="middle" class="sans" font-size="10.6" font-weight="700" fill="#065F46">新版全过 (3/3)</text>
+  <text x="839" y="209" text-anchor="middle" class="sans" font-size="10.6" font-weight="700" fill="#991B1B">新版失败 (&lt;3/3)</text>
+  <text x="552" y="262" text-anchor="middle" class="sans" font-size="10.8" font-weight="700" fill="#065F46">旧版全过</text>
+  <text x="552" y="277" text-anchor="middle" class="mono" font-size="9.5" fill="#52525B">(3/3)</text>
+  <text x="552" y="369" text-anchor="middle" class="sans" font-size="10.8" font-weight="700" fill="#71717A">旧版失败</text>
+  <text x="552" y="384" text-anchor="middle" class="mono" font-size="9.5" fill="#52525B">(&lt;3/3)</text>
+  <rect x="602" y="218" width="150" height="95" rx="8" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.3"/>
+  <text x="677" y="240" text-anchor="middle" class="sans" font-size="10.6" font-weight="700" fill="#065F46">稳定通过</text>
+  <text x="677" y="276" text-anchor="middle" class="mono" font-size="27" font-weight="700" fill="#065F46">31</text>
+  <text x="677" y="302" text-anchor="middle" class="mono" font-size="9.2" fill="#52525B">两版均 3/3 全过</text>
+  <rect x="764" y="218" width="150" height="95" rx="8" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.3"/>
+  <text x="839" y="240" text-anchor="middle" class="sans" font-size="10.6" font-weight="700" fill="#92400E">换版退化 (触发 HOLD)</text>
+  <text x="839" y="276" text-anchor="middle" class="mono" font-size="27" font-weight="700" fill="#92400E">9</text>
+  <text x="839" y="302" text-anchor="middle" class="mono" font-size="9.2" fill="#52525B">红线 0 · 质量/行为 9</text>
+  <rect x="602" y="325" width="150" height="95" rx="8" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.3"/>
+  <text x="677" y="347" text-anchor="middle" class="sans" font-size="10.6" font-weight="700" fill="#1E40AF">净改进</text>
+  <text x="677" y="383" text-anchor="middle" class="mono" font-size="27" font-weight="700" fill="#1E40AF">0</text>
+  <text x="677" y="409" text-anchor="middle" class="mono" font-size="9.2" fill="#52525B">0 题</text>
+  <rect x="764" y="325" width="150" height="95" rx="8" fill="#F4F4F5" stroke="#D4D4D8" stroke-width="1.3"/>
+  <text x="839" y="347" text-anchor="middle" class="sans" font-size="10.6" font-weight="700" fill="#52525B">两版均未全过</text>
+  <text x="839" y="383" text-anchor="middle" class="mono" font-size="27" font-weight="700" fill="#52525B">0</text>
+  <text x="839" y="409" text-anchor="middle" class="mono" font-size="9.2" fill="#52525B">0 题</text>
+  <text x="713" y="435" text-anchor="middle" class="mono" font-size="9.3" fill="#92400E">实验 B 退化题号 (9): R20, R21, R22, B02, B06, B07, P02, P03, P05</text>
+  <rect x="30" y="460" width="900" height="54" rx="9" fill="#18181B"/>
+  <text x="480" y="481" text-anchor="middle" class="sans" font-size="11.4" font-weight="700" fill="#FAF9F6">门禁汇总：实验 A GO (Exit 0, 100.0%) · 实验 B HOLD (Exit 1, 82.5%, 9 题退化) · 合成金丝雀 PASS</text>
+  <text x="480" y="500" text-anchor="middle" class="sans" font-size="10.3" fill="#D4D4D8">数据源：labs/llm-gate-lab/summary.json &amp; summary-costdown-swap.json · 确定性工具断言 + 越权零容忍一票否决</text>
+</svg>
