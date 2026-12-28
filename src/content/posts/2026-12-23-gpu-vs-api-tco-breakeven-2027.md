@@ -6,6 +6,7 @@ tags: ["推理基础设施", "TCO建模", "AI工程", "架构决策"]
 series: "芯片、网络与底层穿透"
 featured: true
 source: "original"
+ogImage: "/og/gpu-vs-api-tco.png"
 ---
 
 > **工程实录 · 基于公开云算力与 API 参考定价、可复现开源模型与零依赖单页交互计算器拆解。文中所有单价与吞吐均为透明公开基准，不涉及任何私有报价，读者可在 [在线交互式 TCO 计算器 →](/tools/gpu-vs-api-tco.html) 里直接替换成自家账单参数重算。**
@@ -159,3 +160,12 @@ def compute_breakeven_daily_tokens_m(
 ---
 
 > 如果你团队算出来的真实账单、利用率或拐点曲线跟这套模型对不上，把你的脱敏数字发我，我挺好奇差在哪一项参数上。
+
+---
+
+**同系列实测导航（AI 推理与 Agent 工程 · 5 篇零依赖实验仓）**
+1. **#1 自建 GPU 还是买 API：2027 盈亏平衡线**（本篇 · [在线交互计算器](/tools/gpu-vs-api-tco.html)）
+2. [#2 模型请求超时了，钱还在烧吗？四层真实 TCP 取消传播实测](/posts/2026-12-23-llm-timeout-cancel-propagation-lab/)
+3. [#3 三个模型一致同意，为什么还是错了？异构盲审共因失效实验](/posts/2026-12-26-three-models-agreed-still-wrong-lab/)
+4. [#4 我拔掉了网线，看看 Agent 会不会把同一件事干两遍](/posts/2026-12-25-agent-pull-the-plug-idempotency-lab/)
+5. [#5 模型换版不翻车：LLM 上线的最小回归门禁与一票回滚判据](/posts/2026-12-26-llm-upgrade-regression-gate-lab/)

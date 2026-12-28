@@ -17,6 +17,7 @@ const posts = defineCollection({
     draft: z.boolean().default(false),
     lang: z.string().default('zh'),
     source: z.enum(['original', 'ai-compiled']).default('original'),
+    ogImage: z.string().optional(),
   }),
 })
 

@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "astro dev",
     "check": "astro check",
-    "build": "astro check && astro build && pagefind --site dist",
+    "verify": "PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_all.py",
+    "build": "PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_all.py && astro check && astro build && PYTHONDONTWRITEBYTECODE=1 python3 scripts/cleanroom_check.py --check-dist && pagefind --site dist",
     "preview": "astro preview",
     "astro": "astro",
     "new-post": "node scripts/new-post.mjs"

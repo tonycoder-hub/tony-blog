@@ -26,6 +26,7 @@ export interface EnrichedPost {
   featured: boolean
   lang: string
   source: PostSource
+  ogImage?: string
   diagramCount: number
   diagramBadge: string
   readingMinutes: number
@@ -85,6 +86,7 @@ export function enrichPost(entry: PostEntry): EnrichedPost {
     dateISO: formatDateISO(published), dateMonthDay: formatDateMonthDay(published),
     tags: entry.data.tags ?? [], series: normalizeSeriesId(entry.data.series),
     featured: Boolean(entry.data.featured), lang: entry.data.lang || 'zh', source: entry.data.source ?? 'original',
+    ogImage: entry.data.ogImage?.trim() || undefined,
     diagramCount, diagramBadge: formatDiagramBadge(diagramCount), readingMinutes: estimateReadingMinutes(entry.body),
   }
 }

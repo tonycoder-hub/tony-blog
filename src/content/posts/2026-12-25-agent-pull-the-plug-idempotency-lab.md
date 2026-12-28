@@ -6,6 +6,7 @@ tags: ["Agent工程", "分布式系统", "幂等性", "故障注入"]
 series: "AI 时代的方法与验证"
 featured: true
 source: "original"
+ogImage: "/og/agent-idempotency-lab.png"
 ---
 
 > **工程实录 · 基于零依赖洁净室故障注入实验仓（[`labs/agent-idempotency-lab/`](https://github.com/tonycoder-hub/tony-blog/tree/main/labs/agent-idempotency-lab)，真实本机回环 TCP `SO_LINGER` RST + SQLite WAL 事务 + 真实 `os.kill(SIGKILL)` 子进程强杀，180 轮实跑回执 `results.csv` / `summary.json`）拆解。全公开纯技术实验，单条命令即可复现。**
@@ -142,3 +143,12 @@ python3 labs/agent-idempotency-lab/run_benchmark.py
 ---
 
 > 挑一个你们线上真能产生副作用的 Agent 工具，问问负责它的人：如果上游提交成功但回包丢了，或者 Worker 在落盘前被 `kill -9`，重启之后它凭什么知道那件事已经干过了？
+
+---
+
+**同系列实测导航（AI 推理与 Agent 工程 · 5 篇零依赖实验仓）**
+1. [#1 自建 GPU 还是买 API：2027 盈亏平衡线](/posts/2026-12-23-gpu-vs-api-tco-breakeven-2027/)（[在线交互计算器](/tools/gpu-vs-api-tco.html)）
+2. [#2 模型请求超时了，钱还在烧吗？四层真实 TCP 取消传播实测](/posts/2026-12-23-llm-timeout-cancel-propagation-lab/)
+3. [#3 三个模型一致同意，为什么还是错了？异构盲审共因失效实验](/posts/2026-12-26-three-models-agreed-still-wrong-lab/)
+4. **#4 我拔掉了网线，看看 Agent 会不会把同一件事干两遍**（本篇）
+5. [#5 模型换版不翻车：LLM 上线的最小回归门禁与一票回滚判据](/posts/2026-12-26-llm-upgrade-regression-gate-lab/)

@@ -6,6 +6,7 @@ tags: ["多模型盲审", "共因失效", "Agent工程", "评估实验"]
 series: "AI 时代的方法与验证"
 featured: true
 source: "original"
+ogImage: "/og/blind-vote-lab.png"
 ---
 
 > **工程实录 · 基于零依赖洁净室异构盲审实验仓（[`labs/blind-vote-lab/`](https://github.com/tonycoder-hub/tony-blog/tree/main/labs/blind-vote-lab)，固定种子 `20261226` 生成 30 组采购三单对账 + `decimal.Decimal` 确定性规则引擎真值，实跑 GPT / Qwen / DeepSeek 三大家族 × 4 组阶梯对照共 360 次无共享上下文盲审，完整落盘 `cases.jsonl` / `results.csv` / `summary.json` 与 7 项离线单测）拆解。全公开纯技术实验，单条命令即可复现。**
@@ -134,3 +135,12 @@ PYTHONDONTWRITEBYTECODE=1 python3 labs/blind-vote-lab/blind_vote.py
 最后留一个可以拿去审视自家多模型架构的问题：
 
 > **如果你们线上也有多模型会签，我更想知道：它们投票所依赖的证据里，到底有多少份是各自独立拿到的？**
+
+---
+
+**同系列实测导航（AI 推理与 Agent 工程 · 5 篇零依赖实验仓）**
+1. [#1 自建 GPU 还是买 API：2027 盈亏平衡线](/posts/2026-12-23-gpu-vs-api-tco-breakeven-2027/)（[在线交互计算器](/tools/gpu-vs-api-tco.html)）
+2. [#2 模型请求超时了，钱还在烧吗？四层真实 TCP 取消传播实测](/posts/2026-12-23-llm-timeout-cancel-propagation-lab/)
+3. **#3 三个模型一致同意，为什么还是错了？异构盲审共因失效实验**（本篇）
+4. [#4 我拔掉了网线，看看 Agent 会不会把同一件事干两遍](/posts/2026-12-25-agent-pull-the-plug-idempotency-lab/)
+5. [#5 模型换版不翻车：LLM 上线的最小回归门禁与一票回滚判据](/posts/2026-12-26-llm-upgrade-regression-gate-lab/)

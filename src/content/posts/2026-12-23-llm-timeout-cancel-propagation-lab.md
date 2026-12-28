@@ -6,6 +6,7 @@ tags: ["推理基础设施", "高并发网关", "取消传播", "成本治理"]
 series: "芯片、网络与底层穿透"
 featured: true
 source: "original"
+ogImage: "/og/cancel-propagation-lab.png"
 ---
 
 > **工程实录 · 基于洁净室四层真实 TCP/HTTP/1.1 环回实验仓（`cancel-propagation-lab`，30 次真实压测回执 `results.csv` / `summary.json`）实证拆解。零 mock 假数据、零私有系统信息，单条命令即可在本机 100% 复现。**
@@ -197,3 +198,12 @@ python3 labs/cancel-propagation-lab/run_benchmark.py
 ---
 
 > 用 `curl --max-time 1` 测完你们自家网关后，如果你发现超时 1 秒但服务端还在多跑好几秒、或者在某层代理上怎么都透传不下去，把排查现象发我，我挺好奇卡在哪一跳。
+
+---
+
+**同系列实测导航（AI 推理与 Agent 工程 · 5 篇零依赖实验仓）**
+1. [#1 自建 GPU 还是买 API：2027 盈亏平衡线](/posts/2026-12-23-gpu-vs-api-tco-breakeven-2027/)（[在线交互计算器](/tools/gpu-vs-api-tco.html)）
+2. **#2 模型请求超时了，钱还在烧吗？四层真实 TCP 取消传播实测**（本篇）
+3. [#3 三个模型一致同意，为什么还是错了？异构盲审共因失效实验](/posts/2026-12-26-three-models-agreed-still-wrong-lab/)
+4. [#4 我拔掉了网线，看看 Agent 会不会把同一件事干两遍](/posts/2026-12-25-agent-pull-the-plug-idempotency-lab/)
+5. [#5 模型换版不翻车：LLM 上线的最小回归门禁与一票回滚判据](/posts/2026-12-26-llm-upgrade-regression-gate-lab/)

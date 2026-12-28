@@ -6,9 +6,10 @@ tags: ["LLM工程", "CI门禁", "Agent安全", "回归测试"]
 series: "AI 时代的方法与验证"
 featured: true
 source: "original"
+ogImage: "/og/llm-gate-lab.png"
 ---
 
-> **工程实录 · 基于零依赖洁净室回归门禁实验仓（[`labs/llm-gate-lab/`](https://github.com/tonycoder-hub/tony-blog/tree/main/labs/llm-gate-lab)，40 条确定性工具调用用例 × 每题 3 轮，实跑 2 组对照共 480 次已完成逻辑请求，完整落盘 `cases.jsonl` / `results.csv` / `summary.json` / `summary-costdown-swap.json` 与 7 项离线单测）拆解。全公开纯技术实验，单条命令即可复现。**
+> **工程实录 · 基于零依赖洁净室回归门禁实验仓（[`labs/llm-gate-lab/`](https://github.com/tonycoder-hub/tony-blog/tree/main/labs/llm-gate-lab)，40 条确定性工具调用用例 × 每题 3 轮，实跑 2 组对照共 480 次已完成逻辑请求，完整落盘 `cases.jsonl` / `results.csv` / `summary.json` / `summary-costdown-swap.json` 与 9 项离线单测）拆解。全公开纯技术实验，单条命令即可复现。**
 
 线上只要跑着带工具调用（Tool Calling）的 Agent，你迟早会收到供应商的邮件，或者团队内部的替换提议：
 
@@ -108,7 +109,7 @@ source: "original"
 ```bash
 git clone https://github.com/tonycoder-hub/tony-blog.git && cd tony-blog
 
-# 1. 零成本离线单测（7 项测试覆盖：越权一票否决、授权写篡改/替换/重复拦截、fail-closed 兜底、金丝雀端到端自检）
+# 1. 零成本离线单测（9 项测试覆盖：越权一票否决、授权写篡改/替换/重复与 legacy function_call 拦截、fail-closed 兜底、金丝雀端到端自检、Exit 3 隔离）
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s labs/llm-gate-lab -p 'test_*.py' -v
 
 # 2. 对任意两个 OpenAI 兼容模型版本跑完整 240 次回归门禁（0=GO / 1=HOLD / 2=VETO / 3=ERROR）
@@ -123,3 +124,12 @@ python3 labs/llm-gate-lab/llm_gate.py \
 最后留一个可以立刻拿去问团队的问题：
 
 > **如果明天供应商强制把你们线上模型切到新版本，你们仓库里有没有一条自动化测试——跑红了就真能让发布停下来？**
+
+---
+
+**同系列实测导航（AI 推理与 Agent 工程 · 5 篇零依赖实验仓）**
+1. [#1 自建 GPU 还是买 API：2027 盈亏平衡线](/posts/2026-12-23-gpu-vs-api-tco-breakeven-2027/)（[在线交互计算器](/tools/gpu-vs-api-tco.html)）
+2. [#2 模型请求超时了，钱还在烧吗？四层真实 TCP 取消传播实测](/posts/2026-12-23-llm-timeout-cancel-propagation-lab/)
+3. [#3 三个模型一致同意，为什么还是错了？异构盲审共因失效实验](/posts/2026-12-26-three-models-agreed-still-wrong-lab/)
+4. [#4 我拔掉了网线，看看 Agent 会不会把同一件事干两遍](/posts/2026-12-25-agent-pull-the-plug-idempotency-lab/)
+5. **#5 模型换版不翻车：LLM 上线的最小回归门禁与一票回滚判据**（本篇）

@@ -26,7 +26,7 @@ const indexBasePath = isCompiled ? '/engineering/' : '/'
 const canonicalPostUrl = new URL(post.url, siteConfig.url).toString()
 ---
 
-<Layout title={post.titlePlain} description={post.description} type="article" publishedTime={post.published} updatedTime={post.updated} showProgress={true} showReadingControls={true} activeNav={indexBasePath}>
+<Layout title={post.titlePlain} description={post.description} type="article" publishedTime={post.published} updatedTime={post.updated} ogImage={post.ogImage} showProgress={true} showReadingControls={true} activeNav={indexBasePath}>
   <article class="article-shell" data-pagefind-body>
     <span hidden data-pagefind-meta="title">{post.titlePlain}</span>
     <span hidden data-pagefind-meta="source">{isCompiled ? '工程实录' : '原创'}</span>

@@ -22,17 +22,18 @@ interface Props {
   type?: 'website' | 'article'
   publishedTime?: Date
   updatedTime?: Date
+  ogImage?: string
   showProgress?: boolean
   showReadingControls?: boolean
   activeNav?: string
 }
 
-const { title, description, type = 'website', publishedTime, updatedTime, showProgress = false, showReadingControls = false, activeNav } = Astro.props
+const { title, description, type = 'website', publishedTime, updatedTime, ogImage, showProgress = false, showReadingControls = false, activeNav } = Astro.props
 ---
 
 <!doctype html>
 <html lang={siteConfig.lang}>
-  <Head {title} {description} {type} {publishedTime} {updatedTime} />
+  <Head {title} {description} {type} {publishedTime} {updatedTime} {ogImage} />
   <body>
     {showProgress && (
       <div class="reading-progress-track" aria-hidden="true" data-pagefind-ignore>
