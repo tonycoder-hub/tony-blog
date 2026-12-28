@@ -1,7 +1,7 @@
 ---
-title: "高并发 Agent 是一台副产物制造机：从 88% 磁盘、24ms 抢焦点到 41 台模拟器瘦身的防膨胀工程"
+title: "高并发 Agent 是一台副产物制造机：从 88% 磁盘、11ms 抢焦点到 41 台模拟器瘦身的防膨胀工程"
 published: 2026-11-15
-description: "多 Agent 并行跑久了，拖垮主力机的往往是副产物。复盘 88% 磁盘、24ms 抢焦点、41 台模拟器瘦身与四层 GC。"
+description: "多 Agent 并行跑久了，拖垮主力机的往往是副产物。复盘 88% 磁盘、11ms 抢焦点、41 台模拟器瘦身与四层 GC。"
 tags: ["工程效率", "验证环境", "系统治理"]
 series: "个人 Agent 系统工程"
 source: "ai-compiled"
@@ -22,7 +22,7 @@ source: "ai-compiled"
 
 ---
 
-## 一、物理磁盘层：拆解 `~/Documents/` 三连击与 `worktree-hygiene` 安全判据
+## 一、物理磁盘层：拆解 `~/Documents/` 三连击与工作树清理工具的安全判据
 
 ### 1. 为什么临时构建落进 `~/Documents/` 会触发三连击
 
@@ -32,7 +32,7 @@ source: "ai-compiled"
 2. **Spotlight 索引风暴**：`~/Documents/` 受 Spotlight 全量索引监控。百万级短命构建产物反复读写，导致 `mds_stores` 与 `mdworker_shared` 持续扫盘，且这类后台守护进程受限于后台核心池，会造成“CPU 总利用率不高、线程排队拉爆”的假象。
 3. **macOS TCC 权限屏障**：TCC（Transparency, Consent, and Control）对 `~/Documents/` 实施隐私隔离。交互终端能继承授权，但注册为 `LaunchAgent` 的后台清理任务遍历该目录会直接抛出 `PermissionError`/`InterruptedError`。旧版清理任务因此屡次跳过核心膨胀区，最终只清掉不到 5% 的边缘缓存。
 
-根治方案分两步：第一，所有临时构建与对比产物强制迁出 `~/Documents/`，统一收口到 `~/.cache/agent-verify/`，顶层自动写入 **`.metadata_never_index`** 阻断 `mds` 索引整个子树；第二，为 `/System/Volumes/Data` 划死 **300 GiB 可用空间水位红线**，并重写具备活跃进程感知与安全白名单的 `cleanup.py` 与 `worktree-hygiene`。
+根治方案分两步：第一，所有临时构建与对比产物强制迁出 `~/Documents/`，统一收口到 `~/.cache/agent-verify/`，顶层自动写入 **`.metadata_never_index`** 阻断 `mds` 索引整个子树；第二，为 `/System/Volumes/Data` 划死 **300 GiB 可用空间水位红线**，并重写具备活跃进程感知与安全白名单的清理模块与工作树清理工具。
 
 ### 2. 防误删与防 TOCTOU 的核心代码实现
 
@@ -41,7 +41,7 @@ source: "ai-compiled"
 - **NAS 挂载熔断**：清理周期开始前先解析 `/sbin/mount`，检测到 `smbfs`/`nfs`/`afpfs`/`webdav` 可写网络卷覆盖工作路径或匹配 NAS 标识即刻中止，绝不跨网盘扫盘；
 - **活跃句柄快照（`LiveUse`）**：每 15 秒刷新一次 `/usr/sbin/lsof -nP -w -F n` 与 `/bin/ps -axo command=` 的合并结果，跳过所有仍有打开文件句柄或进程引用的目录；
 - **冷子树原子复核（`cold_tree`）**：遍历子树校验 `st_dev`、`st_uid` 与 `follow_symlinks=False`，要求 `max(birthtime, mtime, ctime, atime) < cutoff`（临时验证区 TTL 72 小时），末尾二次比对 `(st_ino, st_mtime_ns)` 防止 TOCTOU 替换；
-- **Worktree 五重删除判据**：后台守护进程仅做只读盘点与 `git worktree prune`，实际删除已合入 worktree 须由 `worktree-hygiene --apply`（底层调用 `wt-clean`）逐项核验。
+- **Worktree 五重删除判据**：后台守护进程仅做只读盘点与 `git worktree prune`，实际删除已合入 worktree 须由工作树清理工具逐项核验。
 
 下面是脱敏后的核心安全判据与水位线检查实现：
 
@@ -91,47 +91,29 @@ def is_safe_to_remove_worktree(base_dir: Path, wt_dir: Path, merged_pr_head: str
     return True
 ```
 
-同时，在创建新 worktree 的包装脚本末尾植入了零网络、仅输出到 `stderr` 的轻提醒：只要本地 worktree 总数 `>= 8` 或 `/System/Volumes/Data` 可用空间跌破 **300 GiB**，就立即提示先执行 `worktree-hygiene --preview` 审阅清单再做 `--apply`。首次全量巡检即准确揪出 **22 个**已合入且干净的冗余 worktree，所有脏分支和 detached 目录 100% 受保护。
+同时，在创建新 worktree 的包装脚本末尾植入了零网络、仅输出到 `stderr` 的轻提醒：只要本地 worktree 总数 `>= 8` 或 `/System/Volumes/Data` 可用空间跌破 **300 GiB**，就立即提示先只读预览，核对清单后再应用。首次全量巡检即准确揪出 **22 个**已合入且干净的冗余 worktree，所有脏分支和 detached 目录 100% 受保护。
 
 ---
 
-## 二、宿主机交互税：24ms 抢焦点奇案的底层事件链与三层免打断路由
+## 二、宿主机交互税：11ms 抢焦点奇案的底层事件链与三层免打断路由
 
 磁盘爆满还能靠监控一眼定位，真正困扰整整一周的是一起极其隐蔽的宿主机交互故障：使用语音输入法在桌面端长句口述任务时，麦克风指示灯明明一直亮着，输入框里的实时下划线文字却会毫无征兆地凝固，停录之后后半段长达 **6.8–9.7 秒**的口述凭空消失；此时直接切换输入法，连前面带下划线的文字也会一并蒸发。
 
 起初怀疑过麦克风驱动、残留的桌面自动化软件光标（清掉了 4 个残留光标后故障依旧），甚至怀疑过输入法存在“三四行缓冲区上限”。直到拉出系统底层 `CoreAudio`、`InputMethodKit`、`WindowServer`、`CoreServicesUIAgent` 与 `syspolicyd` 的微秒级日志做时间轴对齐，真相才彻底浮出水面。
 
-### 1. 微秒级事件链：11ms 的焦点闪断如何击穿 9.7 秒语音流
+### 1. 毫秒级事件链：11ms 的焦点闪断如何击穿 9.7 秒语音流
 
-下述两条均为从真实故障现场提取并脱敏的系统事件时间线：
+把最后一次更新临时文本的时刻记作零点，两个样本里都能看到验证窗抢走焦点。下表只保留相对时间。两次失焦分别持续约 11 ms 和 394 ms。
 
-```text
-# 故障现场 A：后台原生测试二进制触发 syspolicyd 评估（11ms 焦点夺取 -> 9.694s 停写）
-08:25:54.093      CoreAudio           语音输入法启动麦克风采集
-08:27:03          build-worker        后台编译任务将新生成的原生桥接测试二进制写入磁盘
-08:27:05.987555   InputMethodKit      输入法最后一次调用 Setting marked text 更新临时文字
-08:27:05.988838   CoreServicesUIAgent 收到显示程序验证进度窗的请求（距上次更新 +1.28 ms）
-08:27:06.000037   CoreServicesUIAgent 程序验证进度窗开始上屏
-08:27:06.007535   WindowServer        键盘焦点从前台编辑器切换至 CoreServicesUIAgent（+20 ms）
-08:27:06.018293   WindowServer        键盘焦点归还前台编辑器（焦点被夺走仅 10.76 ms ≈ 11 ms）
-08:27:06.123606   syspolicyd          完成新构建二进制的 ad-hoc 签名评估
-08:27:06.305379   InputMethodKit      输入法收到 Deactivate Server 事件
-08:27:15.681      CoreAudio           麦克风关闭；最后 9.694 s 无任何 Setting marked text / Inserting text
-
-# 故障现场 B：后台 go test -race -count=3 触发（24ms 焦点夺取 -> 6.825s 停写）
-00:36:25.892      CoreAudio           开始录音
-00:37:37.561      InputMethodKit      第 521 次更新 marked text
-00:37:37.583      CoreServicesUIAgent 显示程序验证进度
-00:37:37.585      WindowServer        键盘焦点切给 CoreServicesUIAgent（距上次更新仅 24 ms）
-00:37:37.977      syspolicyd          记录评估标识 a.out（Go 链接器对测试二进制复用的 ad-hoc 签名标识）
-00:37:37.979      WindowServer        焦点归还
-00:37:44.386      CoreAudio           录音结束；最后 6.825 s 全部丢失
-```
+| 样本 | 焦点切出 | 焦点归还 | 最后一次更新至录音结束 |
+| --- | ---: | ---: | ---: |
+| 原生测试程序 | +20 ms | +31 ms | 9.694 s |
+| Go 测试程序 | +24 ms | +418 ms | 6.825 s |
 
 对照实验彻底钉死了因果链：
 - **排除“行数上限”假说**：在 528px 与 712px 两种宽度的隔离编辑器里，通过标准输入法接口连续合成 600 个汉字（分别排成 19 行与 14 行），均能正常更新并完整提交。
 - **7/7 样本 100% 重合**：抽取同一时段内 7 段出现停写（停写后仍在录音 2.3s–30.9s）的长录音，每一段最后一次文字更新前后 **0.4 秒**内，`WindowServer` 都精确记录到 `CoreServicesUIAgent` 从前台应用夺走键盘焦点；而未撞上验证窗的对照组连续录音 165.2 秒全程无损提交。
-- **叠加放大器**：另一条后台任务重跑 iOS 模拟器测试时，直接传入 `xcodebuild test-without-building -project ... -scheme ...`，迫使 Xcode 每次重新解析 **16 个 Swift Package Manager 清单可执行文件**，在 8 秒（`17:39:38`–`17:39:46`）内连续引发 **8 次**验证窗抢焦点。
+- **叠加放大器**：另一条后台任务重跑 iOS 模拟器测试时，直接传入 `xcodebuild test-without-building -project ... -scheme ...`，迫使 Xcode 每次重新解析 **16 个 Swift Package Manager 清单可执行文件**，在 8 秒内连续引发 **8 次**验证窗抢焦点。
 
 底层机理非常清晰：macOS 语音实时上屏依赖 `NSTextInputClient` 的 `setMarkedText(_:selectedRange:replacementRange:)`，未提交的带下划线文本状态绑定在当前活跃的键盘焦点与输入上下文中。只要后台 Agent 刚编译出的未公证二进制（`go test`、`cargo test`、SPM 清单）执行触发 `syspolicyd` → `CoreServicesUIAgent` 弹窗，哪怕只夺走 **11 ms** 焦点，也会把 `Deactivate Server` 砸进输入法状态机，切断后续转写块的写入通道；且由于带下划线文本尚未 `commit`，用户若直接切换输入法就会触发 `unmark/discard`，导致整段丢失。
 
@@ -239,7 +221,7 @@ iOS Simulator 每次冷启动都会拉起一棵庞大的 `launchd` 服务树，�
 | **内存占用** | `8.81 GiB` | **`2.85 GiB`** | **`-68%`** |
 | **一次性克隆磁盘膨胀** | `32+` 台克隆体，约 `98 GiB` | **固定双槽位常数占用** | **线性膨胀归零** |
 
-与此同时，彻底废除“每提一个 PR 克隆一台新模拟器”的习惯，落地 **固定双槽位（`Sim-Slot-A` / `Sim-Slot-B`）+ `boot → verify/doctor → test → shutdown → erase` 状态机**。入口脚本 `sim-boot.sh` 与 `slim-sim.sh` 内建了三道防御细节：
+与此同时，彻底废除“每提一个 PR 克隆一台新模拟器”的习惯，落地 **固定双槽位（`Sim-Slot-A` / `Sim-Slot-B`）+ `boot → verify/doctor → test → shutdown → erase` 状态机**。启动与瘦身流程内建了三道防御细节：
 
 ```bash
 # 脱敏核心：固定槽位启动、漂移自检与进程组超时保护
@@ -270,7 +252,7 @@ fi
 xcrun simctl shutdown "$UDID" && xcrun simctl erase "$UDID"
 ```
 
-再加上 `cleanup.py` 里针对历史遗留一次性 `ephemeral-pr-*` 模拟器的 72 小时 TTL 清理规则（严格排除 `Sim-Slot-*` 与标准原厂设备，且只删 `state == "Shutdown"` 且 `lastUsedAt` 与 `device.plist` 均超时 72 小时的死设备），移动端验证从此稳定运行在低内存、常数磁盘的稳态区间。
+再加上清理模块里针对历史遗留一次性 `ephemeral-pr-*` 模拟器的 72 小时 TTL 清理规则（严格排除 `Sim-Slot-*` 与标准原厂设备，且只删 `state == "Shutdown"` 且 `lastUsedAt` 与 `device.plist` 均超时 72 小时的死设备），移动端验证从此稳定运行在低内存、常数磁盘的稳态区间。
 
 ---
 
@@ -283,7 +265,7 @@ xcrun simctl shutdown "$UDID" && xcrun simctl erase "$UDID"
 | 治理层级 | 典型失控副产物（熵增源） | 量化红线 / 甜点指标 | 确定性护栏与 GC 机制 | 实测稳态收益 |
 | :--- | :--- | :--- | :--- | :--- |
 | **Layer 1 · 物理磁盘** | `1,100+` 临时目录（~750 GiB）、Spotlight 索引风暴、TCC 拦截、`22` 个已合入旧 worktree | 数据卷可用空间 **`>= 300 GiB`**；验证区 TTL **`72h`** | 归口 `~/.cache/` + `.metadata_never_index`；`lsof/ps` 活跃句柄保护 + `cold_tree` inode 防竞态 + `is-ancestor` worktree 清理 | 消除索引风暴，磁盘余量长期稳守红线之上 |
-| **Layer 2 · 端侧与验证** | `24ms/11ms` 验证窗抢焦点、上传审批卡死、`32+` 克隆模拟器（~98 GiB） | 停用 **`163`** 项服务；收音静默等待 **`>= 2.0s`**；双槽位常数复用 | Core Audio 只读收音门禁 + `.xctestrun` 直跑 + 三层免打断路由 + `41` 台模拟器瘦身（留 `1` 台原厂对照） | 进程 **`215→84 (-61%)`**，内存 **`8.81→2.85 GiB (-68%)`**，桌面零打断 |
+| **Layer 2 · 端侧与验证** | `394ms/11ms` 验证窗抢焦点、上传审批卡死、`32+` 克隆模拟器（~98 GiB） | 停用 **`163`** 项服务；收音静默等待 **`>= 2.0s`**；双槽位常数复用 | Core Audio 只读收音门禁 + `.xctestrun` 直跑 + 三层免打断路由 + `41` 台模拟器瘦身（留 `1` 台原厂对照） | 进程 **`215→84 (-61%)`**，内存 **`8.81→2.85 GiB (-68%)`**，桌面零打断 |
 | **Layer 3 · 上下文与 Skill** | 长会话塞满窗口导致首字延迟飙升与推理衰减；说明文档堆砌口号；长期未触发的“死 Skill”污染工具路由 | 长程上下文甜点 **`~352k`**；Skill 仅保留契约式触发条件 | 接近 352k 甜点主动换代/摘要压缩；指令与 Skill 严禁写入非功能性自夸废话；按调用日志定期清理死 Skill | 远离上下文截断崖，工具路由与召回信噪比显著提升 |
 | **Layer 4 · 代码与文档** | Agent 偏爱叠加数百行防御脚手架与兼容层；藏着“只验退出码为 0”的假绿测试与冗余 CI controller；正式文档堆满过程流水账 | 文档体积精简 **`-54%`**；断言必须验证语义输出与负向反例 | 定期减法治理：拆除冗余 CI controller 与吞错降级脚手架；过程草稿隔离在临时 scratch 区，正式文档只留架构真相与最终决策 | 审阅税锐减，彻底根除“套件全绿、实跑返回 0 行”的假绿盲区 |
 

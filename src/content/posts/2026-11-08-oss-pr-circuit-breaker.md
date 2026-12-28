@@ -73,7 +73,7 @@ def can_archive_fork(self, fork_repo: str) -> tuple[bool, str, list[str]]:
 
 每次 `upsert_pull_request` 或状态核销都会自动同步 `fork_locks`；清理脚本归档前必须先调 `can_archive_fork()`，只要仍有 `>= 1` 条在途 PR 立刻硬拒。
 
-如果多台工作站或异构通道同时运行开源贡献任务，还必须防止内部左右互搏撞车。为此在协调总线（`coordination.py`）中额外引入了**多通道隔离与租约锁**：不同执行通道严格绑定独立分支前缀（如 `lane-a/` 与 `lane-b/`）与任务唯一 ID，碰上同名分支只报错不强推覆盖；认领同一仓库的 Issue 前先写入带 **24 小时 TTL** 的 claim 租约，并强制合并计算所有通道在同一上游仓库的在途 PR 数量（`combined_open + peer_claims >= max_open_prs_per_repo` 即硬拦截，默认单仓并发上限 `2` 个），同时维护共享仓库黑名单与全局急停开关 `global_pause`，确保单路踩雷时全网所有节点同步刹停。
+如果多台工作站或异构通道同时运行开源贡献任务，还必须防止内部左右互搏撞车。为此在协调总线中额外引入了**多通道隔离与租约锁**：不同执行通道严格绑定独立分支前缀（如 `lane-a/` 与 `lane-b/`）与任务唯一 ID，碰上同名分支只报错不强推覆盖；认领同一仓库的 Issue 前先写入带 **24 小时 TTL** 的 claim 租约，并强制合并计算所有通道在同一上游仓库的在途 PR 数量（`combined_open + peer_claims >= max_open_prs_per_repo` 即硬拦截，默认单仓并发上限 `2` 个），同时维护共享仓库黑名单与全局急停开关 `global_pause`，确保单路踩雷时全网所有节点同步刹停。
 
 ---
 
@@ -92,11 +92,11 @@ def can_archive_fork(self, fork_repo: str) -> tuple[bool, str, list[str]]:
 - **贡献者白名单校验**（`ALLOWLIST_DOC_PATTERNS` + `parse_handle_list`）：解析 `.github/APPROVED_CONTRIBUTORS`，确认当前账号不在名单内即硬拦截；
 - **强制先认领 Issue**（`ISSUE_ASSIGNMENT_PATTERNS`）：识别“必须先被指派才能提 PR”的条款，并同步提取 `Signed-off-by`（DCO）、CLA 与线性 rebase 偏好。
 
-同时，`duplicate_check.py` 对目标仓库及**同组织兄弟仓库**执行 60 天窗口去重与认领检查，满足任一条件立刻硬拦截：① 目标 Issue 已有 `assignees`（不抢活）；② 同仓或跨兄弟仓存在引用同一 `#issue` 的在途/近期合入 PR；③ 存在在途 PR 修改了 `>= 50%` 相同目标源码文件；④ 命中 `>= 2` 个相同符号，或标题词集 Jaccard 相似度 `>= 0.65`。
+同时，查重模块对目标仓库及**同组织兄弟仓库**执行 60 天窗口去重与认领检查，满足任一条件立刻硬拦截：① 目标 Issue 已有 `assignees`（不抢活）；② 同仓或跨兄弟仓存在引用同一 `#issue` 的在途/近期合入 PR；③ 存在在途 PR 修改了 `>= 50%` 相同目标源码文件；④ 命中 `>= 2` 个相同符号，或标题词集 Jaccard 相似度 `>= 0.65`。
 
 ### 门禁二：`AI Slop` 措辞黑名单与强制 `file:line` 根因模板
 
-大量维护者之所以反感 AI PR，第一眼就卡在充斥空洞套话的正文上。`pr_writer.py` 直接在校验层硬编码了 14 组 `AI_SLOP_PHRASES` 黑名单正则与精确锚点约束：
+大量维护者之所以反感 AI PR，第一眼就卡在充斥空洞套话的正文上。撰写模块直接在校验层硬编码了 14 组 `AI_SLOP_PHRASES` 黑名单正则与精确锚点约束：
 
 ```python
 FILE_LINE_REF_RE = re.compile(
@@ -118,11 +118,11 @@ DECORATIVE_EMOJI_RE = re.compile(r"[🚀✨🎉🔥💯🙌🎯💡🌟⚡🛠�
 REQUIRED_SECTIONS = ("root cause", "fix", "reproduction", "verification")
 ```
 
-校验器强制正文长度落在 `80–6,000` 字符、装饰性 Emoji `< 3` 个、0 命中水词黑名单、完整包含四段核心标题，且根因描述中**必须存在可核对的 `path/to/file.ext:line` 坐标**。同时配合 `quality_gate.py` 的最小 Diff 纪律：非测试源码改动严格限制在 `<= 5` 个文件、`<= 250` 行、跨模块 `<= 2` 个、格式噪声占比 `<= 35%`，封死借修小 bug 顺手重写半个文件的坏毛病。
+校验器强制正文长度落在 `80–6,000` 字符、装饰性 Emoji `< 3` 个、0 命中水词黑名单、完整包含四段核心标题，且根因描述中**必须存在可核对的 `path/to/file.ext:line` 坐标**。同时配合质量门禁的最小 Diff 纪律：非测试源码改动严格限制在 `<= 5` 个文件、`<= 250` 行、跨模块 `<= 2` 个、格式噪声占比 `<= 35%`，封死借修小 bug 顺手重写半个文件的坏毛病。
 
 ### 门禁三：Web3 高危漏洞硬隔离舱（Stage 1 最高优先级）
 
-面向智能合约、零知识电路、区块链客户端与跨链桥仓库，公开提一个附带复现用例的漏洞修复 PR 无异于向全网广播 0-day 攻击载荷。因此 `security_gate.py` 被排在 `evaluate_candidate` 的**第一顺位（Stage 1）**——只要检测到 Web3 上下文（域标签、合约后缀 `.sol/.vy/.move/.cairo/.yul/.circom/.fe/.ink/.sw`、`/contracts/` / `/pallets/` / `/circuits/` 路径或 EVM/ZK 关键词），立即用 8 类高危模式矩阵扫描标题、描述与 Diff：
+面向智能合约、零知识电路、区块链客户端与跨链桥仓库，公开提一个附带复现用例的漏洞修复 PR 无异于向全网广播 0-day 攻击载荷。因此安全门禁被排在 `evaluate_candidate` 的**第一顺位（Stage 1）**——只要检测到 Web3 上下文（域标签、合约后缀 `.sol/.vy/.move/.cairo/.yul/.circom/.fe/.ink/.sw`、`/contracts/` / `/pallets/` / `/circuits/` 路径或 EVM/ZK 关键词），立即用 8 类高危模式矩阵扫描标题、描述与 Diff：
 
 | 漏洞类别 | 严重等级 | 核心模式特征（正则摘录） | 命中后的确定性动作 |
 | :--- | :--- | :--- | :--- |
@@ -139,7 +139,7 @@ REQUIRED_SECTIONS = ("root cause", "fix", "reproduction", "verification")
 
 ### 门禁四：`Red → Green → Revert` 逆向证伪门
 
-AI 写补丁最隐蔽的作弊方式，是顺手写一个**永真假测试**（无论修复存不存在都返回 0），或者提交纯注释、空白、import 排序的无实质改动。`verification.py` 用 4 步状态机叠加 Diff 语义剥离堵死这条漏洞：
+AI 写补丁最隐蔽的作弊方式，是顺手写一个**永真假测试**（无论修复存不存在都返回 0），或者提交纯注释、空白、import 排序的无实质改动。验证模块用 4 步状态机叠加 Diff 语义剥离堵死这条漏洞：
 
 1. **Step 1（Red）**：补丁应用前，复现测试命令必须真实失败（`repro_before_exit_code != 0` 且有非空失败输出）；
 2. **Step 2（Green）**：补丁应用后，复现测试与回归套件均返回 `0`，且 `repro_after_timestamp >= repro_before_timestamp` 防时间倒挂造假；
@@ -169,7 +169,7 @@ def verify_red_green_revert(ev: VerificationEvidence, cfg: VerificationConfig) -
 
 ### 门禁五：强制跨模型家族对抗评审 Schema 与 Prompt Cache 经济学
 
-同一模型家族自写自审存在系统性盲区——相同的推理偏好会让评审员顺着作者的错误假设一起点头。`review_gate.py` 强制执行**异构模型家族隔离**（`reviewer_model_family != author_model_family`，且两者均不得为 `unknown`），要求独立只读评审员输出严格符合以下 JSON 契约的结构化裁决：
+同一模型家族自写自审存在系统性盲区——相同的推理偏好会让评审员顺着作者的错误假设一起点头。评审门禁强制执行**异构模型家族隔离**（`reviewer_model_family != author_model_family`，且两者均不得为 `unknown`），要求独立只读评审员输出严格符合以下 JSON 契约的结构化裁决：
 
 ```json
 {
@@ -188,7 +188,7 @@ def verify_red_green_revert(ev: VerificationEvidence, cfg: VerificationConfig) -
 
 校验逻辑对类型实施强拦截：必须同时满足 `author_model_family != reviewer_model_family`、`score >= 8.0`、`len(blocking_issues) == 0`，以及 4 个强布尔门禁（`root_cause_verified`、`test_authenticity_verified`、`idiomatic_for_repo`、`maintainer_would_merge`）全部严格为 `bool(True)`（传入字符串 `"true"` 直接判 Schema 失败）。真实实盘中，一个某开源 LLM 微调框架的对话模板修复 PR 首轮评审拿了 `8/10`，但异构评审员在 `blocking_issues` 中一针见血指出：`sys_prompt=""` 空字符串委托给父类时会被当成缺省值丢弃，与官方模板不符。作者返工补上显式空串分支与单测后，复审升至 `9/10`、六维综合质量分达 **98/100**。
 
-为了把上述硬门禁和软信号收束进同一份可审计评分单，`quality_gate.py` 采用 **100 分制六维评分 + 任一硬门禁一票否决**模型（总分须 `>= 75.0` 且 `hard_failures == []` 才允许置为 `ready_to_open`）：
+为了把上述硬门禁和软信号收束进同一份可审计评分单，质量门禁采用 **100 分制六维评分 + 任一硬门禁一票否决**模型（总分须 `>= 75.0` 且 `hard_failures == []` 才允许置为 `ready_to_open`）：
 
 | 评分维度 | 满分 | 硬一票否决项（命中即短路） | 精细扣分项 |
 | :--- | ---: | :--- | :--- |
@@ -225,7 +225,7 @@ CREATE TABLE thread_goals (
 1. **预算非空正整数硬约束**：Schema 层强制 `CHECK (token_budget IS NOT NULL AND token_budget > 0)`，配置加载器拒绝 `None`、布尔值及 `<= 0` 的预算；外层只读守卫定期扫描 `SELECT thread_id, tokens_used, token_budget FROM thread_goals WHERE status='active'`，发现任何 `NULL` 预算且已耗超额的活跃线程即刻阻断。
 2. **入口 0-Token 三态 `run_if` 探针**：定时任务唤醒前先执行确定性探针脚本——`exit 0` 确有增量才唤醒模型，`exit 1` 无变化静默跳过，`exit 2` 确定性逻辑原地闭环（全程 0 LLM 调用）。
 3. **连续 3 次同签名 stderr 熔断器**：剔除错误输出中的时间戳、PID、十六进制地址、行号与长数字后取 SHA-256 摘要，同一错误签名连续命中 3 次立即转入 `circuit_open` 停机并冻结重试。
-4. **Zero-Tolerance Spam 急停 + 滚动合并率熔断**：`followup.py` 轮询维护者评论与审阅记录，命中 `ai slop`、`unsolicited ai pr`、`marking as spam`、`stop spamming` 等 5 类模式中任意一条，**零容忍当场拉闸**（本地 `paused=true` + 全局协调总线 `global_pause=true`）；同时按近 30 条已完结 PR 追踪全局、分域与分仓滚动合并率，跌穿门槛即刻冻结写操作，必须由人工排查后执行 `reset-pause --confirm` 才能复位。
+4. **Zero-Tolerance Spam 急停 + 滚动合并率熔断**：跟进模块轮询维护者评论与审阅记录，命中 `ai slop`、`unsolicited ai pr`、`marking as spam`、`stop spamming` 等 5 类模式中任意一条，**零容忍当场拉闸**（本地 `paused=true` + 全局协调总线 `global_pause=true`）；同时按近 30 条已完结 PR 追踪全局、分域与分仓滚动合并率，跌穿门槛即刻冻结写操作，必须由人工排查后确认后重置暂停状态 才能复位。
 
 ```python
 def normalize_error_signature(stderr: str) -> str:
@@ -266,10 +266,10 @@ if not res["ok"]:
 
 | 时间节点 | 实盘触发事件 | 滚动质量窗口变化 | 熔断器状态与处置动作 | 工程复盘结论 |
 | :--- | :--- | :--- | :--- | :--- |
-| **T+0.0h**（当日 15:30） | 某 Rust Web3 工具链 1 个 PR 变为 `Closed`，巡检将其记入 `closed_unmerged` | 从 `4/6 (66.7%)` 跌至 **`4/7 (57.1%) < 65%`** | **TRIPPED / PAUSED**；阻断全部新发现与提交 | 人工复查发现维护者在替代 PR 中采纳了我们的测试并署 `Co-authored-by`，零 spam；二元状态机误杀善意协作 |
-| **T+0.2h**（15:39–16:50） | 拒绝拆除熔断器，将完结态细分为四态并补录 `superseded_coauthored`，执行 `reset-pause --confirm` | 校准回 **`4/6 (66.7%)`**，恢复健康 | **HEALTHY**；下午连开 **3 个高分 PR**（某 AI 评测框架 `96/100`、某合约符号执行工具 `95/100`、某开源 LLM 微调框架 `98/100`，均过 Red→Green→Revert + 异构复审 `9/10`） | 解决误报的正确路径是提高状态机归因精度，而非拔掉保险丝 |
-| **T+11.9h**（次日 03:24–03:25） | 某高频协作仓库维护方启动积压清仓，2 分钟内集中关闭 **39 个**历史未合入 PR | 尚未同步本地账本 | 夜间定时任务即将于 5 分钟后启动 | 典型的社区维护节奏突变黑天鹅 |
-| **T+12.0h**（次日 03:30） | 定时巡检先执行只读 `seed-open-prs` 刷新在途账本，39 条 `closed_unmerged` 瞬间冲刷近 30 条窗口 | 断崖跌至 **`0/30 (0.0%) < 50%`** | **TRIPPED / PAUSED**；自动封锁对应仓库与域，**0 次 GitHub 写操作、0 个新 PR 开出**，仅发通知待人工核销 | 白天若嫌烦拆掉熔断，凌晨脚本就会顶着清仓风口继续塞 PR，一宿败光社区信誉 |
+| **T+0.0h** | 某项目 1 个 PR 变为 `Closed`，巡检将其记入 `closed_unmerged` | 从 `4/6 (66.7%)` 跌至 **`4/7 (57.1%) < 65%`** | **TRIPPED / PAUSED**；阻断全部新发现与提交 | 人工复查发现维护者在替代 PR 中采纳了我们的测试并署 `Co-authored-by`，零 spam；二元状态机误杀善意协作 |
+| **T+0.2h** | 拒绝拆除熔断器，将完结态细分为四态并补录 `superseded_coauthored`，确认后重置暂停状态 | 校准回 **`4/6 (66.7%)`**，恢复健康 | **HEALTHY**；下午连开 **3 个高分 PR**（某 AI 评测框架 `96/100`、某合约符号执行工具 `95/100`、某开源 LLM 微调框架 `98/100`，均过 Red→Green→Revert + 异构复审 `9/10`） | 解决误报的正确路径是提高状态机归因精度，而非拔掉保险丝 |
+| **T+11.9h** | 某高频协作仓库维护方启动积压清仓，2 分钟内集中关闭 **39 个**历史未合入 PR | 尚未同步本地账本 | 定时任务即将于 5 分钟后启动 | 典型的社区维护节奏突变黑天鹅 |
+| **T+12.0h** | 定时巡检先只读刷新在途账本，39 条 `closed_unmerged` 瞬间冲刷近 30 条窗口 | 断崖跌至 **`0/30 (0.0%) < 50%`** | **TRIPPED / PAUSED**；自动封锁对应仓库与域，**0 次 GitHub 写操作、0 个新 PR 开出**，仅发通知待人工核销 | 白天若嫌烦拆掉熔断，凌晨脚本就会顶着清仓风口继续塞 PR，一宿败光社区信誉 |
 
 这一反转把维护者反馈归因的价值刻进了系统架构：上游关闭 PR 至少存在四种截然不同的工程语义——`merged`（正向计入）、`superseded_coauthored`（方案被吸收且署联合署名，豁免惩罚分母）、`closed_unmerged`（真实拒收或批量清仓，计入滚动熔断窗口）以及 `spam_flag`（单次即刻全局急停）。归因做细，熔断才既不误伤高价值贡献，又能在真正的生态风向突变时毫秒级刹停。
 
@@ -280,6 +280,6 @@ if not res["ok"]:
 整套开源流水线的自治边界严格按**可逆性、外部可见性与个人身份暴露**三把尺子切分：
 
 - **充分放权（本地可逆、外部不可见）**：0-token 治理与去重探测、本地隔离槽位复现、`Red → Green → Revert` 逆向证伪、异构模型对抗评审、只读在途巡检与安全隔离档案生成；
-- **强门禁 / 显式确认（外部可见、绑定个人信誉）**：对外 `git push` 与 `gh pr create`（必须 6 门全绿且熔断器 `HEALTHY` 且避开受保护内部组织）、顶着个人身份回复维护者、安全漏洞私密披露提交，以及熔断触发后的 `reset-pause --confirm` 人工复位。
+- **强门禁 / 显式确认（外部可见、绑定个人信誉）**：对外 `git push` 与 `gh pr create`（必须 6 门全绿且熔断器 `HEALTHY` 且避开受保护内部组织）、顶着个人身份回复维护者、安全漏洞私密披露提交，以及熔断触发后的 手动恢复 人工复位。
 
 自动化工程里最危险的时刻，往往出现在一切顺风顺水、开始觉得自己写的护栏太死板的那一天。把开源礼仪、安全红线和预算上限编译成 Agent 无法绕过的代码门禁与熔断器，才能确保机器高速运转时，每一次敲开别人仓库大门递出的补丁，都配得上维护者花十分钟点开审阅。

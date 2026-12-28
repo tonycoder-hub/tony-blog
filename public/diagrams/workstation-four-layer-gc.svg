@@ -91,7 +91,7 @@
   <text class="muted" x="95" y="350" text-anchor="middle" style="fill:#2563EB">Layer 2</text>
 
   <rect x="160" y="282" width="234" height="102" rx="9" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.2"/>
-  <text class="body" x="172" y="308" style="fill:#7F1D1D">• <tspan class="mono" font-weight="700">24ms</tspan> 级高频抢键鼠焦点</text>
+  <text class="body" x="172" y="308" style="fill:#7F1D1D">• <tspan class="mono" font-weight="700">11ms</tspan> 也会打断输入</text>
   <text class="body" x="172" y="336" style="fill:#7F1D1D">• <tspan class="mono" font-weight="700">32+</tspan> 克隆模拟器占 <tspan class="mono" font-weight="700">98 GiB</tspan></text>
   <text class="body" x="172" y="364" style="fill:#7F1D1D">• 后台冗余服务拖慢宿主机</text>
   <path d="M 394,333 H 410" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>

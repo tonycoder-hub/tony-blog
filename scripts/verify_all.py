@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run all 54 public lab/tool/gate unit tests in isolated subprocesses + clean-room gate."""
+"""Run all 58 public lab/tool/gate unit tests in isolated subprocesses + clean-room gate."""
 
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ SUITES = (
     ("labs/agent-idempotency-lab", 7),
     ("labs/blind-vote-lab", 7),
     ("labs/llm-gate-lab", 9),
+    ("labs/acceptance-lab", 4),
 )
 
 
@@ -34,7 +35,7 @@ def main() -> int:
     if cr.returncode != 0:
         return cr.returncode
 
-    # 2. Run all 6 unit-test suites in isolated subprocesses (avoiding cross-lab module name collisions)
+    # 2. Run all 7 unit-test suites in isolated subprocesses (avoiding cross-lab module name collisions)
     total_run = 0
     for directory, min_tests in SUITES:
         proc = subprocess.run(

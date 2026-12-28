@@ -29,7 +29,7 @@ featured: true
 
 ### 1.2 增量指纹与双表 FTS5 Schema
 
-早期尝试复用外部代码搜索引擎索引高频追加的 JSONL 会话日志，由于非 Git 目录缺乏增量变更追踪，触发了约 **17 GiB/天** 的磁盘写放大。重构后底层收敛为单文件 SQLite（实测索引库体积 **26.35 MB**，承载 1,921 条热知识切片与 723 条多运行时会话投影），核心 Schema 如下（脱敏自 `indexer.py`）：
+早期尝试复用外部代码搜索引擎索引高频追加的 JSONL 会话日志，由于非 Git 目录缺乏增量变更追踪，触发了约 **17 GiB/天** 的磁盘写放大。重构后底层收敛为单文件 SQLite（实测索引库体积 **26.35 MB**，承载 1,921 条热知识切片与 723 条多运行时会话投影），核心 Schema 如下（脱敏自索引模块）：
 
 ```sql
 PRAGMA journal_mode = WAL;
@@ -89,7 +89,7 @@ CREATE VIRTUAL TABLE sessions_fts USING fts5(
 
 在 `search_four_pool()` 入口，`t0` 时刻立刻在守护线程（`daemon=True`）发起 Pool 3 冷归档服务的本地 HTTP 查询（`POST /api/context`），使其完整重叠于主线程的 Pool 0 / Pool 1 / Pool 2 SQLite 检索与本地 GPU Cross-Encoder 精排过程。精排结束后，主线程仅等待剩余预算 `remaining = max(0.0, 0.35 - (now - t0))`；若冷归档尚未返回，立刻触发 `SoftTimeoutCircuitBreaker` 熔断降级，放行前三池结果。
 
-核心并发编排与配额保底逻辑如下（脱敏精简自 `recall.py`）：
+核心并发编排与配额保底逻辑如下（脱敏精简自召回模块）：
 
 ```python
 def search_four_pool(query, cwd="", limit=12, hot_hours=72, cold_timeout=0.35):
@@ -264,7 +264,7 @@ def encode_text(self, text, max_tokens=256):
 - **Tier 2（结构化交互骨架）**：按 `[S000 L12 USER timestamp]` 输出全流程事件序列，折叠思考链，将超长 `tool_result` 截断为 160–180 字符预览并附加 `len + sha256[:8]` 校验指纹，用于快速定位异常发生的确切扇区编号（`sector`）。
 - **Tier 3（`0x0A` 物理 Byte 偏移流式点查）**：解析 JSONL 时，按每个 `0x0A` 换行符累加记录逻辑 Byte 偏移 `(sector, line_no, offset, length)`。当需要回溯某条完整报错堆栈或原始工具回执时，依据 `offset` 直接精确定位；针对 Zstandard 压缩归档（`.jsonl.zst`），通过子进程管道流式解压并按 `1 MiB` 块跳过前序偏移，读完目标扇区立刻 `terminate()` 终止解码进程，**全程零明文副本落地磁盘**。
 
-核心流式解压与偏移点查实现如下（脱敏自 `capsule.py`）：
+核心流式解压与偏移点查实现如下（脱敏自归档读取模块）：
 
 ```python
 @contextlib.contextmanager

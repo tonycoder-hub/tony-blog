@@ -4,9 +4,9 @@
 
 基于 [Astro](https://astro.build) 与开源出版物主题 [`radishzzz/astro-theme-retypeset`](https://github.com/radishzzz/astro-theme-retypeset)（MIT）深度精调的静态技术博客与开源实验仓集合。
 
-## 开源工具与零依赖实验仓（MIT · 50 项离线单测全接入 CI）
+## 开源工具与零依赖实验仓（MIT · 54 项离线单测全接入 CI）
 
-本仓库内置 5 个纯 Python 标准库（零第三方依赖）的可复现工程实验仓与交互工具，对应「AI 推理与 Agent 工程」5 篇实测系列：
+本仓库内置 6 个纯 Python 标准库（零第三方依赖）的可复现工程实验仓与交互工具，对应「AI 推理与 Agent 工程」7 篇实测文章：
 
 | # | 目录 | 主题与核心能力 | 线上文章 / 工具 | 单测 |
 |---:|---|---|---|---:|
@@ -15,17 +15,18 @@
 | 03 | [`labs/blind-vote-lab/`](./labs/blind-vote-lab) | 异构三家族盲审共因失效实验（30 题 Decimal 规则引擎 × 4 组阶梯对照） | [文章](https://blog.tonyaeth.top/posts/2026-12-26-three-models-agreed-still-wrong-lab/) | `7` |
 | 04 | [`labs/agent-idempotency-lab/`](./labs/agent-idempotency-lab) | Agent 写工具 3×3 故障注入（真实 TCP RST + SQLite WAL + OS `SIGKILL`） | [文章](https://blog.tonyaeth.top/posts/2026-12-25-agent-pull-the-plug-idempotency-lab/) | `7` |
 | 05 | [`labs/llm-gate-lab/`](./labs/llm-gate-lab) | LLM 模型换版最小回归门禁（40 题 × 3 轮、合成金丝雀与四档 CI 退出码） | [文章](https://blog.tonyaeth.top/posts/2026-12-26-llm-upgrade-regression-gate-lab/) | `9` |
+| 06 | [`labs/acceptance-lab/`](./labs/acceptance-lab) | 共享环境的 15 种读写顺序与 27 种交付组合 | [版本误采](https://blog.tonyaeth.top/posts/2026-12-28-shared-slot-aba/) · [交付回读](https://blog.tonyaeth.top/posts/2026-12-28-reopen-deliverables/) | `4` |
 
 ## 目录结构
 
 ```text
 tony-blog-site/
-├── .github/workflows/deploy.yml       # GitHub Actions CI（含 54 项单测、洁净室与 OG 门禁）与静态部署
-├── labs/                              # 4 个零依赖 Python 标准库工程实测实验仓（MIT）
+├── .github/workflows/deploy.yml       # GitHub Actions CI（含 58 项单测、洁净室与 OG 门禁）与静态部署
+├── labs/                              # 5 个零依赖 Python 标准库工程实测实验仓（MIT）
 ├── tools/tco-model/                   # GPU vs API TCO 数学模型与单测（MIT）
 ├── scripts/
 │   ├── cleanroom_check.py             # 洁净室、OG 卡片尺寸（1200×630）、dist HTML 与站内断链校验
-│   └── verify_all.py                  # 全量 54 项隔离单测 + 洁净室总入口（已接入 pnpm build）
+│   └── verify_all.py                  # 全量 58 项隔离单测 + 洁净室总入口（已接入 pnpm build）
 ├── public/
 │   ├── diagrams/*.svg                 # 矢量架构与实测图表
 │   ├── og/*.png                       # 1200×630 OpenGraph / Twitter 大图分享卡片
@@ -46,10 +47,10 @@ tony-blog-site/
 ## 本地开发、测试与门禁校验
 
 ```bash
-# 1. 前端构建（自动串联 54 项隔离单测 + 洁净室 + astro check + astro build + dist OG 校验 + Pagefind）
+# 1. 前端构建（自动串联 58 项隔离单测 + 洁净室 + astro check + astro build + dist OG 校验 + Pagefind）
 pnpm install
 pnpm dev       # 本地开发预览
-pnpm verify    # 单独运行 54 项 Python 单测 + 洁净室/OG/断链门禁
+pnpm verify    # 单独运行 58 项 Python 单测 + 洁净室/OG/断链门禁
 pnpm build     # 完整 CI 门禁 + 静态构建与全文索引
 pnpm preview   # 预览 dist/（含 Pagefind ⌘K 全文检索）
 ```
